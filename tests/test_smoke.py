@@ -166,16 +166,16 @@ def test_overview_kpis_and_gold_first_sorting() -> None:
     assert real_top["country"].tolist() == ["United States", "China"]
 
 
-def test_placeholder_tabs_and_logger_offline(
+def test_all_tabs_update_and_logger_offline(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     filters = GlobalFilters(nocs=["USA"], sports=[], medal_types=["Gold Medal"])
-    (ga_md,) = global_analysis.update(filters)
-    (ath_md,) = athletes.update(filters)
-    (comp_md,) = competition.update(filters)
-    assert "USA" in ga_md
-    assert "Matching Athletes" in ath_md
-    assert "Matching Scheduled Sessions" in comp_md
+    ga_outs = global_analysis.update(filters)
+    ath_outs = athletes.update(filters)
+    comp_outs = competition.update(filters)
+    assert "USA" in ga_outs[0]
+    assert "Athletes Explorer" in ath_outs[0]
+    assert "Competition Arena & Schedule" in comp_outs[0]
 
     result = predict_with_explanation({"feature_1": 1.2, "feature_2": 0.4, "feature_3": -0.2})
     assert 0.0 <= result.confidence <= 1.0
