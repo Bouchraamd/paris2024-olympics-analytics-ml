@@ -304,3 +304,57 @@ Generated directly from the 13 CSV files in `data/raw/` (Kaggle: `piterfm/paris-
 | `date_end` | `object` | 2.86% | Venue/relay stage end timestamp. |
 | `tag` | `object` | 0.00% | URL slug / identifier tag. |
 | `url` | `object` | 0.00% | Official Paris 2024 resource URL. |
+
+---
+
+## Sport-Specific Results Files (`data/raw/results/*.csv`)
+
+In addition to the 13 root CSV files, `data/raw/results/` contains **45 sport-specific CSV files** (`21,316` total rows; `0` exact duplicates within or across files).
+
+- **Unit of observation:** One row per **participant-in-stage/match appearance** (`Person`: `16,814` rows; `Team`: `4,502` rows), spanning `4,399` unique `stage_code` values and `329` unique `event_code` values.
+- **Schema heterogeneity:** `22` distinct column schemas exist across the 45 files (`18` to `23` columns per file; `25` columns in union). `16` core columns appear in all files, while sport-specific fields (`rank`, `qualification_mark`, `bib`, `result_diff`, `result_IRM`, `result_WLT`, `result_type`, `start_order`) vary by discipline.
+- **Join coverage & anomalies:**
+  - `participant_code` (`Team`, `4,502` rows) -> `teams.code`: **100% matched** (`4,502 / 4,502`).
+  - `participant_code` (`Person`, `16,814` rows) -> `athletes.code`: **`16,811 / 16,814` matched**; **3 orphan `Person` rows** (`1980524` `MWAMIKAZI Jazilla` `RWA`, `1878325` `HALBWACHS Aurelie` `MRI` in `Cycling Mountain Bike.csv`; `1918038` `AULAR SANABRIA Orluis Alberto` `VEN` in `Cycling Road.csv`) are absent from `athletes.csv`.
+  - `participant_country_code` -> `nocs.code`: **100% matched** (`21,316 / 21,316` across `206` represented NOCs; `0` country-label mismatches).
+  - `(discipline_name, event_name)` -> `events.(sport, event)`: **100% matched** (`329 / 329`).
+  - `medals.code` -> `results.participant_code`: **100% matched** (`1,044 / 1,044`).
+  - `venue`: Same `40` venue strings as `schedules.csv` (`23` verbatim matches + same `17` `VERIFIED_VENUE_MAP` entries + `703` missing venue rows).
+- **ML leakage warning:** `results/*.csv` mixes preliminary rounds (`Heat 1`, `Qualification`, `Pool Round`) and podium finals (`Final`, `Final Results`, `rank`, `result_WLT`). Final-round fields and stage counts must **not** be used as pre-event ML predictors.
+
+### Union Schema Summary (`results/*.csv` — 21,316 rows across 45 files)
+
+| Column | Dtype | % Missing (Union) | Meaning |
+|---|---|---:|---|
+| `date` | `object` | 0.00% | Stage/match timestamp (ISO 8601). |
+| `stage_code` | `object` | 0.00% | Unique stage/match identifier (`4,399` unique). |
+| `event_code` | `object` | 0.00% | Event identifier (`329` unique). |
+| `event_name` | `object` | 0.00% | Competition event name matching `events.event`. |
+| `event_stage` | `object` | 0.00% | Combined event and round label. |
+| `stage` | `object` | 0.00% | Round/stage label (e.g., `Heat 1`, `Quarterfinal`, `Final`). |
+| `gender` | `object` | 0.00% | Event gender code (`M`, `W`, `X`, `O`). |
+| `discipline_name` | `object` | 0.00% | Sport/discipline name matching `events.sport`. |
+| `discipline_code` | `object` | 0.00% | 3-letter discipline code. |
+| `venue` | `object` | 3.30% | Venue name (same `17` mismatches as `schedules.csv` + `703` missing). |
+| `participant_code` | `object` | 0.00% | Polymorphic identifier (`athletes.code` for `Person`, `teams.code` for `Team`). |
+| `participant_name` | `object` | 0.00% | Athlete or team display name. |
+| `participant_type` | `object` | 0.00% | `'Person'` (`16,814`) or `'Team'` (`4,502`). |
+| `participant_country_code` | `object` | 0.00% | 3-letter NOC code matching `nocs.code`. |
+| `participant_country` | `object` | 0.00% | Country display name. |
+| `result` | `object` | 4.92% | Recorded score, time, distance, or status string. |
+| `result_type` | `object` | 5.48% | Unit/type of result (`POINTS`, `TIME`, `DISTANCE`, `IRM`, etc.). |
+| `result_WLT` | `object` | 72.34% | Match outcome (`W`, `L`, `T`) where head-to-head applies. |
+| `start_order` | `object` | 34.09% | Starting position/lane/order (sport-dependent). |
+| `rank` | `float64` | 32.62% | Stage/final ranking position (sport-dependent). |
+| `qualification_mark` | `object` | 84.98% | Qualification indicator (e.g., `Q`, `q`, record mark) — TO VERIFY all codes. |
+| `bib` | `object` | 55.56% | Athlete bib/cap number (sport-dependent). |
+| `result_diff` | `object` | 78.39% | Time/score gap to leader (sport-dependent). |
+| `result_IRM` | `object` | 97.64% | Invalid Result Mark (e.g., `DNS`, `DNF`, `DSQ`) — TO VERIFY all codes. |
+
+---
+
+## Static Reference Datasets (`data/reference/`)
+
+Documented in [data/reference/README.md](../data/reference/README.md):
+- `noc_country_continent.csv` (`224` rows): IOC `noc_code` -> `iso3`, `continent`, `is_represented_2024`, `mapping_status` (`203` represented NOCs mapped to ISO-3; `AIN`, `EOR`, `KOS` kept explicitly unmapped for ISO-3).
+- `venue_coordinates.csv` (`35` rows): Verified WGS84 `latitude`, `longitude`, `cluster_zone`, `city` for all `35` venues in `venues.csv`.

@@ -1,0 +1,225 @@
+noc_code,country,iso3,continent,is_represented_2024,mapping_status
+AFG,Afghanistan,AFG,Asia,True,mapped
+AHO,Netherlands Antilles,,North America,False,historical_non_participating
+AIN,AIN,,Unmapped,True,unmapped_special
+ALB,Albania,ALB,Europe,True,mapped
+ALG,Algeria,DZA,Africa,True,mapped
+AND,Andorra,AND,Europe,True,mapped
+ANG,Angola,AGO,Africa,True,mapped
+ANT,Antigua and Barbuda,ATG,North America,True,mapped
+ARG,Argentina,ARG,South America,True,mapped
+ARM,Armenia,ARM,Asia,True,mapped
+ARU,Aruba,ABW,North America,True,mapped
+ASA,American Samoa,ASM,Oceania,True,mapped
+AUS,Australia,AUS,Oceania,True,mapped
+AUT,Austria,AUT,Europe,True,mapped
+AZE,Azerbaijan,AZE,Asia,True,mapped
+BAH,Bahamas,BHS,North America,True,mapped
+BAN,Bangladesh,BGD,Asia,True,mapped
+BAR,Barbados,BRB,North America,True,mapped
+BDI,Burundi,BDI,Africa,True,mapped
+BEL,Belgium,BEL,Europe,True,mapped
+BEN,Benin,BEN,Africa,True,mapped
+BER,Bermuda,BMU,North America,True,mapped
+BHU,Bhutan,BTN,Asia,True,mapped
+BIH,Bosnia & Herzegovina,BIH,Europe,True,mapped
+BIZ,Belize,BLZ,North America,True,mapped
+BLR,Belarus,BLR,Europe,False,historical_non_participating
+BOC,BOC,,Unmapped,False,historical_non_participating
+BOL,Bolivia,BOL,South America,True,mapped
+BOT,Botswana,BWA,Africa,True,mapped
+BRA,Brazil,BRA,South America,True,mapped
+BRN,Bahrain,BHR,Asia,True,mapped
+BRU,Brunei Darussalam,BRN,Asia,True,mapped
+BUL,Bulgaria,BGR,Europe,True,mapped
+BUR,Burkina Faso,BFA,Africa,True,mapped
+CAF,Centr Afric Rep,CAF,Africa,True,mapped
+CAM,Cambodia,KHM,Asia,True,mapped
+CAN,Canada,CAN,North America,True,mapped
+CAY,Cayman Islands,CYM,North America,True,mapped
+CGO,Congo,COG,Africa,True,mapped
+CHA,Chad,TCD,Africa,True,mapped
+CHI,Chile,CHL,South America,True,mapped
+CHN,China,CHN,Asia,True,mapped
+CIS,CIS,,Unmapped,False,historical_non_participating
+CIV,Côte d'Ivoire,CIV,Africa,True,mapped
+CMR,Cameroon,CMR,Africa,True,mapped
+COD,DR Congo,COD,Africa,True,mapped
+COK,Cook Islands,COK,Oceania,True,mapped
+COL,Colombia,COL,South America,True,mapped
+COM,Comoros,COM,Africa,True,mapped
+COR,Korea,,Asia,False,historical_non_participating
+CPV,Cabo Verde,CPV,Africa,True,mapped
+CRC,Costa Rica,CRI,North America,True,mapped
+CRO,Croatia,HRV,Europe,True,mapped
+CUB,Cuba,CUB,North America,True,mapped
+CYP,Cyprus,CYP,Europe,True,mapped
+CZE,Czechia,CZE,Europe,True,mapped
+DEN,Denmark,DNK,Europe,True,mapped
+DJI,Djibouti,DJI,Africa,True,mapped
+DMA,Dominica,DMA,North America,True,mapped
+DOM,Dominican Republic,DOM,North America,True,mapped
+ECU,Ecuador,ECU,South America,True,mapped
+EGY,Egypt,EGY,Africa,True,mapped
+EOR,EOR,,Unmapped,True,unmapped_special
+ERI,Eritrea,ERI,Africa,True,mapped
+ESA,El Salvador,SLV,North America,True,mapped
+ESP,Spain,ESP,Europe,True,mapped
+EST,Estonia,EST,Europe,True,mapped
+ETH,Ethiopia,ETH,Africa,True,mapped
+EUN,Unified Team,,Unmapped,False,historical_non_participating
+FIJ,Fiji,FJI,Oceania,True,mapped
+FIN,Finland,FIN,Europe,True,mapped
+FRA,France,FRA,Europe,True,mapped
+FRG,FRG,,Europe,False,historical_non_participating
+FSM,Micronesia,FSM,Oceania,True,mapped
+GAB,Gabon,GAB,Africa,True,mapped
+GAM,Gambia,GMB,Africa,True,mapped
+GBR,Great Britain,GBR,Europe,True,mapped
+GBS,Guinea-Bissau,GNB,Africa,True,mapped
+GDR,German Dem. Republic,,Europe,False,historical_non_participating
+GEO,Georgia,GEO,Asia,True,mapped
+GEQ,Equatorial Guinea,GNQ,Africa,True,mapped
+GER,Germany,DEU,Europe,True,mapped
+GHA,Ghana,GHA,Africa,True,mapped
+GRE,Greece,GRC,Europe,True,mapped
+GRN,Grenada,GRD,North America,True,mapped
+GUA,Guatemala,GTM,North America,True,mapped
+GUI,Guinea,GIN,Africa,True,mapped
+GUM,Guam,GUM,Oceania,True,mapped
+GUY,Guyana,GUY,South America,True,mapped
+HAI,Haiti,HTI,North America,True,mapped
+HKG,"Hong Kong, China",HKG,Asia,True,mapped
+HON,Honduras,HND,North America,True,mapped
+HUN,Hungary,HUN,Europe,True,mapped
+INA,Indonesia,IDN,Asia,True,mapped
+IND,India,IND,Asia,True,mapped
+IOA,IOA,,Unmapped,False,historical_non_participating
+IOP,IOP,,Unmapped,False,historical_non_participating
+IRI,IR Iran,IRN,Asia,True,mapped
+IRL,Ireland,IRL,Europe,True,mapped
+IRQ,Iraq,IRQ,Asia,True,mapped
+ISL,Iceland,ISL,Europe,True,mapped
+ISR,Israel,ISR,Asia,True,mapped
+ISV,"Virgin Islands, US",VIR,North America,True,mapped
+ITA,Italy,ITA,Europe,True,mapped
+IVB,"Virgin Islands, B",VGB,North America,True,mapped
+JAM,Jamaica,JAM,North America,True,mapped
+JOR,Jordan,JOR,Asia,True,mapped
+JPN,Japan,JPN,Asia,True,mapped
+KAZ,Kazakhstan,KAZ,Asia,True,mapped
+KEN,Kenya,KEN,Africa,True,mapped
+KGZ,Kyrgyzstan,KGZ,Asia,True,mapped
+KIR,Kiribati,KIR,Oceania,True,mapped
+KOR,Korea,KOR,Asia,True,mapped
+KOS,Kosovo,,Europe,True,unmapped_iso3
+KSA,Saudi Arabia,SAU,Asia,True,mapped
+KUW,Kuwait,KWT,Asia,True,mapped
+LAO,Lao PDR,LAO,Asia,True,mapped
+LAT,Latvia,LVA,Europe,True,mapped
+LBA,Libya,LBY,Africa,True,mapped
+LBN,Lebanon,LBN,Asia,True,mapped
+LBR,Liberia,LBR,Africa,True,mapped
+LCA,Saint Lucia,LCA,North America,True,mapped
+LES,Lesotho,LSO,Africa,True,mapped
+LIE,Liechtenstein,LIE,Europe,True,mapped
+LTU,Lithuania,LTU,Europe,True,mapped
+LUX,Luxembourg,LUX,Europe,True,mapped
+MAD,Madagascar,MDG,Africa,True,mapped
+MAR,Morocco,MAR,Africa,True,mapped
+MAS,Malaysia,MYS,Asia,True,mapped
+MAW,Malawi,MWI,Africa,True,mapped
+MDA,Republic of Moldova,MDA,Europe,True,mapped
+MDV,Maldives,MDV,Asia,True,mapped
+MEX,Mexico,MEX,North America,True,mapped
+MGL,Mongolia,MNG,Asia,True,mapped
+MHL,Marshall Islands,MHL,Oceania,True,mapped
+MKD,North Macedonia,MKD,Europe,True,mapped
+MLI,Mali,MLI,Africa,True,mapped
+MLT,Malta,MLT,Europe,True,mapped
+MNE,Montenegro,MNE,Europe,True,mapped
+MON,Monaco,MCO,Europe,True,mapped
+MOZ,Mozambique,MOZ,Africa,True,mapped
+MRI,Mauritius,MUS,Africa,True,mapped
+MTN,Mauritania,MRT,Africa,True,mapped
+MYA,Myanmar,MMR,Asia,True,mapped
+NAM,Namibia,NAM,Africa,True,mapped
+NCA,Nicaragua,NIC,North America,True,mapped
+NED,Netherlands,NLD,Europe,True,mapped
+NEP,Nepal,NPL,Asia,True,mapped
+NGR,Nigeria,NGA,Africa,True,mapped
+NIG,Niger,NER,Africa,True,mapped
+NOR,Norway,NOR,Europe,True,mapped
+NRU,Nauru,NRU,Oceania,True,mapped
+NZL,New Zealand,NZL,Oceania,True,mapped
+OAR,OAR,,Unmapped,False,historical_non_participating
+OMA,Oman,OMN,Asia,True,mapped
+PAK,Pakistan,PAK,Asia,True,mapped
+PAN,Panama,PAN,North America,True,mapped
+PAR,Paraguay,PRY,South America,True,mapped
+PER,Peru,PER,South America,True,mapped
+PHI,Philippines,PHL,Asia,True,mapped
+PLE,Palestine,PSE,Asia,True,mapped
+PLW,Palau,PLW,Oceania,True,mapped
+PNG,Papua New Guinea,PNG,Oceania,True,mapped
+POL,Poland,POL,Europe,True,mapped
+POR,Portugal,PRT,Europe,True,mapped
+PRK,DPR Korea,PRK,Asia,True,mapped
+PUR,Puerto Rico,PRI,North America,True,mapped
+QAT,Qatar,QAT,Asia,True,mapped
+ROC,ROC,,Unmapped,False,historical_non_participating
+ROT,ROT,,Unmapped,False,historical_non_participating
+ROU,Romania,ROU,Europe,True,mapped
+RSA,South Africa,ZAF,Africa,True,mapped
+RUS,Russian Federation,RUS,Europe,False,historical_non_participating
+RWA,Rwanda,RWA,Africa,True,mapped
+SAM,Samoa,WSM,Oceania,True,mapped
+SCG,Serbia & Montenegro,,Europe,False,historical_non_participating
+SEN,Senegal,SEN,Africa,True,mapped
+SEY,Seychelles,SYC,Africa,True,mapped
+SGP,Singapore,SGP,Asia,True,mapped
+SKN,St Kitts and Nevis,KNA,North America,True,mapped
+SLE,Sierra Leone,SLE,Africa,True,mapped
+SLO,Slovenia,SVN,Europe,True,mapped
+SMR,San Marino,SMR,Europe,True,mapped
+SOL,Solomon Islands,SLB,Oceania,True,mapped
+SOM,Somalia,SOM,Africa,True,mapped
+SRB,Serbia,SRB,Europe,True,mapped
+SRI,Sri Lanka,LKA,Asia,True,mapped
+SSD,South Sudan,SSD,Africa,True,mapped
+STP,Sao Tome & Principe,STP,Africa,True,mapped
+SUD,Sudan,SDN,Africa,True,mapped
+SUI,Switzerland,CHE,Europe,True,mapped
+SUR,Suriname,SUR,South America,True,mapped
+SVK,Slovakia,SVK,Europe,True,mapped
+SWE,Sweden,SWE,Europe,True,mapped
+SWZ,Eswatini,SWZ,Africa,True,mapped
+SYR,Syria,SYR,Asia,True,mapped
+TAN,Tanzania,TZA,Africa,True,mapped
+TCH,Czechoslovakia,,Europe,False,historical_non_participating
+TGA,Tonga,TON,Oceania,True,mapped
+THA,Thailand,THA,Asia,True,mapped
+TJK,Tajikistan,TJK,Asia,True,mapped
+TKM,Turkmenistan,TKM,Asia,True,mapped
+TLS,Timor-Leste,TLS,Asia,True,mapped
+TOG,Togo,TGO,Africa,True,mapped
+TPE,Chinese Taipei,TWN,Asia,True,mapped
+TTO,Trinidad and Tobago,TTO,North America,True,mapped
+TUN,Tunisia,TUN,Africa,True,mapped
+TUR,Türkiye,TUR,Asia,True,mapped
+TUV,Tuvalu,TUV,Oceania,True,mapped
+UAE,UA Emirates,ARE,Asia,True,mapped
+UGA,Uganda,UGA,Africa,True,mapped
+UKR,Ukraine,UKR,Europe,True,mapped
+URS,USSR,,Unmapped,False,historical_non_participating
+URU,Uruguay,URY,South America,True,mapped
+USA,United States,USA,North America,True,mapped
+UZB,Uzbekistan,UZB,Asia,True,mapped
+VAN,Vanuatu,VUT,Oceania,True,mapped
+VEN,Venezuela,VEN,South America,True,mapped
+VIE,Vietnam,VNM,Asia,True,mapped
+VIN,StVincent&Grenadines,VCT,North America,True,mapped
+YEM,Yemen,YEM,Asia,True,mapped
+YUG,Yugoslavia,,Europe,False,historical_non_participating
+ZAM,Zambia,ZMB,Africa,True,mapped
+ZIM,Zimbabwe,ZWE,Africa,True,mapped
