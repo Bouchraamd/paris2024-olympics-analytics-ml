@@ -107,6 +107,22 @@ Run the smoke test suite:
 pytest -v
 ```
 
+## Data Exploration
+
+The `notebooks/` directory contains the Stage 1 exploratory data analysis notebooks (using the `seds-project` kernel). Run them in order:
+
+1. `notebooks/01_data_overview.ipynb` — Inventory all 13 raw CSVs, shapes, dtypes, memory usage, and sample rows.
+2. `notebooks/02_data_quality.ipynb` — Audit missing values (`missingno` + Plotly), duplicates, mixed types, date ranges, numeric outliers, and text consistency.
+3. `notebooks/03_keys_and_relationships.ipynb` — Detect primary/foreign keys, test join match rates/orphans, and map the schema diagram.
+4. `notebooks/04_first_exploration.ipynb` — Explore headline counts, 9 Plotly charts, 5 data-backed facts, and candidate ML questions.
+
+To launch Jupyter or execute all notebooks non-interactively from a fresh kernel:
+```powershell
+.\.venv\Scripts\jupyter.exe lab
+# or execute top-to-bottom:
+.\.venv\Scripts\jupyter.exe nbconvert --to notebook --execute --inplace --ExecutePreprocessor.kernel_name=seds-project notebooks\01_data_overview.ipynb
+```
+
 ## How to Train
 
 Run the training pipeline (logs config, metrics, dataset artifact, and model artifact to W&B):
