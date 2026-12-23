@@ -46,29 +46,22 @@ def create_app() -> gr.Blocks:
                 label="Medal Type",
             )
 
-        analytic_outputs: list[Any] = []
-        analytic_updaters: list[tuple[int, Any]] = []
+        filter_inputs = [noc_filter, sport_filter, medal_filter]
+        overview_outputs: list[Any] = []
+        overview_updater: Any = None
 
         with gr.Tabs():
             with gr.Tab("Overview"):
-                outs, fn = overview.build()
-                analytic_outputs.extend(outs)
-                analytic_updaters.append((len(outs), fn))
+                overview_outputs, overview_updater = overview.build()
 
             with gr.Tab("Global Analysis"):
-                outs, fn = global_analysis.build()
-                analytic_outputs.extend(outs)
-                analytic_updaters.append((len(outs), fn))
+                global_analysis.build(filter_inputs=filter_inputs, demo=demo)
 
             with gr.Tab("Athletes"):
-                outs, fn = athletes.build()
-                analytic_outputs.extend(outs)
-                analytic_updaters.append((len(outs), fn))
+                athletes.build(filter_inputs=filter_inputs, demo=demo)
 
             with gr.Tab("Competition"):
-                outs, fn = competition.build()
-                analytic_outputs.extend(outs)
-                analytic_updaters.append((len(outs), fn))
+                competition.build(filter_inputs=filter_inputs, demo=demo)
 
             with gr.Tab("AI Prediction"):
                 ml_tab.build(
@@ -76,29 +69,25 @@ def create_app() -> gr.Blocks:
                     noc_choices=options["nocs"],
                 )
 
-        def _propagate_filters(
+        def _update_overview(
             nocs: list[str] | None,
             sports: list[str] | None,
             medal_types: list[str] | None,
         ) -> tuple[Any, ...]:
             filters = normalize_filters(nocs, sports, medal_types)
-            results: list[Any] = []
-            for _, updater in analytic_updaters:
-                results.extend(updater(filters))
-            return tuple(results)
+            return overview_updater(filters)
 
-        filter_inputs = [noc_filter, sport_filter, medal_filter]
         for ctrl in filter_inputs:
             ctrl.change(
-                fn=_propagate_filters,
+                fn=_update_overview,
                 inputs=filter_inputs,
-                outputs=analytic_outputs,
+                outputs=overview_outputs,
             )
 
         demo.load(
-            fn=_propagate_filters,
+            fn=_update_overview,
             inputs=filter_inputs,
-            outputs=analytic_outputs,
+            outputs=overview_outputs,
         )
 
     return demo

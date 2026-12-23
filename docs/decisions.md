@@ -1,42 +1,45 @@
 # Project Data & Modelling Decisions
 
-> **Status notice:** All definitions below are **PROPOSED — REQUIRES TEAM APPROVAL**. They must not be treated as final business rules until signed off by the team (and, where applicable, confirmed with the professor).
+> **Last updated:** 2026-12-23 (Milestone 2 — Stage A). Verified facts are separated from working analytical decisions and remaining open questions.
 
-## 1. Proposed KPI Definitions (**PROPOSED — REQUIRES TEAM APPROVAL**)
+---
 
-| Metric | Proposed definition | Rationale & Source Caveat |
-|---|---|---|
-| **Athletes** | `10,924` actual athletes; alternates (`function == 'Alternate Athlete'`, `189` rows) excluded from the main athlete KPI | Distinguishes accredited competing athletes from alternates in `athletes.csv` (`11,113` total rows, of which `3` also have `current == False`). |
-| **Countries/NOCs** | `206` represented NOCs | Matches distinct `country_code` in `athletes.csv` and `nocs.note == 'P'`, excluding `18` historical/non-participating NOCs in `nocs.csv` (`224` total rows). |
-| **Sports** | `45` competition sports | Matches `events.sport` and `medals.discipline`, excluding `Opening Ceremony` and `Closing Ceremony` present in `schedules.discipline` (`47`). |
-| **Events** | `329` event catalogue entries | Matches `events.csv` (`329` rows) and distinct `(discipline, event)` pairs in `medals.csv` (`329`). |
-| **Medals** | `1,044` event-level medal records, with the Indonesia discrepancy documented | Uses `medals.csv` (`1,044` rows: `329` Gold, `330` Silver, `385` Bronze) rather than `medals_total.csv` (`1,043` total) or athlete-level `medallists.csv` (`2,315` rows). See Open Question #1. |
+## 1. Verified Facts vs. Adopted Analytical Decisions
 
-## 2. Proposed Data-Cleaning Rules (**PROPOSED — REQUIRES TEAM APPROVAL**)
+| Topic | Verified Fact from `data/raw/` | Adopted Analytical Rule (Dashboard) | Status |
+|---|---|---|---|
+| **Actual vs Alternate Athletes** | `athletes.csv` has `11,113` rows: `10,924` `function == 'Athlete'`, `189` `function == 'Alternate Athlete'`, and `3` `current == False`. `code` is unique across all `11,113` rows; `name` has `10` duplicates. | Overview KPI counts **`10,924`** (`include_alternates=False`). Athletes Explorer searches all `11,113` records keyed by unique `code` and explicitly displays `function` (`Athlete` vs `Alternate Athlete`). | **Adopted for dashboard (team sign-off pending)** |
+| **Represented vs Reference NOCs** | `nocs.csv` has `224` rows: `206` have `note == 'P'` (exact match to distinct `country_code` in `athletes.csv`), `18` are historical/non-participating (`H`/`NP`). | Global country dropdown and Overview `Countries` KPI use the **`206`** represented NOCs (`represented_only=True`). `CAF` label `'Centr Afric Re'` in `athletes.csv` is normalized to `'Centr Afric Rep'`. | **Adopted for dashboard (team sign-off pending)** |
+| **Event Medals vs Medallists** | `medals.csv` has `1,044` event-level rows (`329` Gold, `330` Silver, `385` Bronze). `medallists.csv` has `2,315` athlete-level rows (`2,268` `is_medallist=True`, `47` `is_medallist=False`). | Event-level tabs (Overview, Global Analysis, Competition) use `medals.csv` (`1,044`). Athlete-level profiles use `medallists.csv` keyed by `code_athlete`, never summing `medallists.csv` as event totals. | **Adopted for dashboard** |
+| **Indonesia (`INA`) Bronze Discrepancy** | `medals.csv` has `1,044` rows (`INA` has `2` Gold + `1` Bronze in Badminton Women's Singles, where `medal_code` is `NaN`), whereas `medals_total.csv` sums to `1,043` (`INA`: `2` Gold, `0` Bronze). | Preserve `1,044` from `medals.csv` without altering source files, and expose the `INA` discrepancy explicitly in UI captions and `get_medal_tally_discrepancies()`. | **Fact verified; root cause unresolved** |
+| **`47` `is_medallist=False` Rows** | All `47` rows in `medallists.csv` occur in `TEAM` (`45`) or `HTEAM` (`2`) events (relays, team pursuit, artistic swimming) with non-null `code_team`. | Preserve all `2,315` rows in `load_medallists(medallists_only=False)`. Athlete profile displays both confirmed medals (`is_medallist=True`) and `is_medallist=False` team-entry records explicitly labeled. | **Fact verified; source semantics unresolved** |
+| **Sports & Events** | `events.csv` has `329` events across `45` sports; `medals.csv` shares the exact `45` disciplines and `329` `(discipline, event)` pairs. | Overview `Sports` = `45`, `Events` = `329`. | **Adopted for dashboard** |
+| **Schedules: Duplicates, Cancelled, Ceremonies** | `schedules.csv` has `3,895` rows: `8` exact duplicates (all `Sailing` `CANCELLED` at `Marseille Marina`), leaving `3,887` unique rows (`3,824` `FINISHED`, `62` `CANCELLED`, `1` `SCHEDULED`; `2` ceremony rows with null `end_date`/`venue`). | `load_schedules(deduplicate=True)` drops the `8` exact duplicates (`3,887` rows) while preserving `is_cancelled` and `is_ceremony` flags so Tab 4 distinguishes statuses and lets users toggle cancelled/ceremony rows. | **Adopted for dashboard** |
+| **Venue Name Inconsistencies** | `17` of `40` `schedules.venue` names do not match `venues.csv` (`35` rows) verbatim. All `17` resolve unambiguously via `schedules.location_description` and `venues.tag`. | Apply the verified `17`-entry `VERIFIED_VENUE_MAP` in `load_schedules()` (`venue_canonical`) while preserving `venue_raw`; no fuzzy guessing. | **Verified & implemented** |
+| **Missing Height & Weight** | `height == 0.0` in `6,032` rows (`54.3%`, plus `3` `NaN`); `weight == 0.0` in `10,792` rows (`97.1%`, plus `5` `NaN`). | Convert `0.0` to `NaN` in `height_cm` and `weight_kg`, retain all `11,113` athlete rows, and display `"Not reported"` in UI profiles (never `"0 cm"` / `"0 kg"`). | **Verified & implemented** |
+| **Gender Encodings** | `athletes.csv` uses `Male`/`Female`; `medals.csv` uses `M`/`W`/`X`/`O`. | Map only `M -> Male`, `W -> Female`; keep `X` (Mixed) and `O` (Open) explicit and unforced. | **Verified & implemented** |
+| **Sport Results CSVs (`results/*.csv`)** | `45` per-sport files (`21,316` rows, `22` column schemas) record stage/match performances (`Person`: `16,814`; `Team`: `4,502`) with `3` orphan `Person` codes (`1980524`, `1878325`, `1918038`) absent from `athletes.csv` and final-round `rank`/`result_WLT` outcomes. | Documented in `docs/data_dictionary.md`, `01_data_overview.ipynb`, and `03_keys_and_relationships.ipynb`; preserved raw and **excluded from dashboard/ML** until Milestone 3 anti-leakage boundaries are frozen. | **Fact verified; excluded from app/ML** |
 
-- **Zero height/weight sentinels:** Replace `height == 0.0` (`6,032` rows, ~54.3%) and `weight == 0.0` (`10,792` rows, ~97.1%) with `NaN` in analytical columns (`height_cm`, `weight_kg`) while keeping raw columns and retaining all athlete rows.
-- **CAF label normalization:** Standardize display label `'Centr Afric Re'` (`athletes.csv`) to `'Centr Afric Rep'` (`nocs.csv`) in analytical country labels while preserving raw fields.
-- **Schedule deduplication:** Remove the `8` exact duplicate rows in `schedules.csv` (all `Sailing` `CANCELLED` sessions at `Marseille Marina`) in the analytical loader (`3,895 -> 3,887` rows), while keeping raw CSVs untouched and retaining a `deduplicate=False` option.
-- **Gender normalization:** Keep raw values (`Male`/`Female` in `athletes.csv`; `M`/`W`/`X`/`O` in `medals.csv`) and map only `M -> Male` and `W -> Female` analytically, leaving `X` (Mixed) and `O` (Open) explicit.
-- **Verified venue mapping:** Map the `17` verified `schedules.venue` names to canonical `venues.venue` names using `location_description` and `venues.tag` (no unverified fuzzy matching).
+---
 
-## 3. Unresolved Questions Requiring Team Decision
+## 2. External Reference Data Decisions (Stage A)
 
-1. **Why does `medals.csv` contain 1,044 records while `medals_total.csv` sums to 1,043?**
-   - *Observed fact:* Indonesia (`INA`) has `1` Bronze Medal (`Badminton`, `Women's Singles`, where `medal_code` is also `NaN`) in `medals.csv`, but `0` Bronze (`Total = 2`) in `medals_total.csv`.
-   - *Decision needed:* Confirm whether `1,044` (`medals.csv`) or `1,043` (`medals_total.csv`) is the official tally for dashboards and whether `INA`'s Bronze row should carry an explanatory footnote.
-2. **What is the intended meaning of the 47 `is_medallist=False` rows?**
-   - *Observed fact:* All `47` rows in `medallists.csv` occur in `TEAM` (`45`) or `HTEAM` (`2`) events (e.g., Athletics relays, Cycling Track Team Pursuit, Artistic Swimming Team) with non-null `code_team`.
-   - *Decision needed:* Verify domain semantics (e.g., reserve/heat-only team members) before using `medallists.csv` for athlete-level medal flags or ML labels.
-3. **Should the 8 exact duplicate schedule records be removed from the prepared analytical dataset?**
-   - *Observed fact:* All `8` duplicates in `schedules.csv` are `CANCELLED` Sailing sessions at `Marseille Marina` (and `schedules_preliminary.csv` has `292` exact duplicates).
-   - *Decision needed:* Confirm default deduplication (`deduplicate=True`) for Tab 4 and analytical summaries.
-4. **Should cancelled sessions and opening/closing ceremonies appear in the competition timeline?**
-   - *Observed fact:* `schedules.csv` includes `70` `CANCELLED` sessions, `1` `SCHEDULED` session, and `2` ceremony rows (`Opening Ceremony`, `Closing Ceremony`) with null `end_date` and `venue`.
-   - *Decision needed:* Decide default Tab 4 timeline filtering and whether to expose UI toggles for ceremonies and cancelled sessions.
-5. **Which external lookup sources are permitted for continents, ISO-3 mappings, venue coordinates and athlete images?**
-   - *Observed fact:* None of `continent`/`region`, `ISO-3` (vs IOC NOC codes), `lat`/`lon`, or athlete image URLs exist in `data/raw/`.
-   - *Decision needed:* Confirm with the professor whether curated static lookup tables (e.g., NOC->Continent/ISO-3, Paris 2024 venue coordinates) and placeholder athlete avatars/monograms are approved.
-6. **What is the agreed ML target and how will leakage be prevented?**
-   - *Observed fact:* `data/raw/` covers Paris 2024 only (no historical Olympics or country socioeconomic data); `weight` is ~97.1% missing and `height` is ~54.3% missing.
-   - *Decision needed:* Select one justified ML problem (e.g., athlete medallist likelihood from pre-event attributes, or unsupervised sport/NOC profiling) and define strict leakage-free feature boundaries.
+Stored statically in `data/reference/` with full attribution in `data/reference/README.md` (zero runtime network calls):
+
+1. **Country & Continent Mapping (`data/reference/noc_country_continent.csv`):**
+   - Maps IOC `noc_code` -> `iso3` + 6-continent scheme (`Africa`, `Asia`, `Europe`, `North America`, `South America`, `Oceania`).
+   - Preserves IOC `noc_code` as primary identifier; handles IOC-vs-ISO divergences (`BRN` -> `BHR` vs `BRU` -> `BRN`, `GER` -> `DEU`, `TPE` -> `TWN`, etc.).
+   - Explicitly keeps `AIN`, `EOR` (`Unmapped` ISO-3 and continent) and `KOS` (`Europe` continent, `""` ISO-3) unmapped for choropleth rendering rather than guessing.
+2. **Venue Coordinates (`data/reference/venue_coordinates.csv`):**
+   - Verified Wikipedia coordinates (`latitude`, `longitude`, `cluster_zone`, `city`) for the `35` venues in `venues.csv`.
+   - Unmapped venues in future extensions remain unmapped (`coord_status != 'verified'`) and are surfaced in a fallback table rather than invented.
+3. **Athlete Images:**
+   - **Decision:** No scraping or unverified image links. Tab 3 uses a clean initials-based avatar placeholder because `athletes.csv` contains no image URLs and external scraping introduces copyright/privacy/runtime risks.
+
+---
+
+## 3. Remaining Unresolved Questions (Open for Team / Professor Review)
+
+1. **Root cause of `INA` discrepancy (`1,044` vs `1,043`):** Confirm whether `1,044` (`medals.csv`) or `1,043` (`medals_total.csv`) should be treated as official in final grading.
+2. **Domain semantics of `47` `is_medallist=False` rows:** Confirm whether these represent heat-only/non-podium team members in the official Olympics data feed before using `medallists.csv` as ML target labels.
+3. **Final ML problem definition (Milestone 3):** Choose one justified ML target and define leak-free pre-event features given Paris-2024-only scope and `97.1%` missing `weight` / `54.3%` missing `height`.

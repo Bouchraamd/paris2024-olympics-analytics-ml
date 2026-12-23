@@ -13,6 +13,7 @@ import pandas as pd
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DATA_RAW_DIR = PROJECT_ROOT / "data" / "raw"
+DATA_REF_DIR = PROJECT_ROOT / "data" / "reference"
 OLYMPICS_REFERENCE_DATE = pd.Timestamp("2024-07-26")
 
 # Mapping from athlete/medal gender encodings to canonical analytical labels.
@@ -283,6 +284,63 @@ def load_venues() -> pd.DataFrame:
     """Load venues DataFrame with parsed sports list."""
     df = load_raw_table("venues").copy()
     df["sports_list"] = df["sports"].apply(_parse_list_column)
+    return df
+
+
+@lru_cache(maxsize=2)
+def load_noc_reference(
+    represented_only: bool = False,
+    ref_dir: Path = DATA_REF_DIR,
+) -> pd.DataFrame:
+    """Load static NOC -> ISO-3 & Continent reference dataset."""
+    path = ref_dir / "noc_country_continent.csv"
+    if not path.exists():
+        raise FileNotFoundError(f"Missing reference dataset: {path}")
+    df = pd.read_csv(path, keep_default_na=False)
+    df["is_represented_2024"] = df["is_represented_2024"].astype(bool)
+    if represented_only:
+        df = df[df["is_represented_2024"]].copy()
+    return df
+
+
+@lru_cache(maxsize=1)
+def load_venue_coordinates(ref_dir: Path = DATA_REF_DIR) -> pd.DataFrame:
+    """Load verified Paris 2024 venue coordinates reference dataset."""
+    path = ref_dir / "venue_coordinates.csv"
+    if not path.exists():
+        raise FileNotFoundError(f"Missing reference dataset: {path}")
+    return pd.read_csv(path)
+
+
+@lru_cache(maxsize=1)
+def load_venues_with_coordinates() -> pd.DataFrame:
+    """Merge venues.csv with verified coordinates, preserving unmapped venues."""
+    venues_df = load_venues()
+    coords_df = load_venue_coordinates()
+    merged = venues_df.merge(
+        coords_df[["venue", "latitude", "longitude", "cluster_zone", "city", "coord_status"]],
+        on="venue",
+        how="left",
+    )
+    merged["has_coordinates"] = (
+        merged["latitude"].notna() & merged["longitude"].notna()
+    )
+    return merged
+
+
+@lru_cache(maxsize=2)
+def load_preliminary_schedules(deduplicate: bool = True) -> pd.DataFrame:
+    """Load preliminary UTC schedule table with optional exact deduplication."""
+    df = load_raw_table("schedules_preliminary").copy()
+    if deduplicate:
+        df = df.drop_duplicates(keep="first").copy()
+    df["date_start_utc_dt"] = pd.to_datetime(
+        df["date_start_utc"], errors="coerce", utc=True
+    )
+    df["date_end_utc_dt"] = pd.to_datetime(
+        df["date_end_utc"], errors="coerce", utc=True
+    )
+    df["sport_clean"] = df["sport"].astype(str).str.strip()
     return df
 
 

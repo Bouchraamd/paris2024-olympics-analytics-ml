@@ -1,0 +1,36 @@
+venue,tag,latitude,longitude,cluster_zone,city,coord_status
+Aquatics Centre,aquatics-centre,48.92389,2.35611,Grand Paris,Saint-Denis,verified
+Bercy Arena,bercy-arena,48.83889,2.37917,Paris Centre,Paris,verified
+Bordeaux Stadium,bordeaux-stadium,44.89722,-0.56167,Regional,Bordeaux,verified
+Champ de Mars Arena,champ-de-mars-arena,48.85417,2.30222,Paris Centre,Paris,verified
+Chateauroux Shooting Centre,chateauroux-shooting-centre,46.81389,1.72194,Regional,Châteauroux,verified
+Château de Versailles,chateau-de-versailles,48.80472,2.12028,Versailles,Versailles,verified
+Eiffel Tower Stadium,eiffel-tower-stadium,48.85667,2.29806,Paris Centre,Paris,verified
+Elancourt Hill,elancourt-hill,48.78,1.96,Versailles,Élancourt,verified
+Geoffroy-Guichard Stadium,geoffroy-guichard-stadium,45.46083,4.39028,Regional,Saint-Étienne,verified
+Golf National,le-golf-national,48.75111,2.07833,Versailles,Guyancourt,verified
+Grand Palais,grand-palais,48.86444,2.3125,Paris Centre,Paris,verified
+Hôtel de Ville,hotel-de-ville,48.85639,2.3525,Paris Centre,Paris,verified
+Invalides,invalides,48.86,2.31278,Paris Centre,Paris,verified
+La Beaujoire Stadium,la-beaujoire-stadium,47.25611,-1.525,Regional,Nantes,verified
+La Concorde,la-concorde,48.86667,2.32306,Paris Centre,Paris,verified
+Le Bourget Sport Climbing Venue,le-bourget-climbing-venue,48.93722,2.41972,Grand Paris,Le Bourget,verified
+Lyon Stadium,lyon-stadium,45.76528,4.98222,Regional,Décines-Charpieu (Lyon),verified
+Marseille Marina,marseille-marina,43.26444,5.37,Regional,Marseille,verified
+Marseille Stadium,marseille-stadium,43.26972,5.39583,Regional,Marseille,verified
+Nice Stadium,nice-stadium,43.70528,7.1925,Regional,Nice,verified
+North Paris Arena,north-paris-arena,48.97167,2.51583,Grand Paris,Villepinte,verified
+Parc des Princes,parc-des-princes,48.84139,2.25306,Paris Centre,Paris,verified
+Paris La Defense Arena,paris-la-defense-arena,48.89556,2.22944,Grand Paris,Nanterre,verified
+Pierre Mauroy Stadium,pierre-mauroy-stadium,50.61167,3.13056,Regional,Villeneuve-d'Ascq (Lille),verified
+Pont Alexandre III,pont-alexandre-iii,48.865,2.31306,Paris Centre,Paris,verified
+Porte de La Chapelle Arena,porte-de-la-chapelle-arena,48.89972,2.36083,Grand Paris,Paris,verified
+Saint-Quentin-en-Yvelines BMX Stadium,saint-quentin-en-yvelines-bmx-stadium,48.78629,2.03421,Versailles,Montigny-le-Bretonneux,verified
+Saint-Quentin-en-Yvelines Velodrome,saint-quentin-en-yvelines-velodrome,48.78803,2.03486,Versailles,Montigny-le-Bretonneux,verified
+South Paris Arena,south-paris-arena,48.8319,2.28912,Paris Centre,Paris,verified
+Stade Roland-Garros,roland-garros-stadium,48.84694,2.24944,Paris Centre,Paris,verified
+Stade de France,stade-de-france,48.92444,2.36028,Grand Paris,Saint-Denis,verified
+"Teahupo'o, Tahiti",teahupo-o-tahiti,-17.84389,-149.265,Overseas,Teahupo'o (Tahiti),verified
+Trocadéro,trocadero,48.86278,2.28722,Paris Centre,Paris,verified
+Vaires-sur-Marne Nautical Stadium,vaires-sur-marne-nautical-stadium,48.87917,2.60889,Grand Paris,Vaires-sur-Marne,verified
+Yves-du-Manoir Stadium,yves-du-manoir-stadium,48.93194,2.24944,Grand Paris,Colombes,verified
