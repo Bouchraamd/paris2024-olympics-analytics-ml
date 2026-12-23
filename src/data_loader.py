@@ -53,9 +53,15 @@ CEREMONY_DISCIPLINES: frozenset[str] = frozenset(
     {"Opening Ceremony", "Closing Ceremony"}
 )
 
+# Verified sport-name aliases in schedules_preliminary.csv -> events.csv['sport']
+PRELIMINARY_SPORT_ALIAS_MAP: dict[str, str] = {
+    "Basketball 3x3": "3x3 Basketball",
+    "Trampoline": "Trampoline Gymnastics",
+}
+
 
 def _parse_list_column(value: Any) -> list[str]:
-    """Safely parse stringified Python lists such as \"['Wrestling']\"."""
+    """Safely parse stringified Python lists such as \"['Wrestling']\" or \"[Athletics]\"."""
     if isinstance(value, list):
         return [str(item) for item in value]
     if pd.isna(value):
@@ -69,7 +75,10 @@ def _parse_list_column(value: Any) -> list[str]:
             if isinstance(parsed, list):
                 return [str(item) for item in parsed]
         except (ValueError, SyntaxError):
-            pass
+            inner = text[1:-1].strip()
+            if not inner:
+                return []
+            return [part.strip().strip("'\"") for part in inner.split(",") if part.strip()]
     return [text]
 
 
@@ -340,7 +349,9 @@ def load_preliminary_schedules(deduplicate: bool = True) -> pd.DataFrame:
     df["date_end_utc_dt"] = pd.to_datetime(
         df["date_end_utc"], errors="coerce", utc=True
     )
-    df["sport_clean"] = df["sport"].astype(str).str.strip()
+    df["sport_clean"] = (
+        df["sport"].astype(str).str.strip().replace(PRELIMINARY_SPORT_ALIAS_MAP)
+    )
     return df
 
 
