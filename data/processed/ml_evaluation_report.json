@@ -1,0 +1,3585 @@
+{
+  "generated_at_utc": "2026-12-23T22:37:52.346876+00:00",
+  "config": {
+    "problem_name": "paris2024_noc_sport_medal_classification",
+    "task_type": "classification",
+    "target_column": "won_medal",
+    "group_column": "country_code",
+    "stress_group_column": "discipline",
+    "categorical_columns": [
+      "discipline",
+      "continent"
+    ],
+    "numeric_columns": [
+      "is_host",
+      "n_athletes",
+      "noc_total_athletes",
+      "noc_n_sports",
+      "pct_female",
+      "mean_age",
+      "std_age"
+    ],
+    "feature_columns": [
+      "discipline",
+      "continent",
+      "is_host",
+      "n_athletes",
+      "noc_total_athletes",
+      "noc_n_sports",
+      "pct_female",
+      "mean_age",
+      "std_age"
+    ],
+    "n_holdout_splits": 5,
+    "n_cv_folds": 5,
+    "random_state": 42,
+    "selected_model_name": "hist_gradient_boosting",
+    "logreg_params": {
+      "C": 0.5,
+      "max_iter": 1000,
+      "random_state": 42
+    },
+    "hgb_params": {
+      "max_depth": 3,
+      "learning_rate": 0.05,
+      "max_iter": 150,
+      "min_samples_leaf": 20,
+      "l2_regularization": 1.0,
+      "random_state": 42
+    },
+    "artifact_name": "paris2024-noc-sport-dataset",
+    "model_artifact_name": "paris2024-noc-sport-model"
+  },
+  "scope_disclaimer": "Cross-sectional Paris 2024 estimate at the NOC x Sport delegation level (1 = won at least one event medal in medals.csv). Excluded features: country_code and n_unique_events_entered. Not an individual athlete prediction and not a forecast for future Olympic Games.",
+  "dataset_validation": {
+    "n_rows": 2059,
+    "n_nocs": 206,
+    "n_disciplines": 45,
+    "n_positive": 490,
+    "n_negative": 1569,
+    "positive_rate": 0.23797960174842156,
+    "total_medals_covered": 1044,
+    "alternate_only_delegations": 0,
+    "unmatched_medal_delegations": 0
+  },
+  "primary_cv": {
+    "group_column": "country_code",
+    "n_splits": 5,
+    "feature_columns": [
+      "discipline",
+      "continent",
+      "is_host",
+      "n_athletes",
+      "noc_total_athletes",
+      "noc_n_sports",
+      "pct_female",
+      "mean_age",
+      "std_age"
+    ],
+    "fold_audit": [
+      {
+        "fold": 0,
+        "n_train_rows": 1328,
+        "n_val_rows": 328,
+        "n_train_groups": 138,
+        "n_val_groups": 29,
+        "n_train_pos": 317,
+        "n_val_pos": 77,
+        "val_pos_rate": 0.2348
+      },
+      {
+        "fold": 1,
+        "n_train_rows": 1320,
+        "n_val_rows": 336,
+        "n_train_groups": 136,
+        "n_val_groups": 31,
+        "n_train_pos": 312,
+        "n_val_pos": 82,
+        "val_pos_rate": 0.244
+      },
+      {
+        "fold": 2,
+        "n_train_rows": 1325,
+        "n_val_rows": 331,
+        "n_train_groups": 132,
+        "n_val_groups": 35,
+        "n_train_pos": 318,
+        "n_val_pos": 76,
+        "val_pos_rate": 0.2296
+      },
+      {
+        "fold": 3,
+        "n_train_rows": 1315,
+        "n_val_rows": 341,
+        "n_train_groups": 129,
+        "n_val_groups": 38,
+        "n_train_pos": 312,
+        "n_val_pos": 82,
+        "val_pos_rate": 0.2405
+      },
+      {
+        "fold": 4,
+        "n_train_rows": 1336,
+        "n_val_rows": 320,
+        "n_train_groups": 133,
+        "n_val_groups": 34,
+        "n_train_pos": 317,
+        "n_val_pos": 77,
+        "val_pos_rate": 0.2406
+      }
+    ],
+    "models": {
+      "dummy_prior": {
+        "fold_metrics": [
+          {
+            "threshold": 0.5,
+            "pr_auc": 0.2347560975609756,
+            "roc_auc": 0.5,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "accuracy": 0.7652439024390244,
+            "brier_score": 0.17966126462210882,
+            "log_loss": 0.5450026941745225,
+            "confusion_matrix": {
+              "tn": 251,
+              "fp": 0,
+              "fn": 77,
+              "tp": 0
+            },
+            "calibration_curve": {
+              "prob_true": [
+                0.2348
+              ],
+              "prob_pred": [
+                0.2387
+              ]
+            },
+            "fold": 0,
+            "n_val_groups": 29,
+            "n_val_pos": 77
+          },
+          {
+            "threshold": 0.5,
+            "pr_auc": 0.24404761904761904,
+            "roc_auc": 0.5,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "accuracy": 0.7559523809523809,
+            "brier_score": 0.184547422274695,
+            "log_loss": 0.5558631544115733,
+            "confusion_matrix": {
+              "tn": 254,
+              "fp": 0,
+              "fn": 82,
+              "tp": 0
+            },
+            "calibration_curve": {
+              "prob_true": [
+                0.244
+              ],
+              "prob_pred": [
+                0.2364
+              ]
+            },
+            "fold": 1,
+            "n_val_groups": 31,
+            "n_val_pos": 82
+          },
+          {
+            "threshold": 0.5,
+            "pr_auc": 0.229607250755287,
+            "roc_auc": 0.5,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "accuracy": 0.770392749244713,
+            "brier_score": 0.17699577039274927,
+            "log_loss": 0.5391004189806644,
+            "confusion_matrix": {
+              "tn": 255,
+              "fp": 0,
+              "fn": 76,
+              "tp": 0
+            },
+            "calibration_curve": {
+              "prob_true": [
+                0.2296
+              ],
+              "prob_pred": [
+                0.24
+              ]
+            },
+            "fold": 2,
+            "n_val_groups": 35,
+            "n_val_pos": 76
+          },
+          {
+            "threshold": 0.5,
+            "pr_auc": 0.2404692082111437,
+            "roc_auc": 0.5,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "accuracy": 0.7595307917888563,
+            "brier_score": 0.18265405200548157,
+            "log_loss": 0.551648497449053,
+            "confusion_matrix": {
+              "tn": 259,
+              "fp": 0,
+              "fn": 82,
+              "tp": 0
+            },
+            "calibration_curve": {
+              "prob_true": [
+                0.2405
+              ],
+              "prob_pred": [
+                0.2373
+              ]
+            },
+            "fold": 3,
+            "n_val_groups": 38,
+            "n_val_pos": 82
+          },
+          {
+            "threshold": 0.5,
+            "pr_auc": 0.240625,
+            "roc_auc": 0.5,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "accuracy": 0.759375,
+            "brier_score": 0.18273582886621967,
+            "log_loss": 0.5518301801538639,
+            "confusion_matrix": {
+              "tn": 243,
+              "fp": 0,
+              "fn": 77,
+              "tp": 0
+            },
+            "calibration_curve": {
+              "prob_true": [
+                0.2406
+              ],
+              "prob_pred": [
+                0.2373
+              ]
+            },
+            "fold": 4,
+            "n_val_groups": 34,
+            "n_val_pos": 77
+          }
+        ],
+        "fold_summary": {
+          "pr_auc": {
+            "mean": 0.2379,
+            "std": 0.0051
+          },
+          "roc_auc": {
+            "mean": 0.5,
+            "std": 0.0
+          },
+          "precision": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "recall": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "f1": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "accuracy": {
+            "mean": 0.7621,
+            "std": 0.0051
+          },
+          "brier_score": {
+            "mean": 0.1813,
+            "std": 0.0027
+          },
+          "log_loss": {
+            "mean": 0.5487,
+            "std": 0.0059
+          }
+        },
+        "oof_metrics_at_05": {
+          "threshold": 0.5,
+          "pr_auc": 0.23428580002565264,
+          "roc_auc": 0.49235964185444103,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "accuracy": 0.7620772946859904,
+          "brier_score": 0.18133026911316952,
+          "log_loss": 0.5487143342593572,
+          "confusion_matrix": {
+            "tn": 1262,
+            "fp": 0,
+            "fn": 394,
+            "tp": 0
+          },
+          "calibration_curve": {
+            "prob_true": [
+              0.244,
+              0.2405,
+              0.2406,
+              0.2348,
+              0.2296
+            ],
+            "prob_pred": [
+              0.2364,
+              0.2373,
+              0.2373,
+              0.2387,
+              0.24
+            ]
+          }
+        },
+        "oof_optimal_threshold": 0.5,
+        "oof_metrics_at_opt": {
+          "threshold": 0.5,
+          "pr_auc": 0.23428580002565264,
+          "roc_auc": 0.49235964185444103,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "accuracy": 0.7620772946859904,
+          "brier_score": 0.18133026911316952,
+          "log_loss": 0.5487143342593572,
+          "confusion_matrix": {
+            "tn": 1262,
+            "fp": 0,
+            "fn": 394,
+            "tp": 0
+          },
+          "calibration_curve": {
+            "prob_true": [
+              0.244,
+              0.2405,
+              0.2406,
+              0.2348,
+              0.2296
+            ],
+            "prob_pred": [
+              0.2364,
+              0.2373,
+              0.2373,
+              0.2387,
+              0.24
+            ]
+          }
+        }
+      },
+      "logistic_regression": {
+        "fold_metrics": [
+          {
+            "threshold": 0.5,
+            "pr_auc": 0.5854662435897436,
+            "roc_auc": 0.8148703885755678,
+            "precision": 0.532258064516129,
+            "recall": 0.42857142857142855,
+            "f1": 0.4748201438848921,
+            "accuracy": 0.7774390243902439,
+            "brier_score": 0.1406038200861976,
+            "log_loss": 0.4257510460040478,
+            "confusion_matrix": {
+              "tn": 222,
+              "fp": 29,
+              "fn": 44,
+              "tp": 33
+            },
+            "calibration_curve": {
+              "prob_true": [
+                0.0,
+                0.0,
+                0.1463,
+                0.122,
+                0.1707,
+                0.3902,
+                0.3902,
+                0.6585
+              ],
+              "prob_pred": [
+                0.0199,
+                0.0464,
+                0.0785,
+                0.1505,
+                0.2219,
+                0.3386,
+                0.5019,
+                0.732
+              ]
+            },
+            "fold": 0,
+            "n_val_groups": 29,
+            "n_val_pos": 77
+          },
+          {
+            "threshold": 0.5,
+            "pr_auc": 0.713159128050388,
+            "roc_auc": 0.8966295371615134,
+            "precision": 0.7692307692307693,
+            "recall": 0.36585365853658536,
+            "f1": 0.49586776859504134,
+            "accuracy": 0.8184523809523809,
+            "brier_score": 0.11774398538039191,
+            "log_loss": 0.3600522055441062,
+            "confusion_matrix": {
+              "tn": 245,
+              "fp": 9,
+              "fn": 52,
+              "tp": 30
+            },
+            "calibration_curve": {
+              "prob_true": [
+                0.0,
+                0.0,
+                0.0238,
+                0.0476,
+                0.1905,
+                0.4048,
+                0.5238,
+                0.7619
+              ],
+              "prob_pred": [
+                0.0203,
+                0.0409,
+                0.0584,
+                0.0979,
+                0.16,
+                0.2503,
+                0.3861,
+                0.6898
+              ]
+            },
+            "fold": 1,
+            "n_val_groups": 31,
+            "n_val_pos": 82
+          },
+          {
+            "threshold": 0.5,
+            "pr_auc": 0.6518128609609329,
+            "roc_auc": 0.8520123839009287,
+            "precision": 0.6666666666666666,
+            "recall": 0.42105263157894735,
+            "f1": 0.5161290322580645,
+            "accuracy": 0.8187311178247734,
+            "brier_score": 0.12166128869812272,
+            "log_loss": 0.3835891321824924,
+            "confusion_matrix": {
+              "tn": 239,
+              "fp": 16,
+              "fn": 44,
+              "tp": 32
+            },
+            "calibration_curve": {
+              "prob_true": [
+                0.0,
+                0.0732,
+                0.0244,
+                0.119,
+                0.1463,
+                0.2195,
+                0.5854,
+                0.6667
+              ],
+              "prob_pred": [
+                0.0144,
+                0.0346,
+                0.0549,
+                0.0916,
+                0.1433,
+                0.2481,
+                0.4082,
+                0.6449
+              ]
+            },
+            "fold": 2,
+            "n_val_groups": 35,
+            "n_val_pos": 76
+          },
+          {
+            "threshold": 0.5,
+            "pr_auc": 0.657075731155007,
+            "roc_auc": 0.8671720500988793,
+            "precision": 0.6153846153846154,
+            "recall": 0.3902439024390244,
+            "f1": 0.47761194029850745,
+            "accuracy": 0.7947214076246334,
+            "brier_score": 0.12523103267350383,
+            "log_loss": 0.3796478482331464,
+            "confusion_matrix": {
+              "tn": 239,
+              "fp": 20,
+              "fn": 50,
+              "tp": 32
+            },
+            "calibration_curve": {
+              "prob_true": [
+                0.0,
+                0.0,
+                0.0714,
+                0.093,
+                0.0952,
+                0.4884,
+                0.5,
+                0.6744
+              ],
+              "prob_pred": [
+                0.0171,
+                0.0305,
+                0.0492,
+                0.0817,
+                0.1515,
+                0.2808,
+                0.453,
+                0.7124
+              ]
+            },
+            "fold": 3,
+            "n_val_groups": 38,
+            "n_val_pos": 82
+          },
+          {
+            "threshold": 0.5,
+            "pr_auc": 0.6240245047611592,
+            "roc_auc": 0.8543637432526321,
+            "precision": 0.5507246376811594,
+            "recall": 0.4935064935064935,
+            "f1": 0.5205479452054794,
+            "accuracy": 0.78125,
+            "brier_score": 0.1318721989975828,
+            "log_loss": 0.39836883739834816,
+            "confusion_matrix": {
+              "tn": 212,
+              "fp": 31,
+              "fn": 39,
+              "tp": 38
+            },
+            "calibration_curve": {
+              "prob_true": [
+                0.0,
+                0.0,
+                0.05,
+                0.1,
+                0.2,
+                0.475,
+                0.425,
+                0.675
+              ],
+              "prob_pred": [
+                0.016,
+                0.0376,
+                0.0805,
+                0.1456,
+                0.2546,
+                0.3783,
+                0.5553,
+                0.7971
+              ]
+            },
+            "fold": 4,
+            "n_val_groups": 34,
+            "n_val_pos": 77
+          }
+        ],
+        "fold_summary": {
+          "pr_auc": {
+            "mean": 0.6463,
+            "std": 0.042
+          },
+          "roc_auc": {
+            "mean": 0.857,
+            "std": 0.0264
+          },
+          "precision": {
+            "mean": 0.6269,
+            "std": 0.0857
+          },
+          "recall": {
+            "mean": 0.4198,
+            "std": 0.0431
+          },
+          "f1": {
+            "mean": 0.497,
+            "std": 0.0189
+          },
+          "accuracy": {
+            "mean": 0.7981,
+            "std": 0.0177
+          },
+          "brier_score": {
+            "mean": 0.1274,
+            "std": 0.0081
+          },
+          "log_loss": {
+            "mean": 0.3895,
+            "std": 0.0219
+          }
+        },
+        "oof_metrics_at_05": {
+          "threshold": 0.5,
+          "pr_auc": 0.632610949913265,
+          "roc_auc": 0.8554023506319032,
+          "precision": 0.6111111111111112,
+          "recall": 0.41878172588832485,
+          "f1": 0.49698795180722893,
+          "accuracy": 0.7983091787439613,
+          "brier_score": 0.12732657273916329,
+          "log_loss": 0.3892088352171055,
+          "confusion_matrix": {
+            "tn": 1157,
+            "fp": 105,
+            "fn": 229,
+            "tp": 165
+          },
+          "calibration_curve": {
+            "prob_true": [
+              0.0048,
+              0.0145,
+              0.058,
+              0.1014,
+              0.1884,
+              0.3768,
+              0.4831,
+              0.6763
+            ],
+            "prob_pred": [
+              0.0172,
+              0.0369,
+              0.0615,
+              0.1074,
+              0.1847,
+              0.2981,
+              0.4623,
+              0.7235
+            ]
+          }
+        },
+        "oof_optimal_threshold": 0.26,
+        "oof_metrics_at_opt": {
+          "threshold": 0.26,
+          "pr_auc": 0.632610949913265,
+          "roc_auc": 0.8554023506319032,
+          "precision": 0.5383275261324042,
+          "recall": 0.7842639593908629,
+          "f1": 0.6384297520661157,
+          "accuracy": 0.788647342995169,
+          "brier_score": 0.12732657273916329,
+          "log_loss": 0.3892088352171055,
+          "confusion_matrix": {
+            "tn": 997,
+            "fp": 265,
+            "fn": 85,
+            "tp": 309
+          },
+          "calibration_curve": {
+            "prob_true": [
+              0.0048,
+              0.0145,
+              0.058,
+              0.1014,
+              0.1884,
+              0.3768,
+              0.4831,
+              0.6763
+            ],
+            "prob_pred": [
+              0.0172,
+              0.0369,
+              0.0615,
+              0.1074,
+              0.1847,
+              0.2981,
+              0.4623,
+              0.7235
+            ]
+          }
+        }
+      },
+      "hist_gradient_boosting": {
+        "fold_metrics": [
+          {
+            "threshold": 0.5,
+            "pr_auc": 0.484316096132941,
+            "roc_auc": 0.7931908728721477,
+            "precision": 0.5245901639344263,
+            "recall": 0.4155844155844156,
+            "f1": 0.463768115942029,
+            "accuracy": 0.774390243902439,
+            "brier_score": 0.14796012157091515,
+            "log_loss": 0.4515906724697028,
+            "confusion_matrix": {
+              "tn": 222,
+              "fp": 29,
+              "fn": 45,
+              "tp": 32
+            },
+            "calibration_curve": {
+              "prob_true": [
+                0.0,
+                0.0244,
+                0.1951,
+                0.0976,
+                0.1463,
+                0.3659,
+                0.5122,
+                0.5366
+              ],
+              "prob_pred": [
+                0.0176,
+                0.0301,
+                0.061,
+                0.1507,
+                0.2583,
+                0.3652,
+                0.4964,
+                0.6599
+              ]
+            },
+            "fold": 0,
+            "n_val_groups": 29,
+            "n_val_pos": 77
+          },
+          {
+            "threshold": 0.5,
+            "pr_auc": 0.6688337122394786,
+            "roc_auc": 0.8773285961206069,
+            "precision": 0.7837837837837838,
+            "recall": 0.35365853658536583,
+            "f1": 0.48739495798319327,
+            "accuracy": 0.8184523809523809,
+            "brier_score": 0.12356137535221032,
+            "log_loss": 0.3783076834595759,
+            "confusion_matrix": {
+              "tn": 246,
+              "fp": 8,
+              "fn": 53,
+              "tp": 29
+            },
+            "calibration_curve": {
+              "prob_true": [
+                0.0,
+                0.0238,
+                0.0238,
+                0.0952,
+                0.1667,
+                0.4286,
+                0.4524,
+                0.7619
+              ],
+              "prob_pred": [
+                0.0207,
+                0.0338,
+                0.0493,
+                0.0994,
+                0.1705,
+                0.2962,
+                0.4068,
+                0.5968
+              ]
+            },
+            "fold": 1,
+            "n_val_groups": 31,
+            "n_val_pos": 82
+          },
+          {
+            "threshold": 0.5,
+            "pr_auc": 0.6480815941079721,
+            "roc_auc": 0.8535861713106295,
+            "precision": 0.7096774193548387,
+            "recall": 0.2894736842105263,
+            "f1": 0.411214953271028,
+            "accuracy": 0.8096676737160121,
+            "brier_score": 0.12497133575042575,
+            "log_loss": 0.3892401979479793,
+            "confusion_matrix": {
+              "tn": 246,
+              "fp": 9,
+              "fn": 54,
+              "tp": 22
+            },
+            "calibration_curve": {
+              "prob_true": [
+                0.0,
+                0.0244,
+                0.0732,
+                0.119,
+                0.1463,
+                0.2439,
+                0.4878,
+                0.7381
+              ],
+              "prob_pred": [
+                0.0179,
+                0.0343,
+                0.0614,
+                0.1116,
+                0.1788,
+                0.3049,
+                0.4254,
+                0.5598
+              ]
+            },
+            "fold": 2,
+            "n_val_groups": 35,
+            "n_val_pos": 76
+          },
+          {
+            "threshold": 0.5,
+            "pr_auc": 0.6299389216864387,
+            "roc_auc": 0.855071098973538,
+            "precision": 0.6724137931034483,
+            "recall": 0.47560975609756095,
+            "f1": 0.5571428571428572,
+            "accuracy": 0.8181818181818182,
+            "brier_score": 0.12729466301855827,
+            "log_loss": 0.3855280857678864,
+            "confusion_matrix": {
+              "tn": 240,
+              "fp": 19,
+              "fn": 43,
+              "tp": 39
+            },
+            "calibration_curve": {
+              "prob_true": [
+                0.0,
+                0.0233,
+                0.0476,
+                0.0465,
+                0.2857,
+                0.4884,
+                0.3095,
+                0.7209
+              ],
+              "prob_pred": [
+                0.0148,
+                0.0275,
+                0.0494,
+                0.09,
+                0.1937,
+                0.3526,
+                0.483,
+                0.654
+              ]
+            },
+            "fold": 3,
+            "n_val_groups": 38,
+            "n_val_pos": 82
+          },
+          {
+            "threshold": 0.5,
+            "pr_auc": 0.5798875334509043,
+            "roc_auc": 0.8490994602105713,
+            "precision": 0.6451612903225806,
+            "recall": 0.5194805194805194,
+            "f1": 0.5755395683453237,
+            "accuracy": 0.815625,
+            "brier_score": 0.13190760294626264,
+            "log_loss": 0.4038462104051773,
+            "confusion_matrix": {
+              "tn": 221,
+              "fp": 22,
+              "fn": 37,
+              "tp": 40
+            },
+            "calibration_curve": {
+              "prob_true": [
+                0.0,
+                0.025,
+                0.05,
+                0.1,
+                0.225,
+                0.3,
+                0.575,
+                0.65
+              ],
+              "prob_pred": [
+                0.0158,
+                0.0266,
+                0.0805,
+                0.1824,
+                0.2897,
+                0.4086,
+                0.5207,
+                0.7073
+              ]
+            },
+            "fold": 4,
+            "n_val_groups": 34,
+            "n_val_pos": 77
+          }
+        ],
+        "fold_summary": {
+          "pr_auc": {
+            "mean": 0.6022,
+            "std": 0.0659
+          },
+          "roc_auc": {
+            "mean": 0.8457,
+            "std": 0.028
+          },
+          "precision": {
+            "mean": 0.6671,
+            "std": 0.0851
+          },
+          "recall": {
+            "mean": 0.4108,
+            "std": 0.0825
+          },
+          "f1": {
+            "mean": 0.499,
+            "std": 0.0605
+          },
+          "accuracy": {
+            "mean": 0.8073,
+            "std": 0.0167
+          },
+          "brier_score": {
+            "mean": 0.1311,
+            "std": 0.0089
+          },
+          "log_loss": {
+            "mean": 0.4017,
+            "std": 0.0263
+          }
+        },
+        "oof_metrics_at_05": {
+          "threshold": 0.5,
+          "pr_auc": 0.5760776678868035,
+          "roc_auc": 0.8433736635909483,
+          "precision": 0.6506024096385542,
+          "recall": 0.41116751269035534,
+          "f1": 0.5038880248833593,
+          "accuracy": 0.8073671497584541,
+          "brier_score": 0.1310573473183129,
+          "log_loss": 0.40142964511459367,
+          "confusion_matrix": {
+            "tn": 1175,
+            "fp": 87,
+            "fn": 232,
+            "tp": 162
+          },
+          "calibration_curve": {
+            "prob_true": [
+              0.0,
+              0.0193,
+              0.0725,
+              0.1159,
+              0.1932,
+              0.3768,
+              0.4444,
+              0.6812
+            ],
+            "prob_pred": [
+              0.0171,
+              0.0303,
+              0.0574,
+              0.1177,
+              0.2193,
+              0.3472,
+              0.463,
+              0.6454
+            ]
+          }
+        },
+        "oof_optimal_threshold": 0.26,
+        "oof_metrics_at_opt": {
+          "threshold": 0.26,
+          "pr_auc": 0.5760776678868035,
+          "roc_auc": 0.8433736635909483,
+          "precision": 0.495398773006135,
+          "recall": 0.8197969543147208,
+          "f1": 0.6175908221797323,
+          "accuracy": 0.7584541062801933,
+          "brier_score": 0.1310573473183129,
+          "log_loss": 0.40142964511459367,
+          "confusion_matrix": {
+            "tn": 933,
+            "fp": 329,
+            "fn": 71,
+            "tp": 323
+          },
+          "calibration_curve": {
+            "prob_true": [
+              0.0,
+              0.0193,
+              0.0725,
+              0.1159,
+              0.1932,
+              0.3768,
+              0.4444,
+              0.6812
+            ],
+            "prob_pred": [
+              0.0171,
+              0.0303,
+              0.0574,
+              0.1177,
+              0.2193,
+              0.3472,
+              0.463,
+              0.6454
+            ]
+          }
+        }
+      }
+    }
+  },
+  "holdout_evaluation": {
+    "n_train_rows": 1656,
+    "n_holdout_rows": 403,
+    "n_train_groups": 167,
+    "n_holdout_groups": 39,
+    "n_train_pos": 394,
+    "n_holdout_pos": 96,
+    "holdout_pos_rate": 0.2382,
+    "models": {
+      "dummy_prior": {
+        "metrics_at_05": {
+          "threshold": 0.5,
+          "pr_auc": 0.23821339950372208,
+          "roc_auc": 0.5,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "accuracy": 0.7617866004962779,
+          "brier_score": 0.18146786030371415,
+          "log_loss": 0.5490120185068494,
+          "confusion_matrix": {
+            "tn": 307,
+            "fp": 0,
+            "fn": 96,
+            "tp": 0
+          },
+          "calibration_curve": {
+            "prob_true": [
+              0.2382
+            ],
+            "prob_pred": [
+              0.2379
+            ]
+          }
+        },
+        "metrics_at_cv_threshold": {
+          "threshold": 0.5,
+          "pr_auc": 0.23821339950372208,
+          "roc_auc": 0.5,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "accuracy": 0.7617866004962779,
+          "brier_score": 0.18146786030371415,
+          "log_loss": 0.5490120185068494,
+          "confusion_matrix": {
+            "tn": 307,
+            "fp": 0,
+            "fn": 96,
+            "tp": 0
+          },
+          "calibration_curve": {
+            "prob_true": [
+              0.2382
+            ],
+            "prob_pred": [
+              0.2379
+            ]
+          }
+        }
+      },
+      "logistic_regression": {
+        "metrics_at_05": {
+          "threshold": 0.5,
+          "pr_auc": 0.7270325502668734,
+          "roc_auc": 0.8933903365906622,
+          "precision": 0.7666666666666667,
+          "recall": 0.4791666666666667,
+          "f1": 0.5897435897435898,
+          "accuracy": 0.8411910669975186,
+          "brier_score": 0.10999003362049264,
+          "log_loss": 0.3433837407878004,
+          "confusion_matrix": {
+            "tn": 293,
+            "fp": 14,
+            "fn": 50,
+            "tp": 46
+          },
+          "calibration_curve": {
+            "prob_true": [
+              0.0,
+              0.04,
+              0.02,
+              0.0392,
+              0.12,
+              0.42,
+              0.46,
+              0.8039
+            ],
+            "prob_pred": [
+              0.0143,
+              0.0294,
+              0.0474,
+              0.0842,
+              0.1608,
+              0.274,
+              0.4358,
+              0.7245
+            ]
+          }
+        },
+        "metrics_at_cv_threshold": {
+          "threshold": 0.26,
+          "pr_auc": 0.7270325502668734,
+          "roc_auc": 0.8933903365906622,
+          "precision": 0.5877862595419847,
+          "recall": 0.8020833333333334,
+          "f1": 0.6784140969162996,
+          "accuracy": 0.8188585607940446,
+          "brier_score": 0.10999003362049264,
+          "log_loss": 0.3433837407878004,
+          "confusion_matrix": {
+            "tn": 253,
+            "fp": 54,
+            "fn": 19,
+            "tp": 77
+          },
+          "calibration_curve": {
+            "prob_true": [
+              0.0,
+              0.04,
+              0.02,
+              0.0392,
+              0.12,
+              0.42,
+              0.46,
+              0.8039
+            ],
+            "prob_pred": [
+              0.0143,
+              0.0294,
+              0.0474,
+              0.0842,
+              0.1608,
+              0.274,
+              0.4358,
+              0.7245
+            ]
+          }
+        }
+      },
+      "hist_gradient_boosting": {
+        "metrics_at_05": {
+          "threshold": 0.5,
+          "pr_auc": 0.7393354451221953,
+          "roc_auc": 0.9045874049945712,
+          "precision": 0.7397260273972602,
+          "recall": 0.5625,
+          "f1": 0.6390532544378699,
+          "accuracy": 0.8486352357320099,
+          "brier_score": 0.1065010621512316,
+          "log_loss": 0.3367008525864782,
+          "confusion_matrix": {
+            "tn": 288,
+            "fp": 19,
+            "fn": 42,
+            "tp": 54
+          },
+          "calibration_curve": {
+            "prob_true": [
+              0.0,
+              0.0,
+              0.04,
+              0.0784,
+              0.12,
+              0.22,
+              0.7,
+              0.7451
+            ],
+            "prob_pred": [
+              0.0141,
+              0.024,
+              0.0469,
+              0.0894,
+              0.1879,
+              0.3376,
+              0.4902,
+              0.656
+            ]
+          }
+        },
+        "metrics_at_cv_threshold": {
+          "threshold": 0.26,
+          "pr_auc": 0.7393354451221953,
+          "roc_auc": 0.9045874049945712,
+          "precision": 0.5526315789473685,
+          "recall": 0.875,
+          "f1": 0.6774193548387096,
+          "accuracy": 0.8014888337468983,
+          "brier_score": 0.1065010621512316,
+          "log_loss": 0.3367008525864782,
+          "confusion_matrix": {
+            "tn": 239,
+            "fp": 68,
+            "fn": 12,
+            "tp": 84
+          },
+          "calibration_curve": {
+            "prob_true": [
+              0.0,
+              0.0,
+              0.04,
+              0.0784,
+              0.12,
+              0.22,
+              0.7,
+              0.7451
+            ],
+            "prob_pred": [
+              0.0141,
+              0.024,
+              0.0469,
+              0.0894,
+              0.1879,
+              0.3376,
+              0.4902,
+              0.656
+            ]
+          }
+        }
+      }
+    }
+  },
+  "ablation_n_unique_events_entered": {
+    "cv": {
+      "group_column": "country_code",
+      "n_splits": 5,
+      "feature_columns": [
+        "discipline",
+        "continent",
+        "is_host",
+        "n_athletes",
+        "noc_total_athletes",
+        "noc_n_sports",
+        "pct_female",
+        "mean_age",
+        "std_age",
+        "n_unique_events_entered"
+      ],
+      "fold_audit": [
+        {
+          "fold": 0,
+          "n_train_rows": 1328,
+          "n_val_rows": 328,
+          "n_train_groups": 138,
+          "n_val_groups": 29,
+          "n_train_pos": 317,
+          "n_val_pos": 77,
+          "val_pos_rate": 0.2348
+        },
+        {
+          "fold": 1,
+          "n_train_rows": 1320,
+          "n_val_rows": 336,
+          "n_train_groups": 136,
+          "n_val_groups": 31,
+          "n_train_pos": 312,
+          "n_val_pos": 82,
+          "val_pos_rate": 0.244
+        },
+        {
+          "fold": 2,
+          "n_train_rows": 1325,
+          "n_val_rows": 331,
+          "n_train_groups": 132,
+          "n_val_groups": 35,
+          "n_train_pos": 318,
+          "n_val_pos": 76,
+          "val_pos_rate": 0.2296
+        },
+        {
+          "fold": 3,
+          "n_train_rows": 1315,
+          "n_val_rows": 341,
+          "n_train_groups": 129,
+          "n_val_groups": 38,
+          "n_train_pos": 312,
+          "n_val_pos": 82,
+          "val_pos_rate": 0.2405
+        },
+        {
+          "fold": 4,
+          "n_train_rows": 1336,
+          "n_val_rows": 320,
+          "n_train_groups": 133,
+          "n_val_groups": 34,
+          "n_train_pos": 317,
+          "n_val_pos": 77,
+          "val_pos_rate": 0.2406
+        }
+      ],
+      "models": {
+        "dummy_prior": {
+          "fold_metrics": [
+            {
+              "threshold": 0.5,
+              "pr_auc": 0.2347560975609756,
+              "roc_auc": 0.5,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "accuracy": 0.7652439024390244,
+              "brier_score": 0.17966126462210882,
+              "log_loss": 0.5450026941745225,
+              "confusion_matrix": {
+                "tn": 251,
+                "fp": 0,
+                "fn": 77,
+                "tp": 0
+              },
+              "calibration_curve": {
+                "prob_true": [
+                  0.2348
+                ],
+                "prob_pred": [
+                  0.2387
+                ]
+              },
+              "fold": 0,
+              "n_val_groups": 29,
+              "n_val_pos": 77
+            },
+            {
+              "threshold": 0.5,
+              "pr_auc": 0.24404761904761904,
+              "roc_auc": 0.5,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "accuracy": 0.7559523809523809,
+              "brier_score": 0.184547422274695,
+              "log_loss": 0.5558631544115733,
+              "confusion_matrix": {
+                "tn": 254,
+                "fp": 0,
+                "fn": 82,
+                "tp": 0
+              },
+              "calibration_curve": {
+                "prob_true": [
+                  0.244
+                ],
+                "prob_pred": [
+                  0.2364
+                ]
+              },
+              "fold": 1,
+              "n_val_groups": 31,
+              "n_val_pos": 82
+            },
+            {
+              "threshold": 0.5,
+              "pr_auc": 0.229607250755287,
+              "roc_auc": 0.5,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "accuracy": 0.770392749244713,
+              "brier_score": 0.17699577039274927,
+              "log_loss": 0.5391004189806644,
+              "confusion_matrix": {
+                "tn": 255,
+                "fp": 0,
+                "fn": 76,
+                "tp": 0
+              },
+              "calibration_curve": {
+                "prob_true": [
+                  0.2296
+                ],
+                "prob_pred": [
+                  0.24
+                ]
+              },
+              "fold": 2,
+              "n_val_groups": 35,
+              "n_val_pos": 76
+            },
+            {
+              "threshold": 0.5,
+              "pr_auc": 0.2404692082111437,
+              "roc_auc": 0.5,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "accuracy": 0.7595307917888563,
+              "brier_score": 0.18265405200548157,
+              "log_loss": 0.551648497449053,
+              "confusion_matrix": {
+                "tn": 259,
+                "fp": 0,
+                "fn": 82,
+                "tp": 0
+              },
+              "calibration_curve": {
+                "prob_true": [
+                  0.2405
+                ],
+                "prob_pred": [
+                  0.2373
+                ]
+              },
+              "fold": 3,
+              "n_val_groups": 38,
+              "n_val_pos": 82
+            },
+            {
+              "threshold": 0.5,
+              "pr_auc": 0.240625,
+              "roc_auc": 0.5,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "accuracy": 0.759375,
+              "brier_score": 0.18273582886621967,
+              "log_loss": 0.5518301801538639,
+              "confusion_matrix": {
+                "tn": 243,
+                "fp": 0,
+                "fn": 77,
+                "tp": 0
+              },
+              "calibration_curve": {
+                "prob_true": [
+                  0.2406
+                ],
+                "prob_pred": [
+                  0.2373
+                ]
+              },
+              "fold": 4,
+              "n_val_groups": 34,
+              "n_val_pos": 77
+            }
+          ],
+          "fold_summary": {
+            "pr_auc": {
+              "mean": 0.2379,
+              "std": 0.0051
+            },
+            "roc_auc": {
+              "mean": 0.5,
+              "std": 0.0
+            },
+            "precision": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "recall": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "f1": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "accuracy": {
+              "mean": 0.7621,
+              "std": 0.0051
+            },
+            "brier_score": {
+              "mean": 0.1813,
+              "std": 0.0027
+            },
+            "log_loss": {
+              "mean": 0.5487,
+              "std": 0.0059
+            }
+          },
+          "oof_metrics_at_05": {
+            "threshold": 0.5,
+            "pr_auc": 0.23428580002565264,
+            "roc_auc": 0.49235964185444103,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "accuracy": 0.7620772946859904,
+            "brier_score": 0.18133026911316952,
+            "log_loss": 0.5487143342593572,
+            "confusion_matrix": {
+              "tn": 1262,
+              "fp": 0,
+              "fn": 394,
+              "tp": 0
+            },
+            "calibration_curve": {
+              "prob_true": [
+                0.244,
+                0.2405,
+                0.2406,
+                0.2348,
+                0.2296
+              ],
+              "prob_pred": [
+                0.2364,
+                0.2373,
+                0.2373,
+                0.2387,
+                0.24
+              ]
+            }
+          },
+          "oof_optimal_threshold": 0.5,
+          "oof_metrics_at_opt": {
+            "threshold": 0.5,
+            "pr_auc": 0.23428580002565264,
+            "roc_auc": 0.49235964185444103,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "accuracy": 0.7620772946859904,
+            "brier_score": 0.18133026911316952,
+            "log_loss": 0.5487143342593572,
+            "confusion_matrix": {
+              "tn": 1262,
+              "fp": 0,
+              "fn": 394,
+              "tp": 0
+            },
+            "calibration_curve": {
+              "prob_true": [
+                0.244,
+                0.2405,
+                0.2406,
+                0.2348,
+                0.2296
+              ],
+              "prob_pred": [
+                0.2364,
+                0.2373,
+                0.2373,
+                0.2387,
+                0.24
+              ]
+            }
+          }
+        },
+        "logistic_regression": {
+          "fold_metrics": [
+            {
+              "threshold": 0.5,
+              "pr_auc": 0.5947627434432601,
+              "roc_auc": 0.8150773529259585,
+              "precision": 0.546875,
+              "recall": 0.45454545454545453,
+              "f1": 0.49645390070921985,
+              "accuracy": 0.7835365853658537,
+              "brier_score": 0.1416936342158855,
+              "log_loss": 0.43037682704914443,
+              "confusion_matrix": {
+                "tn": 222,
+                "fp": 29,
+                "fn": 42,
+                "tp": 35
+              },
+              "calibration_curve": {
+                "prob_true": [
+                  0.0,
+                  0.0244,
+                  0.1707,
+                  0.0732,
+                  0.0976,
+                  0.5122,
+                  0.3659,
+                  0.6341
+                ],
+                "prob_pred": [
+                  0.0151,
+                  0.0389,
+                  0.0726,
+                  0.139,
+                  0.2164,
+                  0.3152,
+                  0.5078,
+                  0.7854
+                ]
+              },
+              "fold": 0,
+              "n_val_groups": 29,
+              "n_val_pos": 77
+            },
+            {
+              "threshold": 0.5,
+              "pr_auc": 0.7323729053805441,
+              "roc_auc": 0.8991741885922797,
+              "precision": 0.7560975609756098,
+              "recall": 0.3780487804878049,
+              "f1": 0.5040650406504065,
+              "accuracy": 0.8184523809523809,
+              "brier_score": 0.1140863268050423,
+              "log_loss": 0.35289623133229897,
+              "confusion_matrix": {
+                "tn": 244,
+                "fp": 10,
+                "fn": 51,
+                "tp": 31
+              },
+              "calibration_curve": {
+                "prob_true": [
+                  0.0,
+                  0.0,
+                  0.0238,
+                  0.1905,
+                  0.0714,
+                  0.2857,
+                  0.619,
+                  0.7619
+                ],
+                "prob_pred": [
+                  0.0177,
+                  0.034,
+                  0.0532,
+                  0.0899,
+                  0.1455,
+                  0.2284,
+                  0.3928,
+                  0.7168
+                ]
+              },
+              "fold": 1,
+              "n_val_groups": 31,
+              "n_val_pos": 82
+            },
+            {
+              "threshold": 0.5,
+              "pr_auc": 0.6770294210803035,
+              "roc_auc": 0.8602167182662539,
+              "precision": 0.7777777777777778,
+              "recall": 0.4605263157894737,
+              "f1": 0.5785123966942148,
+              "accuracy": 0.8459214501510574,
+              "brier_score": 0.11667789672363482,
+              "log_loss": 0.37205298427115713,
+              "confusion_matrix": {
+                "tn": 245,
+                "fp": 10,
+                "fn": 41,
+                "tp": 35
+              },
+              "calibration_curve": {
+                "prob_true": [
+                  0.0,
+                  0.0732,
+                  0.0488,
+                  0.0952,
+                  0.1707,
+                  0.2195,
+                  0.4634,
+                  0.7619
+                ],
+                "prob_pred": [
+                  0.0124,
+                  0.0305,
+                  0.0525,
+                  0.0919,
+                  0.143,
+                  0.2379,
+                  0.4089,
+                  0.7045
+                ]
+              },
+              "fold": 2,
+              "n_val_groups": 35,
+              "n_val_pos": 76
+            },
+            {
+              "threshold": 0.5,
+              "pr_auc": 0.6802438799677153,
+              "roc_auc": 0.8739052641491666,
+              "precision": 0.6101694915254238,
+              "recall": 0.43902439024390244,
+              "f1": 0.5106382978723404,
+              "accuracy": 0.7976539589442815,
+              "brier_score": 0.12213860592237029,
+              "log_loss": 0.3692385152269887,
+              "confusion_matrix": {
+                "tn": 236,
+                "fp": 23,
+                "fn": 46,
+                "tp": 36
+              },
+              "calibration_curve": {
+                "prob_true": [
+                  0.0,
+                  0.0,
+                  0.0714,
+                  0.093,
+                  0.1429,
+                  0.3953,
+                  0.5714,
+                  0.6512
+                ],
+                "prob_pred": [
+                  0.0141,
+                  0.0267,
+                  0.045,
+                  0.0829,
+                  0.1513,
+                  0.2741,
+                  0.4637,
+                  0.7384
+                ]
+              },
+              "fold": 3,
+              "n_val_groups": 38,
+              "n_val_pos": 82
+            },
+            {
+              "threshold": 0.5,
+              "pr_auc": 0.6533137418438231,
+              "roc_auc": 0.8591737480626369,
+              "precision": 0.5846153846153846,
+              "recall": 0.4935064935064935,
+              "f1": 0.5352112676056338,
+              "accuracy": 0.79375,
+              "brier_score": 0.1298575655076703,
+              "log_loss": 0.39259003846263485,
+              "confusion_matrix": {
+                "tn": 216,
+                "fp": 27,
+                "fn": 39,
+                "tp": 38
+              },
+              "calibration_curve": {
+                "prob_true": [
+                  0.0,
+                  0.025,
+                  0.025,
+                  0.075,
+                  0.25,
+                  0.425,
+                  0.45,
+                  0.675
+                ],
+                "prob_pred": [
+                  0.0131,
+                  0.0323,
+                  0.0714,
+                  0.1363,
+                  0.2304,
+                  0.3449,
+                  0.5423,
+                  0.817
+                ]
+              },
+              "fold": 4,
+              "n_val_groups": 34,
+              "n_val_pos": 77
+            }
+          ],
+          "fold_summary": {
+            "pr_auc": {
+              "mean": 0.6675,
+              "std": 0.0446
+            },
+            "roc_auc": {
+              "mean": 0.8615,
+              "std": 0.0273
+            },
+            "precision": {
+              "mean": 0.6551,
+              "std": 0.0938
+            },
+            "recall": {
+              "mean": 0.4451,
+              "std": 0.038
+            },
+            "f1": {
+              "mean": 0.525,
+              "std": 0.0298
+            },
+            "accuracy": {
+              "mean": 0.8079,
+              "std": 0.0222
+            },
+            "brier_score": {
+              "mean": 0.1249,
+              "std": 0.01
+            },
+            "log_loss": {
+              "mean": 0.3834,
+              "std": 0.0266
+            }
+          },
+          "oof_metrics_at_05": {
+            "threshold": 0.5,
+            "pr_auc": 0.65622901434564,
+            "roc_auc": 0.860774131786625,
+            "precision": 0.6386861313868614,
+            "recall": 0.44416243654822335,
+            "f1": 0.5239520958083832,
+            "accuracy": 0.8079710144927537,
+            "brier_score": 0.1247781323833397,
+            "log_loss": 0.3831071357451517,
+            "confusion_matrix": {
+              "tn": 1163,
+              "fp": 99,
+              "fn": 219,
+              "tp": 175
+            },
+            "calibration_curve": {
+              "prob_true": [
+                0.0,
+                0.0193,
+                0.0531,
+                0.1159,
+                0.1546,
+                0.372,
+                0.4928,
+                0.6957
+              ],
+              "prob_pred": [
+                0.0142,
+                0.0319,
+                0.0567,
+                0.1029,
+                0.1743,
+                0.2834,
+                0.4606,
+                0.7603
+              ]
+            }
+          },
+          "oof_optimal_threshold": 0.27,
+          "oof_metrics_at_opt": {
+            "threshold": 0.27,
+            "pr_auc": 0.65622901434564,
+            "roc_auc": 0.860774131786625,
+            "precision": 0.5609756097560976,
+            "recall": 0.7588832487309645,
+            "f1": 0.645091693635383,
+            "accuracy": 0.8013285024154589,
+            "brier_score": 0.1247781323833397,
+            "log_loss": 0.3831071357451517,
+            "confusion_matrix": {
+              "tn": 1028,
+              "fp": 234,
+              "fn": 95,
+              "tp": 299
+            },
+            "calibration_curve": {
+              "prob_true": [
+                0.0,
+                0.0193,
+                0.0531,
+                0.1159,
+                0.1546,
+                0.372,
+                0.4928,
+                0.6957
+              ],
+              "prob_pred": [
+                0.0142,
+                0.0319,
+                0.0567,
+                0.1029,
+                0.1743,
+                0.2834,
+                0.4606,
+                0.7603
+              ]
+            }
+          }
+        },
+        "hist_gradient_boosting": {
+          "fold_metrics": [
+            {
+              "threshold": 0.5,
+              "pr_auc": 0.5522381888092159,
+              "roc_auc": 0.8066952967351374,
+              "precision": 0.5737704918032787,
+              "recall": 0.45454545454545453,
+              "f1": 0.5072463768115942,
+              "accuracy": 0.7926829268292683,
+              "brier_score": 0.14320274793466772,
+              "log_loss": 0.4412670846063063,
+              "confusion_matrix": {
+                "tn": 225,
+                "fp": 26,
+                "fn": 42,
+                "tp": 35
+              },
+              "calibration_curve": {
+                "prob_true": [
+                  0.0,
+                  0.0244,
+                  0.1951,
+                  0.0732,
+                  0.2195,
+                  0.2683,
+                  0.439,
+                  0.6585
+                ],
+                "prob_pred": [
+                  0.0173,
+                  0.0308,
+                  0.0638,
+                  0.1426,
+                  0.2566,
+                  0.3543,
+                  0.5068,
+                  0.7186
+                ]
+              },
+              "fold": 0,
+              "n_val_groups": 29,
+              "n_val_pos": 77
+            },
+            {
+              "threshold": 0.5,
+              "pr_auc": 0.7050850560681031,
+              "roc_auc": 0.8870270789322067,
+              "precision": 0.75,
+              "recall": 0.36585365853658536,
+              "f1": 0.4918032786885246,
+              "accuracy": 0.8154761904761905,
+              "brier_score": 0.1184362716017816,
+              "log_loss": 0.36599994658616536,
+              "confusion_matrix": {
+                "tn": 244,
+                "fp": 10,
+                "fn": 52,
+                "tp": 30
+              },
+              "calibration_curve": {
+                "prob_true": [
+                  0.0,
+                  0.0,
+                  0.0476,
+                  0.0714,
+                  0.2381,
+                  0.2857,
+                  0.5714,
+                  0.7381
+                ],
+                "prob_pred": [
+                  0.0198,
+                  0.0337,
+                  0.0487,
+                  0.0894,
+                  0.1605,
+                  0.262,
+                  0.4047,
+                  0.6516
+                ]
+              },
+              "fold": 1,
+              "n_val_groups": 31,
+              "n_val_pos": 82
+            },
+            {
+              "threshold": 0.5,
+              "pr_auc": 0.7058101788080483,
+              "roc_auc": 0.8644478844169247,
+              "precision": 0.7906976744186046,
+              "recall": 0.4473684210526316,
+              "f1": 0.5714285714285714,
+              "accuracy": 0.8459214501510574,
+              "brier_score": 0.11620091672738685,
+              "log_loss": 0.37040702995867997,
+              "confusion_matrix": {
+                "tn": 246,
+                "fp": 9,
+                "fn": 42,
+                "tp": 34
+              },
+              "calibration_curve": {
+                "prob_true": [
+                  0.0,
+                  0.0244,
+                  0.0976,
+                  0.1429,
+                  0.0976,
+                  0.2683,
+                  0.3902,
+                  0.8095
+                ],
+                "prob_pred": [
+                  0.0175,
+                  0.0309,
+                  0.0616,
+                  0.1192,
+                  0.183,
+                  0.2956,
+                  0.4227,
+                  0.6329
+                ]
+              },
+              "fold": 2,
+              "n_val_groups": 35,
+              "n_val_pos": 76
+            },
+            {
+              "threshold": 0.5,
+              "pr_auc": 0.6558796594877935,
+              "roc_auc": 0.8658065731236463,
+              "precision": 0.5932203389830508,
+              "recall": 0.4268292682926829,
+              "f1": 0.49645390070921985,
+              "accuracy": 0.7917888563049853,
+              "brier_score": 0.1218692601474617,
+              "log_loss": 0.3730723954056438,
+              "confusion_matrix": {
+                "tn": 235,
+                "fp": 24,
+                "fn": 47,
+                "tp": 35
+              },
+              "calibration_curve": {
+                "prob_true": [
+                  0.0,
+                  0.0,
+                  0.0952,
+                  0.0233,
+                  0.2381,
+                  0.4186,
+                  0.4286,
+                  0.7209
+                ],
+                "prob_pred": [
+                  0.0142,
+                  0.0258,
+                  0.0491,
+                  0.0871,
+                  0.2035,
+                  0.327,
+                  0.4634,
+                  0.6767
+                ]
+              },
+              "fold": 3,
+              "n_val_groups": 38,
+              "n_val_pos": 82
+            },
+            {
+              "threshold": 0.5,
+              "pr_auc": 0.6395752907157799,
+              "roc_auc": 0.8530276308054086,
+              "precision": 0.5873015873015873,
+              "recall": 0.4805194805194805,
+              "f1": 0.5285714285714286,
+              "accuracy": 0.79375,
+              "brier_score": 0.13011258385812535,
+              "log_loss": 0.397449673414802,
+              "confusion_matrix": {
+                "tn": 217,
+                "fp": 26,
+                "fn": 40,
+                "tp": 37
+              },
+              "calibration_curve": {
+                "prob_true": [
+                  0.0,
+                  0.025,
+                  0.05,
+                  0.125,
+                  0.175,
+                  0.375,
+                  0.475,
+                  0.7
+                ],
+                "prob_pred": [
+                  0.0159,
+                  0.0267,
+                  0.0797,
+                  0.1756,
+                  0.2802,
+                  0.3779,
+                  0.5257,
+                  0.729
+                ]
+              },
+              "fold": 4,
+              "n_val_groups": 34,
+              "n_val_pos": 77
+            }
+          ],
+          "fold_summary": {
+            "pr_auc": {
+              "mean": 0.6517,
+              "std": 0.0563
+            },
+            "roc_auc": {
+              "mean": 0.8554,
+              "std": 0.0267
+            },
+            "precision": {
+              "mean": 0.659,
+              "std": 0.092
+            },
+            "recall": {
+              "mean": 0.435,
+              "std": 0.0386
+            },
+            "f1": {
+              "mean": 0.5191,
+              "std": 0.0291
+            },
+            "accuracy": {
+              "mean": 0.8079,
+              "std": 0.0209
+            },
+            "brier_score": {
+              "mean": 0.126,
+              "std": 0.0098
+            },
+            "log_loss": {
+              "mean": 0.3896,
+              "std": 0.028
+            }
+          },
+          "oof_metrics_at_05": {
+            "threshold": 0.5,
+            "pr_auc": 0.6344087777644037,
+            "roc_auc": 0.8543686196272133,
+            "precision": 0.6428571428571429,
+            "recall": 0.434010152284264,
+            "f1": 0.5181818181818182,
+            "accuracy": 0.8079710144927537,
+            "brier_score": 0.1258581138661952,
+            "log_loss": 0.38932240039022,
+            "confusion_matrix": {
+              "tn": 1167,
+              "fp": 95,
+              "fn": 223,
+              "tp": 171
+            },
+            "calibration_curve": {
+              "prob_true": [
+                0.0,
+                0.0193,
+                0.0821,
+                0.0966,
+                0.1691,
+                0.3382,
+                0.4783,
+                0.7198
+              ],
+              "prob_pred": [
+                0.0167,
+                0.0296,
+                0.0562,
+                0.1172,
+                0.2147,
+                0.3277,
+                0.4614,
+                0.6898
+              ]
+            }
+          },
+          "oof_optimal_threshold": 0.29,
+          "oof_metrics_at_opt": {
+            "threshold": 0.29,
+            "pr_auc": 0.6344087777644037,
+            "roc_auc": 0.8543686196272133,
+            "precision": 0.5293103448275862,
+            "recall": 0.7791878172588832,
+            "f1": 0.6303901437371663,
+            "accuracy": 0.782608695652174,
+            "brier_score": 0.1258581138661952,
+            "log_loss": 0.38932240039022,
+            "confusion_matrix": {
+              "tn": 989,
+              "fp": 273,
+              "fn": 87,
+              "tp": 307
+            },
+            "calibration_curve": {
+              "prob_true": [
+                0.0,
+                0.0193,
+                0.0821,
+                0.0966,
+                0.1691,
+                0.3382,
+                0.4783,
+                0.7198
+              ],
+              "prob_pred": [
+                0.0167,
+                0.0296,
+                0.0562,
+                0.1172,
+                0.2147,
+                0.3277,
+                0.4614,
+                0.6898
+              ]
+            }
+          }
+        }
+      }
+    },
+    "holdout": {
+      "n_train_rows": 1656,
+      "n_holdout_rows": 403,
+      "n_train_groups": 167,
+      "n_holdout_groups": 39,
+      "n_train_pos": 394,
+      "n_holdout_pos": 96,
+      "holdout_pos_rate": 0.2382,
+      "models": {
+        "dummy_prior": {
+          "metrics_at_05": {
+            "threshold": 0.5,
+            "pr_auc": 0.23821339950372208,
+            "roc_auc": 0.5,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "accuracy": 0.7617866004962779,
+            "brier_score": 0.18146786030371415,
+            "log_loss": 0.5490120185068494,
+            "confusion_matrix": {
+              "tn": 307,
+              "fp": 0,
+              "fn": 96,
+              "tp": 0
+            },
+            "calibration_curve": {
+              "prob_true": [
+                0.2382
+              ],
+              "prob_pred": [
+                0.2379
+              ]
+            }
+          },
+          "metrics_at_cv_threshold": {
+            "threshold": 0.5,
+            "pr_auc": 0.23821339950372208,
+            "roc_auc": 0.5,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "accuracy": 0.7617866004962779,
+            "brier_score": 0.18146786030371415,
+            "log_loss": 0.5490120185068494,
+            "confusion_matrix": {
+              "tn": 307,
+              "fp": 0,
+              "fn": 96,
+              "tp": 0
+            },
+            "calibration_curve": {
+              "prob_true": [
+                0.2382
+              ],
+              "prob_pred": [
+                0.2379
+              ]
+            }
+          }
+        },
+        "logistic_regression": {
+          "metrics_at_05": {
+            "threshold": 0.5,
+            "pr_auc": 0.7492462048853954,
+            "roc_auc": 0.9018390336590663,
+            "precision": 0.7076923076923077,
+            "recall": 0.4791666666666667,
+            "f1": 0.5714285714285714,
+            "accuracy": 0.8287841191066998,
+            "brier_score": 0.10601640799488271,
+            "log_loss": 0.3314584402964539,
+            "confusion_matrix": {
+              "tn": 288,
+              "fp": 19,
+              "fn": 50,
+              "tp": 46
+            },
+            "calibration_curve": {
+              "prob_true": [
+                0.0,
+                0.02,
+                0.02,
+                0.0588,
+                0.12,
+                0.36,
+                0.56,
+                0.7647
+              ],
+              "prob_pred": [
+                0.0122,
+                0.028,
+                0.0451,
+                0.0833,
+                0.157,
+                0.2672,
+                0.4484,
+                0.7479
+              ]
+            }
+          },
+          "metrics_at_cv_threshold": {
+            "threshold": 0.27,
+            "pr_auc": 0.7492462048853954,
+            "roc_auc": 0.9018390336590663,
+            "precision": 0.6178861788617886,
+            "recall": 0.7916666666666666,
+            "f1": 0.6940639269406392,
+            "accuracy": 0.8337468982630273,
+            "brier_score": 0.10601640799488271,
+            "log_loss": 0.3314584402964539,
+            "confusion_matrix": {
+              "tn": 260,
+              "fp": 47,
+              "fn": 20,
+              "tp": 76
+            },
+            "calibration_curve": {
+              "prob_true": [
+                0.0,
+                0.02,
+                0.02,
+                0.0588,
+                0.12,
+                0.36,
+                0.56,
+                0.7647
+              ],
+              "prob_pred": [
+                0.0122,
+                0.028,
+                0.0451,
+                0.0833,
+                0.157,
+                0.2672,
+                0.4484,
+                0.7479
+              ]
+            }
+          }
+        },
+        "hist_gradient_boosting": {
+          "metrics_at_05": {
+            "threshold": 0.5,
+            "pr_auc": 0.7819810196972107,
+            "roc_auc": 0.9113395765472313,
+            "precision": 0.7538461538461538,
+            "recall": 0.5104166666666666,
+            "f1": 0.6086956521739131,
+            "accuracy": 0.8436724565756824,
+            "brier_score": 0.10183972292575845,
+            "log_loss": 0.3253397370455804,
+            "confusion_matrix": {
+              "tn": 291,
+              "fp": 16,
+              "fn": 47,
+              "tp": 49
+            },
+            "calibration_curve": {
+              "prob_true": [
+                0.0,
+                0.0,
+                0.04,
+                0.098,
+                0.08,
+                0.3,
+                0.58,
+                0.8039
+              ],
+              "prob_pred": [
+                0.0137,
+                0.0248,
+                0.0472,
+                0.0945,
+                0.1844,
+                0.3317,
+                0.4786,
+                0.6787
+              ]
+            }
+          },
+          "metrics_at_cv_threshold": {
+            "threshold": 0.29,
+            "pr_auc": 0.7819810196972107,
+            "roc_auc": 0.9113395765472313,
+            "precision": 0.5957446808510638,
+            "recall": 0.875,
+            "f1": 0.7088607594936709,
+            "accuracy": 0.8287841191066998,
+            "brier_score": 0.10183972292575845,
+            "log_loss": 0.3253397370455804,
+            "confusion_matrix": {
+              "tn": 250,
+              "fp": 57,
+              "fn": 12,
+              "tp": 84
+            },
+            "calibration_curve": {
+              "prob_true": [
+                0.0,
+                0.0,
+                0.04,
+                0.098,
+                0.08,
+                0.3,
+                0.58,
+                0.8039
+              ],
+              "prob_pred": [
+                0.0137,
+                0.0248,
+                0.0472,
+                0.0945,
+                0.1844,
+                0.3317,
+                0.4786,
+                0.6787
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "discipline_stress_test": {
+    "group_column": "discipline",
+    "n_splits": 5,
+    "feature_columns": [
+      "discipline",
+      "continent",
+      "is_host",
+      "n_athletes",
+      "noc_total_athletes",
+      "noc_n_sports",
+      "pct_female",
+      "mean_age",
+      "std_age"
+    ],
+    "fold_audit": [
+      {
+        "fold": 0,
+        "n_train_rows": 1625,
+        "n_val_rows": 434,
+        "n_train_groups": 37,
+        "n_val_groups": 8,
+        "n_train_pos": 377,
+        "n_val_pos": 113,
+        "val_pos_rate": 0.2604
+      },
+      {
+        "fold": 1,
+        "n_train_rows": 1654,
+        "n_val_rows": 405,
+        "n_train_groups": 36,
+        "n_val_groups": 9,
+        "n_train_pos": 396,
+        "n_val_pos": 94,
+        "val_pos_rate": 0.2321
+      },
+      {
+        "fold": 2,
+        "n_train_rows": 1653,
+        "n_val_rows": 406,
+        "n_train_groups": 35,
+        "n_val_groups": 10,
+        "n_train_pos": 393,
+        "n_val_pos": 97,
+        "val_pos_rate": 0.2389
+      },
+      {
+        "fold": 3,
+        "n_train_rows": 1661,
+        "n_val_rows": 398,
+        "n_train_groups": 35,
+        "n_val_groups": 10,
+        "n_train_pos": 390,
+        "n_val_pos": 100,
+        "val_pos_rate": 0.2513
+      },
+      {
+        "fold": 4,
+        "n_train_rows": 1643,
+        "n_val_rows": 416,
+        "n_train_groups": 37,
+        "n_val_groups": 8,
+        "n_train_pos": 404,
+        "n_val_pos": 86,
+        "val_pos_rate": 0.2067
+      }
+    ],
+    "models": {
+      "dummy_prior": {
+        "fold_metrics": [
+          {
+            "threshold": 0.5,
+            "pr_auc": 0.26036866359447003,
+            "roc_auc": 0.5,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "accuracy": 0.7396313364055299,
+            "brier_score": 0.19338160368663598,
+            "log_loss": 0.5756404694459716,
+            "confusion_matrix": {
+              "tn": 321,
+              "fp": 0,
+              "fn": 113,
+              "tp": 0
+            },
+            "calibration_curve": {
+              "prob_true": [
+                0.2604
+              ],
+              "prob_pred": [
+                0.232
+              ]
+            },
+            "fold": 0,
+            "n_val_groups": 8,
+            "n_val_pos": 113
+          },
+          {
+            "threshold": 0.5,
+            "pr_auc": 0.23209876543209876,
+            "roc_auc": 0.5,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "accuracy": 0.7679012345679013,
+            "brier_score": 0.17828252297288313,
+            "log_loss": 0.5419480981863499,
+            "confusion_matrix": {
+              "tn": 311,
+              "fp": 0,
+              "fn": 94,
+              "tp": 0
+            },
+            "calibration_curve": {
+              "prob_true": [
+                0.2321
+              ],
+              "prob_pred": [
+                0.2394
+              ]
+            },
+            "fold": 1,
+            "n_val_groups": 9,
+            "n_val_pos": 94
+          },
+          {
+            "threshold": 0.5,
+            "pr_auc": 0.23891625615763548,
+            "roc_auc": 0.5,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "accuracy": 0.7610837438423645,
+            "brier_score": 0.18183663991319432,
+            "log_loss": 0.5498312472434745,
+            "confusion_matrix": {
+              "tn": 309,
+              "fp": 0,
+              "fn": 97,
+              "tp": 0
+            },
+            "calibration_curve": {
+              "prob_true": [
+                0.2389
+              ],
+              "prob_pred": [
+                0.2377
+              ]
+            },
+            "fold": 2,
+            "n_val_groups": 10,
+            "n_val_pos": 97
+          },
+          {
+            "threshold": 0.5,
+            "pr_auc": 0.25125628140703515,
+            "roc_auc": 0.5,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "accuracy": 0.7487437185929648,
+            "brier_score": 0.1883974271428766,
+            "log_loss": 0.5644531580383538,
+            "confusion_matrix": {
+              "tn": 298,
+              "fp": 0,
+              "fn": 100,
+              "tp": 0
+            },
+            "calibration_curve": {
+              "prob_true": [
+                0.2513
+              ],
+              "prob_pred": [
+                0.2348
+              ]
+            },
+            "fold": 3,
+            "n_val_groups": 10,
+            "n_val_pos": 100
+          },
+          {
+            "threshold": 0.5,
+            "pr_auc": 0.20673076923076922,
+            "roc_auc": 0.5,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "accuracy": 0.7932692307692307,
+            "brier_score": 0.16552673377475863,
+            "log_loss": 0.5138910400510278,
+            "confusion_matrix": {
+              "tn": 330,
+              "fp": 0,
+              "fn": 86,
+              "tp": 0
+            },
+            "calibration_curve": {
+              "prob_true": [
+                0.2067
+              ],
+              "prob_pred": [
+                0.2459
+              ]
+            },
+            "fold": 4,
+            "n_val_groups": 8,
+            "n_val_pos": 86
+          }
+        ],
+        "fold_summary": {
+          "pr_auc": {
+            "mean": 0.2379,
+            "std": 0.0184
+          },
+          "roc_auc": {
+            "mean": 0.5,
+            "std": 0.0
+          },
+          "precision": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "recall": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "f1": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "accuracy": {
+            "mean": 0.7621,
+            "std": 0.0184
+          },
+          "brier_score": {
+            "mean": 0.1815,
+            "std": 0.0095
+          },
+          "log_loss": {
+            "mean": 0.5492,
+            "std": 0.0211
+          }
+        },
+        "oof_metrics_at_05": {
+          "threshold": 0.5,
+          "pr_auc": 0.22526057154915308,
+          "roc_auc": 0.47184479910511057,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "accuracy": 0.7620203982515784,
+          "brier_score": 0.18154395865077178,
+          "log_loss": 0.5492857986626355,
+          "confusion_matrix": {
+            "tn": 1569,
+            "fp": 0,
+            "fn": 490,
+            "tp": 0
+          },
+          "calibration_curve": {
+            "prob_true": [
+              0.2604,
+              0.2513,
+              0.2389,
+              0.2192
+            ],
+            "prob_pred": [
+              0.232,
+              0.2348,
+              0.2377,
+              0.2427
+            ]
+          }
+        },
+        "oof_optimal_threshold": 0.5,
+        "oof_metrics_at_opt": {
+          "threshold": 0.5,
+          "pr_auc": 0.22526057154915308,
+          "roc_auc": 0.47184479910511057,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "accuracy": 0.7620203982515784,
+          "brier_score": 0.18154395865077178,
+          "log_loss": 0.5492857986626355,
+          "confusion_matrix": {
+            "tn": 1569,
+            "fp": 0,
+            "fn": 490,
+            "tp": 0
+          },
+          "calibration_curve": {
+            "prob_true": [
+              0.2604,
+              0.2513,
+              0.2389,
+              0.2192
+            ],
+            "prob_pred": [
+              0.232,
+              0.2348,
+              0.2377,
+              0.2427
+            ]
+          }
+        }
+      },
+      "logistic_regression": {
+        "fold_metrics": [
+          {
+            "threshold": 0.5,
+            "pr_auc": 0.6322184933479489,
+            "roc_auc": 0.8197281724698813,
+            "precision": 0.5728155339805825,
+            "recall": 0.5221238938053098,
+            "f1": 0.5462962962962963,
+            "accuracy": 0.7741935483870968,
+            "brier_score": 0.1535934954120562,
+            "log_loss": 0.46753734822903226,
+            "confusion_matrix": {
+              "tn": 277,
+              "fp": 44,
+              "fn": 54,
+              "tp": 59
+            },
+            "calibration_curve": {
+              "prob_true": [
+                0.0364,
+                0.0185,
+                0.0926,
+                0.1481,
+                0.1852,
+                0.5,
+                0.4259,
+                0.6727
+              ],
+              "prob_pred": [
+                0.0117,
+                0.0265,
+                0.0465,
+                0.0882,
+                0.181,
+                0.3562,
+                0.6063,
+                0.8818
+              ]
+            },
+            "fold": 0,
+            "n_val_groups": 8,
+            "n_val_pos": 113
+          },
+          {
+            "threshold": 0.5,
+            "pr_auc": 0.6623605344398419,
+            "roc_auc": 0.8730929739344598,
+            "precision": 0.7714285714285715,
+            "recall": 0.2872340425531915,
+            "f1": 0.4186046511627907,
+            "accuracy": 0.8148148148148148,
+            "brier_score": 0.12575307759034474,
+            "log_loss": 0.38314717616525024,
+            "confusion_matrix": {
+              "tn": 303,
+              "fp": 8,
+              "fn": 67,
+              "tp": 27
+            },
+            "calibration_curve": {
+              "prob_true": [
+                0.0,
+                0.0,
+                0.04,
+                0.098,
+                0.2,
+                0.2941,
+                0.54,
+                0.6863
+              ],
+              "prob_pred": [
+                0.0155,
+                0.0268,
+                0.0425,
+                0.0735,
+                0.1176,
+                0.2097,
+                0.3417,
+                0.5621
+              ]
+            },
+            "fold": 1,
+            "n_val_groups": 9,
+            "n_val_pos": 94
+          },
+          {
+            "threshold": 0.5,
+            "pr_auc": 0.6306559313339202,
+            "roc_auc": 0.8475461248456944,
+            "precision": 0.6119402985074627,
+            "recall": 0.422680412371134,
+            "f1": 0.5,
+            "accuracy": 0.7980295566502463,
+            "brier_score": 0.12900479103362394,
+            "log_loss": 0.4014475516632272,
+            "confusion_matrix": {
+              "tn": 283,
+              "fp": 26,
+              "fn": 56,
+              "tp": 41
+            },
+            "calibration_curve": {
+              "prob_true": [
+                0.0196,
+                0.0196,
+                0.08,
+                0.098,
+                0.1373,
+                0.36,
+                0.549,
+                0.6471
+              ],
+              "prob_pred": [
+                0.0212,
+                0.0407,
+                0.0564,
+                0.1029,
+                0.1789,
+                0.2899,
+                0.4648,
+                0.7612
+              ]
+            },
+            "fold": 2,
+            "n_val_groups": 10,
+            "n_val_pos": 97
+          },
+          {
+            "threshold": 0.5,
+            "pr_auc": 0.48787455522526535,
+            "roc_auc": 0.794228187919463,
+            "precision": 0.4925373134328358,
+            "recall": 0.33,
+            "f1": 0.39520958083832336,
+            "accuracy": 0.7462311557788944,
+            "brier_score": 0.1636322446376621,
+            "log_loss": 0.4941719263442289,
+            "confusion_matrix": {
+              "tn": 264,
+              "fp": 34,
+              "fn": 67,
+              "tp": 33
+            },
+            "calibration_curve": {
+              "prob_true": [
+                0.0,
+                0.04,
+                0.102,
+                0.14,
+                0.34,
+                0.3469,
+                0.5,
+                0.54
+              ],
+              "prob_pred": [
+                0.019,
+                0.0337,
+                0.0504,
+                0.0968,
+                0.1753,
+                0.3094,
+                0.4691,
+                0.7885
+              ]
+            },
+            "fold": 3,
+            "n_val_groups": 10,
+            "n_val_pos": 100
+          },
+          {
+            "threshold": 0.5,
+            "pr_auc": 0.6122707632415326,
+            "roc_auc": 0.8565891472868217,
+            "precision": 0.5806451612903226,
+            "recall": 0.4186046511627907,
+            "f1": 0.4864864864864865,
+            "accuracy": 0.8173076923076923,
+            "brier_score": 0.12554211283429084,
+            "log_loss": 0.3883120446067103,
+            "confusion_matrix": {
+              "tn": 304,
+              "fp": 26,
+              "fn": 50,
+              "tp": 36
+            },
+            "calibration_curve": {
+              "prob_true": [
+                0.0192,
+                0.0,
+                0.0385,
+                0.0962,
+                0.0769,
+                0.3654,
+                0.4231,
+                0.6346
+              ],
+              "prob_pred": [
+                0.0214,
+                0.0385,
+                0.0548,
+                0.0809,
+                0.1111,
+                0.1815,
+                0.3749,
+                0.8225
+              ]
+            },
+            "fold": 4,
+            "n_val_groups": 8,
+            "n_val_pos": 86
+          }
+        ],
+        "fold_summary": {
+          "pr_auc": {
+            "mean": 0.6051,
+            "std": 0.0608
+          },
+          "roc_auc": {
+            "mean": 0.8382,
+            "std": 0.028
+          },
+          "precision": {
+            "mean": 0.6059,
+            "std": 0.0917
+          },
+          "recall": {
+            "mean": 0.3961,
+            "std": 0.0816
+          },
+          "f1": {
+            "mean": 0.4693,
+            "std": 0.0552
+          },
+          "accuracy": {
+            "mean": 0.7901,
+            "std": 0.0268
+          },
+          "brier_score": {
+            "mean": 0.1395,
+            "std": 0.016
+          },
+          "log_loss": {
+            "mean": 0.4269,
+            "std": 0.0452
+          }
+        },
+        "oof_metrics_at_05": {
+          "threshold": 0.5,
+          "pr_auc": 0.5841780958907334,
+          "roc_auc": 0.8345631560463572,
+          "precision": 0.5868263473053892,
+          "recall": 0.4,
+          "f1": 0.47572815533980584,
+          "accuracy": 0.7901894123360855,
+          "brier_score": 0.13954185084867793,
+          "log_loss": 0.4270479643977616,
+          "confusion_matrix": {
+            "tn": 1431,
+            "fp": 138,
+            "fn": 294,
+            "tp": 196
+          },
+          "calibration_curve": {
+            "prob_true": [
+              0.0116,
+              0.0233,
+              0.0739,
+              0.0969,
+              0.2179,
+              0.3385,
+              0.537,
+              0.6047
+            ],
+            "prob_pred": [
+              0.0168,
+              0.0328,
+              0.0506,
+              0.0864,
+              0.1455,
+              0.261,
+              0.4528,
+              0.7863
+            ]
+          }
+        },
+        "oof_optimal_threshold": 0.22,
+        "oof_metrics_at_opt": {
+          "threshold": 0.22,
+          "pr_auc": 0.5841780958907334,
+          "roc_auc": 0.8345631560463572,
+          "precision": 0.5160390516039052,
+          "recall": 0.7551020408163265,
+          "f1": 0.6130903065451533,
+          "accuracy": 0.7731908693540553,
+          "brier_score": 0.13954185084867793,
+          "log_loss": 0.4270479643977616,
+          "confusion_matrix": {
+            "tn": 1222,
+            "fp": 347,
+            "fn": 120,
+            "tp": 370
+          },
+          "calibration_curve": {
+            "prob_true": [
+              0.0116,
+              0.0233,
+              0.0739,
+              0.0969,
+              0.2179,
+              0.3385,
+              0.537,
+              0.6047
+            ],
+            "prob_pred": [
+              0.0168,
+              0.0328,
+              0.0506,
+              0.0864,
+              0.1455,
+              0.261,
+              0.4528,
+              0.7863
+            ]
+          }
+        }
+      },
+      "hist_gradient_boosting": {
+        "fold_metrics": [
+          {
+            "threshold": 0.5,
+            "pr_auc": 0.6408597801433383,
+            "roc_auc": 0.8309210707688915,
+            "precision": 0.6428571428571429,
+            "recall": 0.5575221238938053,
+            "f1": 0.5971563981042654,
+            "accuracy": 0.804147465437788,
+            "brier_score": 0.14022562504587832,
+            "log_loss": 0.4332617269942056,
+            "confusion_matrix": {
+              "tn": 286,
+              "fp": 35,
+              "fn": 50,
+              "tp": 63
+            },
+            "calibration_curve": {
+              "prob_true": [
+                0.0179,
+                0.0377,
+                0.0926,
+                0.1667,
+                0.2222,
+                0.2963,
+                0.537,
+                0.7091
+              ],
+              "prob_pred": [
+                0.013,
+                0.028,
+                0.0518,
+                0.1153,
+                0.2363,
+                0.3872,
+                0.5293,
+                0.6593
+              ]
+            },
+            "fold": 0,
+            "n_val_groups": 8,
+            "n_val_pos": 113
+          },
+          {
+            "threshold": 0.5,
+            "pr_auc": 0.6051468547893772,
+            "roc_auc": 0.8694157487856605,
+            "precision": 0.6590909090909091,
+            "recall": 0.30851063829787234,
+            "f1": 0.42028985507246375,
+            "accuracy": 0.8024691358024691,
+            "brier_score": 0.12392643543863006,
+            "log_loss": 0.3814137298445803,
+            "confusion_matrix": {
+              "tn": 296,
+              "fp": 15,
+              "fn": 65,
+              "tp": 29
+            },
+            "calibration_curve": {
+              "prob_true": [
+                0.0,
+                0.0196,
+                0.02,
+                0.1176,
+                0.12,
+                0.3529,
+                0.54,
+                0.6863
+              ],
+              "prob_pred": [
+                0.0222,
+                0.0415,
+                0.0714,
+                0.1203,
+                0.185,
+                0.2922,
+                0.419,
+                0.5918
+              ]
+            },
+            "fold": 1,
+            "n_val_groups": 9,
+            "n_val_pos": 94
+          },
+          {
+            "threshold": 0.5,
+            "pr_auc": 0.6783751521122411,
+            "roc_auc": 0.84818002869249,
+            "precision": 0.6875,
+            "recall": 0.5670103092783505,
+            "f1": 0.6214689265536724,
+            "accuracy": 0.8349753694581281,
+            "brier_score": 0.1268002585878245,
+            "log_loss": 0.4015888415894957,
+            "confusion_matrix": {
+              "tn": 284,
+              "fp": 25,
+              "fn": 42,
+              "tp": 55
+            },
+            "calibration_curve": {
+              "prob_true": [
+                0.0196,
+                0.0196,
+                0.12,
+                0.0588,
+                0.1765,
+                0.3,
+                0.4118,
+                0.8039
+              ],
+              "prob_pred": [
+                0.0224,
+                0.0349,
+                0.084,
+                0.1561,
+                0.2656,
+                0.3702,
+                0.5025,
+                0.6368
+              ]
+            },
+            "fold": 2,
+            "n_val_groups": 10,
+            "n_val_pos": 97
+          },
+          {
+            "threshold": 0.5,
+            "pr_auc": 0.5403087237809744,
+            "roc_auc": 0.8138255033557047,
+            "precision": 0.6231884057971014,
+            "recall": 0.43,
+            "f1": 0.5088757396449705,
+            "accuracy": 0.7914572864321608,
+            "brier_score": 0.1458114214159312,
+            "log_loss": 0.44235036470092837,
+            "confusion_matrix": {
+              "tn": 272,
+              "fp": 26,
+              "fn": 57,
+              "tp": 43
+            },
+            "calibration_curve": {
+              "prob_true": [
+                0.0,
+                0.04,
+                0.102,
+                0.16,
+                0.3,
+                0.2857,
+                0.46,
+                0.66
+              ],
+              "prob_pred": [
+                0.0187,
+                0.0322,
+                0.0694,
+                0.1251,
+                0.2234,
+                0.3548,
+                0.4856,
+                0.6768
+              ]
+            },
+            "fold": 3,
+            "n_val_groups": 10,
+            "n_val_pos": 100
+          },
+          {
+            "threshold": 0.5,
+            "pr_auc": 0.642315911246419,
+            "roc_auc": 0.8577167019027484,
+            "precision": 0.6666666666666666,
+            "recall": 0.4186046511627907,
+            "f1": 0.5142857142857142,
+            "accuracy": 0.8365384615384616,
+            "brier_score": 0.11452401924291786,
+            "log_loss": 0.36502171851872567,
+            "confusion_matrix": {
+              "tn": 312,
+              "fp": 18,
+              "fn": 50,
+              "tp": 36
+            },
+            "calibration_curve": {
+              "prob_true": [
+                0.0,
+                0.0,
+                0.098,
+                0.1132,
+                0.0784,
+                0.25,
+                0.4615,
+                0.6538
+              ],
+              "prob_pred": [
+                0.0315,
+                0.0605,
+                0.0986,
+                0.1359,
+                0.1684,
+                0.254,
+                0.4059,
+                0.6574
+              ]
+            },
+            "fold": 4,
+            "n_val_groups": 8,
+            "n_val_pos": 86
+          }
+        ],
+        "fold_summary": {
+          "pr_auc": {
+            "mean": 0.6214,
+            "std": 0.0467
+          },
+          "roc_auc": {
+            "mean": 0.844,
+            "std": 0.0197
+          },
+          "precision": {
+            "mean": 0.6559,
+            "std": 0.0217
+          },
+          "recall": {
+            "mean": 0.4563,
+            "std": 0.0964
+          },
+          "f1": {
+            "mean": 0.5324,
+            "std": 0.0715
+          },
+          "accuracy": {
+            "mean": 0.8139,
+            "std": 0.0184
+          },
+          "brier_score": {
+            "mean": 0.1303,
+            "std": 0.0113
+          },
+          "log_loss": {
+            "mean": 0.4047,
+            "std": 0.0295
+          }
+        },
+        "oof_metrics_at_05": {
+          "threshold": 0.5,
+          "pr_auc": 0.6017947182902202,
+          "roc_auc": 0.8391188980372263,
+          "precision": 0.6550724637681159,
+          "recall": 0.46122448979591835,
+          "f1": 0.5413173652694611,
+          "accuracy": 0.8139873725109277,
+          "brier_score": 0.13025933479252433,
+          "log_loss": 0.404787615270828,
+          "confusion_matrix": {
+            "tn": 1450,
+            "fp": 119,
+            "fn": 264,
+            "tp": 226
+          },
+          "calibration_curve": {
+            "prob_true": [
+              0.0078,
+              0.0389,
+              0.0739,
+              0.1279,
+              0.1634,
+              0.3268,
+              0.4825,
+              0.6822
+            ],
+            "prob_pred": [
+              0.0197,
+              0.0379,
+              0.0751,
+              0.13,
+              0.2085,
+              0.3305,
+              0.4766,
+              0.6496
+            ]
+          }
+        },
+        "oof_optimal_threshold": 0.32,
+        "oof_metrics_at_opt": {
+          "threshold": 0.32,
+          "pr_auc": 0.6017947182902202,
+          "roc_auc": 0.8391188980372263,
+          "precision": 0.5323308270676692,
+          "recall": 0.7224489795918367,
+          "f1": 0.612987012987013,
+          "accuracy": 0.782904322486644,
+          "brier_score": 0.13025933479252433,
+          "log_loss": 0.404787615270828,
+          "confusion_matrix": {
+            "tn": 1258,
+            "fp": 311,
+            "fn": 136,
+            "tp": 354
+          },
+          "calibration_curve": {
+            "prob_true": [
+              0.0078,
+              0.0389,
+              0.0739,
+              0.1279,
+              0.1634,
+              0.3268,
+              0.4825,
+              0.6822
+            ],
+            "prob_pred": [
+              0.0197,
+              0.0379,
+              0.0751,
+              0.13,
+              0.2085,
+              0.3305,
+              0.4766,
+              0.6496
+            ]
+          }
+        }
+      }
+    }
+  },
+  "explainability": {
+    "logistic_regression_top_coefficients": [
+      {
+        "feature": "cat__discipline_Football",
+        "coef_log_odds": -1.5739,
+        "odds_ratio": 0.2072
+      },
+      {
+        "feature": "cat__discipline_Weightlifting",
+        "coef_log_odds": 1.5634,
+        "odds_ratio": 4.7752
+      },
+      {
+        "feature": "cat__discipline_Taekwondo",
+        "coef_log_odds": 1.5269,
+        "odds_ratio": 4.6038
+      },
+      {
+        "feature": "cat__discipline_Boxing",
+        "coef_log_odds": 1.4606,
+        "odds_ratio": 4.3085
+      },
+      {
+        "feature": "cat__discipline_Basketball",
+        "coef_log_odds": -1.3896,
+        "odds_ratio": 0.2492
+      },
+      {
+        "feature": "count_num__n_athletes",
+        "coef_log_odds": 1.2856,
+        "odds_ratio": 3.6169
+      },
+      {
+        "feature": "cat__discipline_Volleyball",
+        "coef_log_odds": -1.2825,
+        "odds_ratio": 0.2774
+      },
+      {
+        "feature": "cat__discipline_Hockey",
+        "coef_log_odds": -1.2347,
+        "odds_ratio": 0.2909
+      },
+      {
+        "feature": "cat__discipline_Wrestling",
+        "coef_log_odds": 1.0876,
+        "odds_ratio": 2.9672
+      },
+      {
+        "feature": "cat__discipline_Handball",
+        "coef_log_odds": -1.071,
+        "odds_ratio": 0.3427
+      },
+      {
+        "feature": "cat__discipline_Swimming",
+        "coef_log_odds": -1.0309,
+        "odds_ratio": 0.3567
+      },
+      {
+        "feature": "cat__discipline_Water Polo",
+        "coef_log_odds": -0.9736,
+        "odds_ratio": 0.3777
+      },
+      {
+        "feature": "cat__discipline_Cycling BMX Freestyle",
+        "coef_log_odds": 0.9197,
+        "odds_ratio": 2.5086
+      },
+      {
+        "feature": "cat__discipline_Breaking",
+        "coef_log_odds": 0.8175,
+        "odds_ratio": 2.2649
+      },
+      {
+        "feature": "cat__continent_Africa",
+        "coef_log_odds": -0.7961,
+        "odds_ratio": 0.4511
+      },
+      {
+        "feature": "cat__discipline_Canoe Slalom",
+        "coef_log_odds": 0.6993,
+        "odds_ratio": 2.0123
+      },
+      {
+        "feature": "cat__discipline_Judo",
+        "coef_log_odds": 0.6746,
+        "odds_ratio": 1.9632
+      },
+      {
+        "feature": "cat__discipline_Rugby Sevens",
+        "coef_log_odds": -0.6706,
+        "odds_ratio": 0.5114
+      },
+      {
+        "feature": "cat__discipline_Sport Climbing",
+        "coef_log_odds": 0.615,
+        "odds_ratio": 1.8496
+      },
+      {
+        "feature": "cat__discipline_Trampoline Gymnastics",
+        "coef_log_odds": 0.5635,
+        "odds_ratio": 1.7567
+      }
+    ],
+    "logistic_regression_intercept": -1.8592,
+    "shap_supported": true,
+    "shap_version": "0.51.0",
+    "shap_base_value": -1.83455,
+    "shap_mean_abs_holdout": {
+      "n_athletes": 1.0784,
+      "discipline": 0.299,
+      "noc_total_athletes": 0.2959,
+      "std_age": 0.2571,
+      "continent": 0.2109,
+      "pct_female": 0.1251,
+      "mean_age": 0.0586,
+      "noc_n_sports": 0.0181,
+      "is_host": 0.0
+    },
+    "permutation_importance_holdout_pr_auc": {
+      "n_athletes": {
+        "mean_pr_auc_drop": 0.3221,
+        "std_pr_auc_drop": 0.0346
+      },
+      "pct_female": {
+        "mean_pr_auc_drop": 0.0862,
+        "std_pr_auc_drop": 0.0233
+      },
+      "noc_total_athletes": {
+        "mean_pr_auc_drop": 0.0564,
+        "std_pr_auc_drop": 0.0144
+      },
+      "discipline": {
+        "mean_pr_auc_drop": 0.0384,
+        "std_pr_auc_drop": 0.0272
+      },
+      "continent": {
+        "mean_pr_auc_drop": 0.0141,
+        "std_pr_auc_drop": 0.0106
+      },
+      "noc_n_sports": {
+        "mean_pr_auc_drop": 0.0072,
+        "std_pr_auc_drop": 0.0045
+      },
+      "mean_age": {
+        "mean_pr_auc_drop": 0.0062,
+        "std_pr_auc_drop": 0.0068
+      },
+      "std_age": {
+        "mean_pr_auc_drop": 0.0036,
+        "std_pr_auc_drop": 0.0103
+      },
+      "is_host": {
+        "mean_pr_auc_drop": 0.0,
+        "std_pr_auc_drop": 0.0
+      }
+    },
+    "correlated_size_block_permutation": {
+      "columns": [
+        "n_athletes",
+        "noc_total_athletes",
+        "noc_n_sports"
+      ],
+      "baseline_pr_auc": 0.7393,
+      "mean_pr_auc_drop": 0.4079,
+      "std_pr_auc_drop": 0.0261
+    }
+  },
+  "selected_model_name": "logistic_regression",
+  "selected_threshold": 0.26,
+  "wandb_mode": "disabled",
+  "experiment_group": "noc-sport-20261223-223730"
+}

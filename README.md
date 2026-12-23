@@ -21,8 +21,8 @@ An end-to-end interactive **Gradio + Plotly** analytics dashboard, **Machine Lea
   - **Global Analysis**: Interactive ISO-3 world choropleth (with metric selector & zero-medal NOCs), Continental grouped bar comparison, Top-12 country side-by-side grouped Gold/Silver/Bronze chart, `Continent → Country → Sport` treemap, Sport × Gender breakdown, and explicit `AIN`/`EOR`/`KOS` unmapped handling.
   - **Athletes**: Name/code search (keyed by unique `code`), gender & alternate-athlete filters, initials-avatar profile card (explicit missing height/weight handling, `current=False` badge, `medallists.csv` records with `is_medallist=False` labeling), age violin+box plot, and gender-by-sport distribution.
   - **Competition**: Daily sessions & medals timelines, session Gantt (`px.timeline`), date/venue/cancelled/ceremony filters, preliminary UTC schedule view, and verified Paris/France/Tahiti venue map with unmapped fallback.
-- **AI Prediction Tab**: Interactive inference UI (generic Milestone 1 stub; real ML & SHAP deferred to Milestone 3).
-- **MLOps with Weights & Biases**: Experiment tracking, dataset & model artifact logging (`src/ml/train.py`), Bayesian hyperparameter sweep config (`src/ml/sweep.py`), and fail-safe live inference logging (`src/monitoring/wandb_logger.py`).
+- **AI Prediction Tab**: Interactive `NOC × Sport` delegation medal probability classifier comparing `DummyClassifier(prior)` vs regularized `LogisticRegression` (selected on 5-fold country-grouped CV PR-AUC) vs calibrated `HistGradientBoostingClassifier` (`src/ml/*`), with local log-odds / TreeSHAP explanation charts, calibration curves, and explicit Paris 2024 cross-sectional scope disclaimers.
+- **MLOps with Weights & Biases**: Reproducible country-grouped experiment tracking, dataset & calibrated model artifact logging (`src/ml/train.py`), bounded grid sweep config (`src/ml/sweep.py`), and fail-safe live inference logging (`src/monitoring/wandb_logger.py`).
 
 ## Architecture
 
@@ -47,23 +47,27 @@ paris2024-olympics-ml/
 │   │   ├── global_analysis.py  # Choropleth, continent & country grouped bars, treemap
 │   │   ├── athletes.py         # Search, profile card, age violin, gender distribution
 │   │   ├── competition.py      # Timelines, Gantt, prelim sample, Paris/France/Tahiti map
-│   │   └── ml_tab.py           # Interactive inference UI (stub)
+│   │   └── ml_tab.py           # NOC x Sport calibrated inference, explanations & metrics UI
 │   ├── ml/
-│   │   ├── config.py           # Generic ML problem definition
-│   │   ├── features.py         # Feature engineering utilities
-│   │   ├── train.py            # Training pipeline with W&B tracking
-│   │   ├── sweep.py            # W&B sweep registration
-│   │   └── predict.py          # Prediction + confidence + explanation
+│   │   ├── config.py           # Approved NOC x Sport problem spec & leakage exclusion lists
+│   │   ├── features.py         # Delegation validation (2,059 rows) & group-split helpers
+│   │   ├── evaluate.py         # Leakage-safe pipelines, CV, calibration, SHAP & perm importance
+│   │   ├── train.py            # Reproducible training, holdout, stress test & W&B tracking
+│   │   ├── sweep.py            # W&B country-grouped hyperparameter sweep config
+│   │   └── predict.py          # Calibrated inference & local feature explanations
 │   └── monitoring/
 │       └── wandb_logger.py     # Fail-safe W&B + local JSONL query logger
-├── notebooks/                  # CRISP-DM Stage 1 EDA & Cleaning notebooks (01-05)
-├── models/                     # Trained model artifacts (gitignored)
+├── notebooks/                  # CRISP-DM EDA, Cleaning & ML Prep notebooks (01-06)
+├── models/                     # Trained model bundle artifacts (gitignored)
 ├── tests/
 │   ├── test_smoke.py           # Smoke tests for loaders, filters, Overview, logger, app
-│   └── test_milestone2.py      # Unit tests for reference lookups, results/, and Tabs 2-4
+│   ├── test_milestone2.py      # Unit tests for reference lookups, results/, and Tabs 2-4
+│   └── test_ml_pipeline.py     # Target, leakage guard, split isolation, offline train & inference tests
 └── docs/
     ├── data_dictionary.md      # Inspected schemas (13 core + 45 results CSVs) & join keys
-    └── decisions.md            # Data/KPI decisions and unresolved team questions
+    ├── data_quality_report.md  # Full 13-table + 45-file audit & ML preprocessing report
+    ├── decisions.md            # Data/KPI/ML decisions and open questions
+    └── ml_feasibility.md       # Milestone 3A/3B ML feasibility, validation & results report
 ```
 
 ## Setup (Windows PowerShell)
@@ -119,13 +123,14 @@ The `notebooks/` directory implements CRISP-DM Steps 2–4 using the `seds-proje
 3. `notebooks/03_keys_and_relationships.ipynb` — Audit primary/foreign/polymorphic keys (including `results/*.csv`), join cardinalities, orphan records, Mermaid ER diagram, and verified venue mappings.
 4. `notebooks/04_first_exploration.ipynb` — Compute headline KPIs via `src.data_loader`, 9 Plotly charts, 5 data-backed facts, and ML candidate feasibility analysis.
 5. `notebooks/05_data_cleaning.ipynb` — Demonstrate and validate every cleaning operation in `src/data_loader.py` with before/after evidence and automated assertions.
+6. `notebooks/06_ml_data_preparation.ipynb` — End-to-end Milestone 3B.1 ML data preparation, MNAR/outlier/correlation audit, and leakage-safe preprocessing verification.
 
 Register the kernel and launch or execute all notebooks top-to-bottom from a fresh kernel:
 ```powershell
 .\.venv\Scripts\python.exe -m ipykernel install --user --name seds-project --display-name "Python (seds_project)"
 .\.venv\Scripts\jupyter.exe lab
-# or execute all 5 non-interactively:
-foreach ($nb in @("01_data_overview.ipynb","02_data_quality.ipynb","03_keys_and_relationships.ipynb","04_first_exploration.ipynb","05_data_cleaning.ipynb")) {
+# or execute all 6 non-interactively:
+foreach ($nb in @("01_data_overview.ipynb","02_data_quality.ipynb","03_keys_and_relationships.ipynb","04_first_exploration.ipynb","05_data_cleaning.ipynb","06_ml_data_preparation.ipynb")) {
     .\.venv\Scripts\jupyter.exe nbconvert --to notebook --execute --inplace --ExecutePreprocessor.kernel_name=seds-project "notebooks\$nb"
 }
 ```

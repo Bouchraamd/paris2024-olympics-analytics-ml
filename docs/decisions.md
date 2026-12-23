@@ -1,6 +1,6 @@
 # Project Data & Modelling Decisions
 
-> **Last updated:** 2026-12-23 (Milestone 2 — Stage A). Verified facts are separated from working analytical decisions and remaining open questions.
+> **Last updated:** 2026-12-23 (Milestone 3B.1 — Data Cleaning, Quality Report & ML Preprocessing Hardening). Verified facts are separated from working analytical decisions, approved ML rules, and remaining open questions.
 
 ---
 
@@ -19,6 +19,7 @@
 | **Missing Height & Weight** | `height == 0.0` in `6,032` rows (`54.3%`, plus `3` `NaN`); `weight == 0.0` in `10,792` rows (`97.1%`, plus `5` `NaN`). | Convert `0.0` to `NaN` in `height_cm` and `weight_kg`, retain all `11,113` athlete rows, and display `"Not reported"` in UI profiles (never `"0 cm"` / `"0 kg"`). | **Verified & implemented** |
 | **Gender Encodings** | `athletes.csv` uses `Male`/`Female`; `medals.csv` uses `M`/`W`/`X`/`O`. | Map only `M -> Male`, `W -> Female`; keep `X` (Mixed) and `O` (Open) explicit and unforced. | **Verified & implemented** |
 | **Sport Results CSVs (`results/*.csv`)** | `45` per-sport files (`21,316` rows, `22` column schemas) record stage/match performances (`Person`: `16,814`; `Team`: `4,502`) with `3` orphan `Person` codes (`1980524`, `1878325`, `1918038`) absent from `athletes.csv` and final-round `rank`/`result_WLT` outcomes. | Documented in `docs/data_dictionary.md`, `01_data_overview.ipynb`, and `03_keys_and_relationships.ipynb`; preserved raw and **excluded from dashboard/ML** until Milestone 3 anti-leakage boundaries are frozen. | **Fact verified; excluded from app/ML** |
+| **Bracketed `athletes.disciplines` & `schedules_preliminary.sport` Aliases** | `3` `current=False` athlete rows (`1972077`, `1899865`, `1924402`) store unquoted `[Athletics]` / `[Equestrian]`; `schedules_preliminary.sport` has `77` whitespace rows and `72` alias rows (`Basketball 3x3`, `Trampoline`). | `_parse_list_column()` parses bracketed strings cleanly (`47` -> `45` canonical `primary_sport`); `load_preliminary_schedules()` strips & maps aliases to `events.sport` in `sport_clean` while preserving raw columns. Full audit in `docs/data_quality_report.md`. | **Verified & implemented (3B.1)** |
 
 ---
 
@@ -42,4 +43,4 @@ Stored statically in `data/reference/` with full attribution in `data/reference/
 
 1. **Root cause of `INA` discrepancy (`1,044` vs `1,043`):** Confirm whether `1,044` (`medals.csv`) or `1,043` (`medals_total.csv`) should be treated as official in final grading.
 2. **Domain semantics of `47` `is_medallist=False` rows:** Confirm whether these represent heat-only/non-podium team members in the official Olympics data feed before using `medallists.csv` as ML target labels.
-3. **Final ML problem definition (Milestone 3):** Choose one justified ML target and define leak-free pre-event features given Paris-2024-only scope and `97.1%` missing `weight` / `54.3%` missing `height`.
+3. **Final ML problem definition (Milestone 3B — Team Approved & Implemented):** Approved **Candidate 4 (`NOC × Sport` Delegation Medal Classification, `n = 2,059`, `490` positive)** using `medals.csv` (`1,044` rows incl. `INA` Badminton Bronze) as the authoritative target, excluding `country_code` and `n_unique_events_entered` from the primary 9-feature set, comparing `DummyClassifier(prior)` vs regularized `LogisticRegression` vs group-calibrated `HistGradientBoostingClassifier` under an 80/20 country-grouped holdout and 5-fold `StratifiedGroupKFold(groups=country_code)`. **Result:** `LogisticRegression` selected on primary CV PR-AUC (`0.6463 ± 0.0420`, holdout PR-AUC `0.7270`, ROC-AUC `0.8934`, Brier `0.1100`); full results and limitations documented in [`docs/ml_feasibility.md`](ml_feasibility.md). **Status: Approved & implemented on `feat/ml-pipeline` (awaiting review before merge/deployment).**

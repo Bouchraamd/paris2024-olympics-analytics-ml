@@ -28,8 +28,8 @@ Generated directly from the 13 CSV files in `data/raw/` (Kaggle: `piterfm/paris-
 | `medals` | `country_code` | `nocs` | `code` | many-to-1 (1,044 / 1,044 matched; 0 left orphans; `INA` has 1 Bronze missing from `medals_total.csv`) |
 | `medals_total` | `country_code` | `nocs` | `code` | 1-to-1 (92 / 92 matched; 132 NOCs without medals; sums to 1,043 vs 1,044 in `medals.csv`) |
 | `coaches` | `country_code` | `nocs` | `code` | many-to-1 (974 / 974 matched; 0 left orphans) |
-| `teams` | `country_code` | `nocs` | `code` | many-to-1 (1,698 / 1,698 matched; 0 left orphans) |
-| `technical_officials` | `organisation_code` | `nocs` | `code` | many-to-1 (1,021 / 1,021 matched; 0 left orphans) |
+| `teams` | `country_code` | `nocs` | `code` | many-to-1 (`1,698 / 1,698` matched to `nocs(224)`; includes `12` `current=False` historical NOC rows `EUN/FRG/GDR/RUS/URS` absent from the `206` active Paris 2024 NOCs) |
+| `technical_officials` | `organisation_code` | `nocs` | `code` | partial match (`547 / 1,021` match `nocs.code`; `474 / 1,021` belong to `14` International Federations e.g. `FIBA`, `FIG`, `UCI`, `WAQU` outside `nocs.csv`) |
 | `medallists` | `code_athlete` | `athletes` | `code` | many-to-1 (2,315 / 2,315 matched; 0 left orphans; includes 47 `is_medallist=False` team rows) |
 | `medallists` | `code_team` | `teams` | `code` | many-to-1 (1,555 non-null team medallist rows) |
 | `medals` | `code` | `athletes` / `teams` | `code` | polymorphic many-to-1 (760 match `athletes.code`, 284 match `teams.code`) |
