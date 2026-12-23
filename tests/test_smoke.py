@@ -177,7 +177,20 @@ def test_all_tabs_update_and_logger_offline(
     assert "Athletes Explorer" in ath_outs[0]
     assert "Competition Arena & Schedule" in comp_outs[0]
 
-    result = predict_with_explanation({"feature_1": 1.2, "feature_2": 0.4, "feature_3": -0.2})
+    result = predict_with_explanation(
+        {
+            "discipline": "Swimming",
+            "continent": "Europe",
+            "is_host": 1,
+            "n_athletes": 20,
+            "noc_total_athletes": 300,
+            "noc_n_sports": 35,
+            "pct_female": 0.5,
+            "mean_age": 24.5,
+            "std_age": 3.2,
+        }
+    )
+    assert 0.0 <= result.probability <= 1.0
     assert 0.0 <= result.confidence <= 1.0
 
     monkeypatch.setattr(logger_mod, "FALLBACK_LOG_PATH", tmp_path / "inference_logs.jsonl")
@@ -186,9 +199,9 @@ def test_all_tabs_update_and_logger_offline(
 
     logger = logger_mod.WandbInferenceLogger()
     logged_online = logger.log_query(
-        inputs={"feature_1": 1.0},
+        inputs={"discipline": "Swimming", "n_athletes": 20},
         prediction=result.prediction,
-        confidence=result.confidence,
+        confidence=result.probability,
         latency_ms=1.5,
         feedback="helpful",
     )
