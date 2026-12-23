@@ -1,71 +1,175 @@
-"""Smoke tests for data loading, filtering, Gradio tabs, ML stub, and W&B logger."""
+"""Unit and smoke tests for data loading, cleaning, filters, Overview, ML stub, and logger."""
 
 from __future__ import annotations
 
 from pathlib import Path
 
 import gradio as gr
+import pandas as pd
 import pytest
 
 from src.data_loader import (
     get_filter_options,
+    get_medal_tally_discrepancies,
     load_athletes,
     load_events,
+    load_medallists,
     load_medals,
+    load_medals_total,
     load_nocs,
     load_schedules,
+    load_venues,
+    normalize_gender_value,
 )
-from src.filters import GlobalFilters, filter_athletes, filter_medals, filter_schedules
+from src.filters import (
+    GlobalFilters,
+    filter_athletes,
+    filter_events,
+    filter_medals,
+    filter_schedules,
+)
 from src.ml.predict import predict_with_explanation
 from src.monitoring import wandb_logger as logger_mod
 from src.tabs import athletes, competition, global_analysis, overview
 
 
-def test_data_loaders_return_non_empty_dataframes() -> None:
-    athletes_df = load_athletes()
-    medals_df = load_medals()
-    nocs_df = load_nocs()
-    events_df = load_events()
-    schedules_df = load_schedules()
+def test_athletes_counts_uniqueness_and_zero_handling() -> None:
+    all_athletes = load_athletes(include_alternates=True)
+    actual_athletes = load_athletes(include_alternates=False)
 
-    assert not athletes_df.empty
-    assert not medals_df.empty
-    assert not nocs_df.empty
-    assert not events_df.empty
-    assert not schedules_df.empty
-    assert "age" in athletes_df.columns
-    assert "sport" in medals_df.columns
+    assert len(all_athletes) == 11113
+    assert len(actual_athletes) == 10924
+    assert int(all_athletes["is_alternate"].sum()) == 189
+    assert all_athletes["code"].is_unique
+
+    # 0.0 height/weight converted to NaN in analytical columns without dropping rows
+    assert len(all_athletes) == 11113
+    assert int((all_athletes["height"] == 0.0).sum()) == 6032
+    assert int(all_athletes["height_cm"].notna().sum()) == 5078
+    assert int(all_athletes["weight_kg"].notna().sum()) == 316
 
 
-def test_filter_options_and_propagation() -> None:
+def test_caf_country_normalization_preserves_raw() -> None:
+    all_athletes = load_athletes(include_alternates=True)
+    caf = all_athletes[all_athletes["country_code"] == "CAF"]
+    assert not caf.empty
+    assert (caf["country_raw"] == "Centr Afric Re").all()
+    assert (caf["country"] == "Centr Afric Rep").all()
+
+
+def test_represented_vs_reference_nocs() -> None:
+    ref_nocs = load_nocs(represented_only=False)
+    rep_nocs = load_nocs(represented_only=True)
     options = get_filter_options()
-    assert len(options["nocs"]) > 0
+
+    assert len(ref_nocs) == 224
+    assert len(rep_nocs) == 206
+    assert len(options["nocs"]) == 206
     assert len(options["sports"]) == 45
     assert options["medal_types"] == ["Gold Medal", "Silver Medal", "Bronze Medal"]
 
-    filters = GlobalFilters(nocs=["FRA"], sports=["Swimming"], medal_types=["Gold Medal"])
-    medals_filtered = filter_medals(load_medals(), filters)
-    athletes_filtered = filter_athletes(load_athletes(), filters)
-    schedules_filtered = filter_schedules(load_schedules(), filters)
 
-    assert (medals_filtered["country_code"] == "FRA").all()
-    assert (medals_filtered["medal_type"] == "Gold Medal").all()
-    assert (athletes_filtered["country_code"] == "FRA").all()
-    assert (schedules_filtered["sport"] == "Swimming").all()
+def test_medal_discrepancy_and_non_medallist_rows() -> None:
+    medals_df = load_medals()
+    tally_df = load_medals_total()
+    discrepancies = get_medal_tally_discrepancies()
 
-    empty_medals = filter_medals(
-        load_medals(), GlobalFilters(nocs=[], sports=[], medal_types=[])
+    assert len(medals_df) == 1044
+    assert int(tally_df["Total"].sum()) == 1043
+    assert discrepancies["country_code"].tolist() == ["INA"]
+
+    all_medallists = load_medallists(medallists_only=False)
+    only_medallists = load_medallists(medallists_only=True)
+    assert len(all_medallists) == 2315
+    assert len(only_medallists) == 2268
+    assert int((~all_medallists["is_medallist"]).sum()) == 47
+
+
+def test_schedule_deduplication_and_verified_venues() -> None:
+    raw_sched = load_schedules(deduplicate=False)
+    dedup_sched = load_schedules(deduplicate=True)
+    venues_df = load_venues()
+
+    assert len(raw_sched) == 3895
+    assert len(dedup_sched) == 3887
+    assert int(dedup_sched["is_cancelled"].sum()) == 62
+    assert int(dedup_sched["is_ceremony"].sum()) == 2
+
+    non_null_canonical = dedup_sched["venue_canonical"].dropna()
+    assert non_null_canonical.isin(set(venues_df["venue"])).all()
+
+
+def test_gender_normalization_preserves_x_and_o() -> None:
+    assert normalize_gender_value("Male") == "Male"
+    assert normalize_gender_value("Female") == "Female"
+    assert normalize_gender_value("M") == "Male"
+    assert normalize_gender_value("W") == "Female"
+    assert normalize_gender_value("X") == "X"
+    assert normalize_gender_value("O") == "O"
+
+    medals_df = load_medals()
+    assert set(medals_df["gender_normalized"].unique()) == {"Male", "Female", "X", "O"}
+
+
+def test_global_filters_empty_means_no_restriction() -> None:
+    medals_df = load_medals()
+    athletes_df = load_athletes(include_alternates=False)
+    sched_df = load_schedules(deduplicate=True)
+    events_df = load_events()
+
+    empty_filters = GlobalFilters(nocs=[], sports=[], medal_types=[])
+    assert len(filter_medals(medals_df, empty_filters)) == len(medals_df)
+    assert len(filter_athletes(athletes_df, empty_filters)) == len(athletes_df)
+    assert len(filter_schedules(sched_df, empty_filters)) == len(sched_df)
+    assert len(filter_events(events_df, empty_filters)) == len(events_df)
+
+    # Medal filter must not exclude athletes, schedules, or events
+    gold_only = GlobalFilters(nocs=["FRA"], sports=["Swimming"], medal_types=["Gold Medal"])
+    m_out = filter_medals(medals_df, gold_only)
+    a_out = filter_athletes(athletes_df, gold_only)
+    s_out = filter_schedules(sched_df, gold_only)
+    e_out = filter_events(events_df, gold_only)
+
+    assert (m_out["country_code"] == "FRA").all()
+    assert (m_out["medal_type"] == "Gold Medal").all()
+    assert (a_out["country_code"] == "FRA").all()
+    assert (s_out["sport"] == "Swimming").all()
+    assert (e_out["sport"] == "Swimming").all()
+
+
+def test_overview_kpis_and_gold_first_sorting() -> None:
+    kpi_html, donut_fig, bar_fig = overview.update(
+        GlobalFilters(nocs=[], sports=[], medal_types=[])
     )
-    assert empty_medals.empty
-
-
-def test_analytic_tabs_update_outputs() -> None:
-    filters = GlobalFilters(nocs=["USA"], sports=[], medal_types=["Gold Medal", "Silver Medal"])
-    kpi_html, donut_fig, bar_fig = overview.update(filters)
-    assert "Total Medals" in kpi_html
+    for expected in ("Total Athletes", "10,924", "Countries", "206", "Sports", "45", "Events", "329", "Medals", "1,044"):
+        assert expected in kpi_html
     assert donut_fig is not None
     assert bar_fig is not None
 
+    # Fixture verifying Gold-first, Silver second, Bronze third sorting
+    fixture = pd.DataFrame(
+        [
+            {"country_code": "AAA", "country": "Alpha", "medal_type": "Silver Medal"},
+            {"country_code": "AAA", "country": "Alpha", "medal_type": "Silver Medal"},
+            {"country_code": "AAA", "country": "Alpha", "medal_type": "Gold Medal"},
+            {"country_code": "BBB", "country": "Beta", "medal_type": "Gold Medal"},
+            {"country_code": "BBB", "country": "Beta", "medal_type": "Gold Medal"},
+            {"country_code": "CCC", "country": "Gamma", "medal_type": "Bronze Medal"},
+            {"country_code": "CCC", "country": "Gamma", "medal_type": "Bronze Medal"},
+            {"country_code": "CCC", "country": "Gamma", "medal_type": "Bronze Medal"},
+        ]
+    )
+    standings = overview.get_top_nocs_standings(fixture, top_n=3)
+    assert standings["country"].tolist() == ["Beta", "Alpha", "Gamma"]
+
+    real_top = overview.get_top_nocs_standings(load_medals(), top_n=2)
+    assert real_top["country"].tolist() == ["United States", "China"]
+
+
+def test_placeholder_tabs_and_logger_offline(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    filters = GlobalFilters(nocs=["USA"], sports=[], medal_types=["Gold Medal"])
     (ga_md,) = global_analysis.update(filters)
     (ath_md,) = athletes.update(filters)
     (comp_md,) = competition.update(filters)
@@ -73,13 +177,8 @@ def test_analytic_tabs_update_outputs() -> None:
     assert "Matching Athletes" in ath_md
     assert "Matching Scheduled Sessions" in comp_md
 
-
-def test_prediction_stub_and_logger_without_api_key(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
     result = predict_with_explanation({"feature_1": 1.2, "feature_2": 0.4, "feature_3": -0.2})
     assert 0.0 <= result.confidence <= 1.0
-    assert isinstance(result.explanation, dict)
 
     monkeypatch.setattr(logger_mod, "FALLBACK_LOG_PATH", tmp_path / "inference_logs.jsonl")
     monkeypatch.setattr(logger_mod, "load_dotenv", lambda *args, **kwargs: False)
