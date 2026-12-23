@@ -15,6 +15,43 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DATA_RAW_DIR = PROJECT_ROOT / "data" / "raw"
 OLYMPICS_REFERENCE_DATE = pd.Timestamp("2024-07-26")
 
+# Mapping from athlete/medal gender encodings to canonical analytical labels.
+# Mixed ('X') and Open ('O') event gender codes are preserved explicitly.
+GENDER_NORMALIZATION_MAP: dict[str, str] = {
+    "Male": "Male",
+    "Female": "Female",
+    "M": "Male",
+    "W": "Female",
+    "X": "X",
+    "O": "O",
+}
+
+# Verified mapping from schedules.csv venue names to canonical venues.csv names,
+# established directly from schedules.location_description and venues.tag.
+VERIFIED_VENUE_MAP: dict[str, str] = {
+    "BMX Stadium": "Saint-Quentin-en-Yvelines BMX Stadium",
+    "Champ-de-Mars Arena": "Champ de Mars Arena",
+    "Chateauroux Shooting Ctr": "Chateauroux Shooting Centre",
+    "La Chapelle Arena": "Porte de La Chapelle Arena",
+    "La Concorde 1": "La Concorde",
+    "La Concorde 2": "La Concorde",
+    "La Concorde 3": "La Concorde",
+    "La Concorde 4": "La Concorde",
+    "Le Bourget Climbing Venue": "Le Bourget Sport Climbing Venue",
+    "Le Golf National": "Golf National",
+    "National Velodrome": "Saint-Quentin-en-Yvelines Velodrome",
+    "Nautical St - Flat water": "Vaires-sur-Marne Nautical Stadium",
+    "Nautical St - White water": "Vaires-sur-Marne Nautical Stadium",
+    "Roland-Garros Stadium": "Stade Roland-Garros",
+    "South Paris Arena 1": "South Paris Arena",
+    "South Paris Arena 4": "South Paris Arena",
+    "South Paris Arena 6": "South Paris Arena",
+}
+
+CEREMONY_DISCIPLINES: frozenset[str] = frozenset(
+    {"Opening Ceremony", "Closing Ceremony"}
+)
+
 
 def _parse_list_column(value: Any) -> list[str]:
     """Safely parse stringified Python lists such as \"['Wrestling']\"."""
@@ -35,6 +72,30 @@ def _parse_list_column(value: Any) -> list[str]:
     return [text]
 
 
+def normalize_gender_value(value: Any) -> Any:
+    """Normalize athlete ('Male'/'Female') and medal ('M'/'W'/'X'/'O') gender values.
+
+    Does not force 'X' (Mixed) or 'O' (Open) into binary categories.
+    """
+    if pd.isna(value):
+        return np.nan
+    key = str(value).strip()
+    return GENDER_NORMALIZATION_MAP.get(key, key)
+
+
+def _apply_canonical_country_labels(df: pd.DataFrame, nocs_df: pd.DataFrame) -> pd.DataFrame:
+    """Normalize display country labels using nocs.csv while preserving raw values.
+
+    Resolves known inconsistencies such as CAF ('Centr Afric Re' -> 'Centr Afric Rep').
+    """
+    if "country" not in df.columns or "country_code" not in df.columns:
+        return df
+    noc_country_map = nocs_df.set_index("code")["country"].to_dict()
+    df["country_raw"] = df["country"]
+    df["country"] = df["country_code"].map(noc_country_map).fillna(df["country"])
+    return df
+
+
 def _read_raw_csv(filename: str, data_dir: Path = DATA_RAW_DIR) -> pd.DataFrame:
     """Load a raw CSV from ``data/raw`` with an informative error if missing."""
     path = data_dir / filename
@@ -53,10 +114,20 @@ def load_raw_table(table_name: str, data_dir: Path = DATA_RAW_DIR) -> pd.DataFra
     return _read_raw_csv(filename, data_dir=data_dir)
 
 
-@lru_cache(maxsize=1)
-def load_athletes() -> pd.DataFrame:
-    """Load cleaned athletes DataFrame with parsed disciplines and computed age."""
+@lru_cache(maxsize=2)
+def load_athletes(include_alternates: bool = True) -> pd.DataFrame:
+    """Load cleaned athletes DataFrame preserving raw fields and adding analytical flags.
+
+    Args:
+        include_alternates: If True (default), returns all 11,113 records.
+            If False, excludes 'Alternate Athlete' rows (returns 10,924 actual athletes).
+    """
     df = load_raw_table("athletes").copy()
+    nocs_df = load_raw_table("nocs")
+    df = _apply_canonical_country_labels(df, nocs_df)
+
+    df["is_alternate"] = df["function"] == "Alternate Athlete"
+    df["gender_normalized"] = df["gender"].apply(normalize_gender_value)
     df["disciplines_list"] = df["disciplines"].apply(_parse_list_column)
     df["events_list"] = df["events"].apply(_parse_list_column)
     df["primary_sport"] = df["disciplines_list"].apply(
@@ -66,55 +137,144 @@ def load_athletes() -> pd.DataFrame:
     df["age"] = (
         (OLYMPICS_REFERENCE_DATE - df["birth_date_dt"]).dt.days / 365.25
     ).round(1)
-    # 0.0 represents unavailable height/weight in the Kaggle export
+    # 0.0 represents unavailable height/weight in the Kaggle export; retain all rows.
     df["height_cm"] = df["height"].replace(0.0, np.nan)
     df["weight_kg"] = df["weight"].replace(0.0, np.nan)
+
+    if not include_alternates:
+        df = df[~df["is_alternate"]].copy()
     return df
 
 
 @lru_cache(maxsize=1)
 def load_medals() -> pd.DataFrame:
-    """Load cleaned event-level medals DataFrame."""
+    """Load cleaned event-level medals DataFrame (1,044 rows from medals.csv)."""
     df = load_raw_table("medals").copy()
+    nocs_df = load_raw_table("nocs")
+    df = _apply_canonical_country_labels(df, nocs_df)
     df["medal_date_dt"] = pd.to_datetime(df["medal_date"], errors="coerce")
     df["sport"] = df["discipline"]
+    df["gender_normalized"] = df["gender"].apply(normalize_gender_value)
     return df
 
 
-@lru_cache(maxsize=1)
-def load_medallists() -> pd.DataFrame:
-    """Load cleaned athlete-level medallists DataFrame."""
+@lru_cache(maxsize=2)
+def load_medallists(medallists_only: bool = False) -> pd.DataFrame:
+    """Load athlete-level medallist records (kept separate from event-level medals).
+
+    Args:
+        medallists_only: If False (default), preserves all 2,315 rows including
+            the 47 team-event rows with ``is_medallist == False``. If True,
+            returns only rows with ``is_medallist == True`` (2,268 rows).
+    """
     df = load_raw_table("medallists").copy()
+    nocs_df = load_raw_table("nocs")
+    df = _apply_canonical_country_labels(df, nocs_df)
     df["medal_date_dt"] = pd.to_datetime(df["medal_date"], errors="coerce")
     df["sport"] = df["discipline"]
+    df["gender_normalized"] = df["gender"].apply(normalize_gender_value)
+    if medallists_only:
+        df = df[df["is_medallist"] == True].copy()  # noqa: E712
     return df
 
 
 @lru_cache(maxsize=1)
 def load_medals_total() -> pd.DataFrame:
-    """Load country-level medal tally DataFrame."""
+    """Load country-level medal tally DataFrame (92 rows, 1,043 total medals)."""
     return load_raw_table("medals_total").copy()
 
 
-@lru_cache(maxsize=1)
-def load_nocs() -> pd.DataFrame:
-    """Load NOC reference DataFrame."""
-    return load_raw_table("nocs").copy()
+def get_medal_tally_discrepancies() -> pd.DataFrame:
+    """Return NOCs where medals.csv event counts differ from medals_total.csv."""
+    medals_df = load_medals()
+    tally_df = load_medals_total()
+
+    by_noc = (
+        medals_df.pivot_table(
+            index="country_code",
+            columns="medal_type",
+            aggfunc="size",
+            fill_value=0,
+        )
+        .reset_index()
+    )
+    for col in ("Gold Medal", "Silver Medal", "Bronze Medal"):
+        if col not in by_noc.columns:
+            by_noc[col] = 0
+    by_noc["Total_medals"] = (
+        by_noc["Gold Medal"] + by_noc["Silver Medal"] + by_noc["Bronze Medal"]
+    )
+
+    merged = tally_df.merge(
+        by_noc,
+        on="country_code",
+        how="outer",
+        suffixes=("_tally", "_medals"),
+    )
+    mask = (
+        (merged["Total"].fillna(-1) != merged["Total_medals"].fillna(-1))
+        | (merged["Gold Medal_tally"].fillna(-1) != merged["Gold Medal_medals"].fillna(-1))
+        | (merged["Silver Medal_tally"].fillna(-1) != merged["Silver Medal_medals"].fillna(-1))
+        | (merged["Bronze Medal_tally"].fillna(-1) != merged["Bronze Medal_medals"].fillna(-1))
+    )
+    return merged.loc[mask].reset_index(drop=True)
+
+
+@lru_cache(maxsize=2)
+def load_nocs(represented_only: bool = False) -> pd.DataFrame:
+    """Load NOC reference DataFrame distinguishing the 206 represented NOCs from 224 total.
+
+    Args:
+        represented_only: If False (default), returns all 224 reference NOCs with
+            an ``is_represented`` flag. If True, returns only the 206 NOCs
+            represented in ``athletes.csv``.
+    """
+    df = load_raw_table("nocs").copy()
+    athletes_raw = load_raw_table("athletes")
+    represented_codes = set(athletes_raw["country_code"].dropna().astype(str))
+    df["is_represented"] = df["code"].isin(represented_codes)
+    if represented_only:
+        df = df[df["is_represented"]].copy()
+    return df
 
 
 @lru_cache(maxsize=1)
 def load_events() -> pd.DataFrame:
-    """Load competition events DataFrame."""
+    """Load competition events catalog DataFrame (329 events across 45 sports)."""
     return load_raw_table("events").copy()
 
 
-@lru_cache(maxsize=1)
-def load_schedules() -> pd.DataFrame:
-    """Load competition schedule DataFrame with parsed timestamps."""
+@lru_cache(maxsize=8)
+def load_schedules(
+    deduplicate: bool = True,
+    include_cancelled: bool = True,
+    include_ceremonies: bool = True,
+) -> pd.DataFrame:
+    """Load competition schedule DataFrame with explicit duplicate and status handling.
+
+    Args:
+        deduplicate: If True (default), drops the 8 exact duplicate rows in
+            ``schedules.csv`` (all cancelled Sailing sessions at Marseille Marina),
+            keeping the first occurrence. Set False to retain all 3,895 raw rows.
+        include_cancelled: If False, excludes rows with ``status == 'CANCELLED'``.
+        include_ceremonies: If False, excludes Opening/Closing Ceremony rows.
+    """
     df = load_raw_table("schedules").copy()
+    if deduplicate:
+        df = df.drop_duplicates(keep="first").copy()
+
     df["start_date_dt"] = pd.to_datetime(df["start_date"], errors="coerce", utc=True)
     df["end_date_dt"] = pd.to_datetime(df["end_date"], errors="coerce", utc=True)
     df["sport"] = df["discipline"]
+    df["is_cancelled"] = df["status"] == "CANCELLED"
+    df["is_ceremony"] = df["discipline"].isin(CEREMONY_DISCIPLINES)
+    df["venue_raw"] = df["venue"]
+    df["venue_canonical"] = df["venue"].replace(VERIFIED_VENUE_MAP)
+
+    if not include_cancelled:
+        df = df[~df["is_cancelled"]].copy()
+    if not include_ceremonies:
+        df = df[~df["is_ceremony"]].copy()
     return df
 
 
@@ -126,9 +286,13 @@ def load_venues() -> pd.DataFrame:
     return df
 
 
-def get_filter_options() -> dict[str, list[str]]:
-    """Return sorted unique values for the global Gradio filter controls."""
-    nocs_df = load_nocs()
+def get_filter_options(represented_only: bool = True) -> dict[str, list[str]]:
+    """Return sorted unique values for the global Gradio filter controls.
+
+    By default, ``nocs`` includes only the 206 represented NOCs rather than
+    all 224 reference NOC rows.
+    """
+    nocs_df = load_nocs(represented_only=represented_only)
     events_df = load_events()
     medals_df = load_medals()
 
