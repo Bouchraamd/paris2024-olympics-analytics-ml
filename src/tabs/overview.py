@@ -124,7 +124,19 @@ def _build_donut_chart(medals_df: pd.DataFrame) -> go.Figure:
         title="Medal Distribution by Type",
     )
     fig.update_traces(textposition="inside", textinfo="percent+value")
-    fig.update_layout(template="plotly_white", height=380, legend_title_text="Medal")
+    fig.update_layout(
+        template="plotly_white",
+        height=390,
+        legend={
+            "orientation": "h",
+            "yanchor": "top",
+            "y": -0.10,
+            "xanchor": "center",
+            "x": 0.5,
+            "title_text": "",
+        },
+        margin={"t": 50, "l": 15, "r": 15, "b": 50},
+    )
     return fig
 
 
@@ -190,10 +202,18 @@ def _build_top10_bar_chart(medals_df: pd.DataFrame) -> go.Figure:
     )
     fig.update_layout(
         template="plotly_white",
-        height=380,
+        height=390,
         xaxis_title="Medals",
         yaxis_title="Country",
-        legend_title_text="Medal",
+        legend={
+            "orientation": "h",
+            "yanchor": "top",
+            "y": -0.18,
+            "xanchor": "center",
+            "x": 0.5,
+            "title_text": "",
+        },
+        margin={"t": 50, "l": 20, "r": 20, "b": 65},
     )
     return fig
 
