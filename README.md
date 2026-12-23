@@ -60,7 +60,8 @@ paris2024-olympics-ml/
 ├── tests/
 │   └── test_smoke.py           # Smoke tests for loaders, filters, tabs, ML & logger
 └── docs/
-    └── data_dictionary.md      # Inspected CSV schemas and join keys
+    ├── data_dictionary.md      # Inspected CSV schemas and join keys
+    └── decisions.md            # Proposed KPI definitions and unresolved questions
 ```
 
 ## Setup (Windows PowerShell)

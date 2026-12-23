@@ -24,17 +24,17 @@ Generated directly from the 13 CSV files in `data/raw/` (Kaggle: `piterfm/paris-
 
 | Left Table | Left Key | Right Table | Right Key | Observed Relationship & Coverage |
 |---|---|---|---|---|
-| `athletes` | `country_code` | `nocs` | `code` | many-to-1 (11,113 / 11,113 matched; 0 left orphans) |
-| `medals` | `country_code` | `nocs` | `code` | many-to-1 (1,044 / 1,044 matched; 0 left orphans) |
-| `medals_total` | `country_code` | `nocs` | `code` | 1-to-1 (92 / 92 matched; 132 NOCs without medals) |
+| `athletes` | `country_code` | `nocs` | `code` | many-to-1 (11,113 / 11,113 matched; 0 left orphans; `CAF` country label differs: `'Centr Afric Re'` vs `'Centr Afric Rep'`) |
+| `medals` | `country_code` | `nocs` | `code` | many-to-1 (1,044 / 1,044 matched; 0 left orphans; `INA` has 1 Bronze missing from `medals_total.csv`) |
+| `medals_total` | `country_code` | `nocs` | `code` | 1-to-1 (92 / 92 matched; 132 NOCs without medals; sums to 1,043 vs 1,044 in `medals.csv`) |
 | `coaches` | `country_code` | `nocs` | `code` | many-to-1 (974 / 974 matched; 0 left orphans) |
 | `teams` | `country_code` | `nocs` | `code` | many-to-1 (1,698 / 1,698 matched; 0 left orphans) |
 | `technical_officials` | `organisation_code` | `nocs` | `code` | many-to-1 (1,021 / 1,021 matched; 0 left orphans) |
-| `medallists` | `code_athlete` | `athletes` | `code` | many-to-1 (2,315 / 2,315 matched; 0 left orphans) |
+| `medallists` | `code_athlete` | `athletes` | `code` | many-to-1 (2,315 / 2,315 matched; 0 left orphans; includes 47 `is_medallist=False` team rows) |
 | `medallists` | `code_team` | `teams` | `code` | many-to-1 (1,555 non-null team medallist rows) |
 | `medals` | `code` | `athletes` / `teams` | `code` | polymorphic many-to-1 (760 match `athletes.code`, 284 match `teams.code`) |
-| `medals` / `schedules` | `discipline` | `events` | `sport` | many-to-many via sport name (45 unique sports) |
-| `schedules` | `venue` | `venues` | `venue` | partial many-to-1 (1,854 matched; 2,039 sub-venue/spelling mismatches) |
+| `medals` / `schedules` | `discipline` | `events` | `sport` | many-to-many via sport name (45 unique sports; `schedules` adds 2 ceremonies) |
+| `schedules` | `venue` | `venues` | `venue` | partial raw match (1,854 matched; 2,039 sub-venue/abbreviation mismatches resolved via 17 verified mappings) |
 | `torch_route` | *(none)* | *(none)* | *(none)* | Standalone relay timeline; no foreign key to Olympic competition tables |
 
 ---
