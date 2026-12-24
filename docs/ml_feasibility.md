@@ -88,7 +88,7 @@ All proposed predictors exist pre-competition from the official Olympic entry ro
 4. **`n_athletes` (integer, `1`–`120`, median `2`, mean `5.32`):** Number of actual athletes sent by the NOC in that sport (`r = +0.3916` with `won_medal`).
 5. **`noc_total_athletes` (integer) & `noc_n_sports` (integer, `1`–`45`):** Overall NOC delegation breadth/scale (available from the full NOC entry roster prior to competition).
 6. **`pct_female` (float, `[0, 1]`, mean `0.478`):** Share of female athletes in that NOC–sport delegation (`0%` missing).
-7. **`mean_age` (float, `13`–`60`, mean `26.86`) & `std_age` (float, `0` when `n_athletes == 1`):** Computed from `2024 - birth_year` (`0%` missing birth dates).
+7. **`mean_age` (float) & `std_age` (float, `0` when `n_athletes == 1`):** Computed from `load_athletes()['age']` at `OLYMPICS_REFERENCE_DATE = 2024-07-26` (`(ref - birth_date).days / 365.25`, rounded to 1 decimal; `0%` missing birth dates).
 8. **`n_unique_events_entered` (integer, `1`–`45`, `r = +0.4283`):** Optional feature computed from `athletes.events`, tested via explicit ablation because `12` actual relay medallists omit `Mixed Relay` in `athletes.events`.
 
 ### If Secondary Task (`Candidate 1: Athlete-Level`, `n = 10,924`) is Selected Instead

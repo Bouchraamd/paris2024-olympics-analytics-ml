@@ -127,14 +127,14 @@ FEATURE_SPECIFICATIONS: dict[str, dict[str, str]] = {
     },
     "mean_age": {
         "dtype": "float",
-        "definition": "Mean athlete age in 2024 (2024 - birth_year) in this NOC x Sport delegation.",
-        "provenance": "athletes.csv (`birth_date`)",
+        "definition": "Mean athlete age at Paris 2024 Opening Ceremony (2024-07-26, (ref - birth_date).days / 365.25) in this NOC x Sport delegation.",
+        "provenance": "athletes.csv (`birth_date`, via load_athletes())",
         "missingness": "0.00%",
     },
     "std_age": {
         "dtype": "float",
-        "definition": "Population standard deviation (ddof=0) of athlete age in this delegation (0.0 when n_athletes == 1).",
-        "provenance": "athletes.csv (`birth_date`)",
+        "definition": "Population standard deviation (ddof=0) of athlete age at 2024-07-26 in this delegation (0.0 when n_athletes == 1).",
+        "provenance": "athletes.csv (`birth_date`, via load_athletes())",
         "missingness": "0.00%",
     },
     "n_unique_events_entered": {

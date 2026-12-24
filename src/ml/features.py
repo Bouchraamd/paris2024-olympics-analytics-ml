@@ -121,7 +121,6 @@ def build_noc_sport_dataset(validate: bool = True) -> pd.DataFrame:
         columns={"noc_code": "country_code"}
     )
 
-    athletes["age_2024"] = 2024 - pd.to_datetime(athletes["birth_date"], errors="coerce").dt.year
     athletes["disciplines_clean"] = athletes["disciplines_list"].apply(
         lambda lst: [_normalize_discipline_name(x) for x in lst if _normalize_discipline_name(x)]
     )
@@ -140,7 +139,7 @@ def build_noc_sport_dataset(validate: bool = True) -> pd.DataFrame:
     )
 
     exploded = athletes[
-        ["code", "country_code", "gender", "age_2024", "disciplines_clean", "events_list"]
+        ["code", "country_code", "gender", "age", "disciplines_clean", "events_list"]
     ].explode("disciplines_clean")
     exploded = exploded.rename(columns={"disciplines_clean": "discipline"})
     exploded = exploded[exploded["discipline"].notna() & (exploded["discipline"] != "")].copy()
@@ -151,8 +150,8 @@ def build_noc_sport_dataset(validate: bool = True) -> pd.DataFrame:
         .agg(
             n_athletes=("code", "nunique"),
             pct_female=("gender", lambda s: float((s == "Female").mean())),
-            mean_age=("age_2024", "mean"),
-            std_age=("age_2024", lambda s: float(np.std(s.dropna(), ddof=0)) if s.notna().any() else 0.0),
+            mean_age=("age", "mean"),
+            std_age=("age", lambda s: float(np.std(s.dropna(), ddof=0)) if s.notna().any() else 0.0),
             n_unique_events_entered=(
                 "events_list",
                 lambda s: int(len({str(ev).strip() for lst in s for ev in lst if str(ev).strip()})),

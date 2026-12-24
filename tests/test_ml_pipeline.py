@@ -256,3 +256,19 @@ def test_inference_schema_missing_unseen_and_invalid_inputs() -> None:
     for bad in bad_cases:
         with pytest.raises(ValueError):
             predict_with_explanation(bad, auto_train_if_missing=False)
+
+
+def test_ml_age_matches_olympics_reference_date() -> None:
+    athletes = load_athletes(include_alternates=False)
+    df = build_noc_sport_dataset(validate=False)
+
+    # Single-athlete delegation should match load_athletes()['age'] at 2024-07-26
+    single_row = df[df["n_athletes"] == 1].iloc[0]
+    noc, disc = single_row["country_code"], single_row["discipline"]
+    matched = athletes[
+        (athletes["country_code"] == noc)
+        & (athletes["disciplines_list"].apply(lambda lst: disc in [x.strip("[] ") for x in lst]))
+    ]
+    assert len(matched) == 1
+    assert np.isclose(single_row["mean_age"], float(matched["age"].iloc[0]), atol=1e-6)
+    assert float(single_row["std_age"]) == 0.0
