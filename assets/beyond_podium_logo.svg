@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Beyond the Podium Emblem">
+  <rect x="2" y="2" width="60" height="60" rx="12" fill="#FBF9F6" stroke="#C4C6CF" stroke-width="1.5"/>
+  <!-- Rising data-arc motif (abstract, non-Olympic) -->
+  <path d="M12 24 C22 14, 42 14, 52 24" fill="none" stroke="#006A63" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="32" cy="17" r="3.5" fill="#B58516"/>
+  <!-- Abstract 3-tier podium bars -->
+  <rect x="13" y="34" width="10" height="16" rx="2" fill="#5B6573"/>
+  <rect x="27" y="25" width="10" height="25" rx="2" fill="#001432"/>
+  <rect x="41" y="38" width="10" height="12" rx="2" fill="#9B5A2E"/>
+  <!-- Base rule -->
+  <line x1="10" y1="52" x2="54" y2="52" stroke="#001432" stroke-width="2" stroke-linecap="round"/>
+</svg>

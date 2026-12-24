@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 120" width="560" height="120" role="img" aria-label="Paris Skyline and Seine Editorial Illustration">
+  <defs>
+    <linearGradient id="skyGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FBF9F6"/>
+      <stop offset="100%" stop-color="#F5F3F0"/>
+    </linearGradient>
+    <linearGradient id="seineGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#006A63" stop-opacity="0.18"/>
+      <stop offset="50%" stop-color="#006A63" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#006A63" stop-opacity="0.14"/>
+    </linearGradient>
+  </defs>
+  <rect width="560" height="120" rx="8" fill="url(#skyGrad)"/>
+  <!-- Subtle editorial horizon & sun -->
+  <circle cx="448" cy="34" r="18" fill="#B58516" fill-opacity="0.16"/>
+  <circle cx="448" cy="34" r="11" fill="#B58516" fill-opacity="0.28"/>
+  <!-- Distant Paris mansard rooflines -->
+  <path d="M0 94 L0 74 L32 74 L38 66 L72 66 L78 74 L112 74 L112 68 L148 68 L154 76 L195 76 L195 94 Z" fill="#13294B" fill-opacity="0.10"/>
+  <!-- Grand Palais / glass dome silhouette -->
+  <path d="M198 94 L198 76 L218 76 C224 62, 266 62, 272 76 L292 76 L292 94 Z" fill="#001432" fill-opacity="0.14"/>
+  <path d="M225 76 C230 66, 260 66, 265 76" fill="none" stroke="#B58516" stroke-width="1.4" stroke-opacity="0.55"/>
+  <!-- Eiffel Tower abstract architectural silhouette -->
+  <path d="M352 14 L355 14 L360 44 L366 68 L377 94 L365 94 C363 85, 344 85, 342 94 L330 94 L341 68 L347 44 Z" fill="#001432" fill-opacity="0.86"/>
+  <rect x="342" y="64" width="23" height="2.5" fill="#FBF9F6"/>
+  <rect x="346" y="45" width="15" height="2" fill="#FBF9F6"/>
+  <line x1="353.5" y1="6" x2="353.5" y2="14" stroke="#B58516" stroke-width="1.8" stroke-linecap="round"/>
+  <!-- Right bank silhouettes -->
+  <path d="M400 94 L400 72 L430 72 L436 64 L478 64 L484 72 L522 72 L528 78 L560 78 L560 94 Z" fill="#13294B" fill-opacity="0.11"/>
+  <!-- Seine river arches & water ribbon -->
+  <path d="M0 94 Q140 89 280 94 T560 94 L560 120 L0 120 Z" fill="url(#seineGrad)"/>
+  <path d="M18 103 Q145 98 280 103 T542 103" fill="none" stroke="#006A63" stroke-width="1.6" stroke-opacity="0.45"/>
+  <path d="M60 111 Q190 107 320 111 T510 111" fill="none" stroke="#001432" stroke-width="1.1" stroke-opacity="0.22"/>
+</svg>
