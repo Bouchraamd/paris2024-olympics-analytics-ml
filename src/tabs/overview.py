@@ -11,35 +11,12 @@ import plotly.graph_objects as go
 
 from src.data_loader import load_athletes, load_events, load_medals
 from src.filters import GlobalFilters, filter_athletes, filter_events, filter_medals
-
-
-MEDAL_COLORS = {
-    "Gold Medal": "#D4AF37",
-    "Silver Medal": "#A9B0B7",
-    "Bronze Medal": "#B87333",
-}
+from src.tabs.ui_theme import MEDAL_COLORS, PALETTE, apply_editorial_layout, empty_figure
 
 
 def _empty_figure(title: str, message: str = "No data matches current filters.") -> go.Figure:
     """Return a clean empty Plotly figure with an explanatory annotation."""
-    fig = go.Figure()
-    fig.add_annotation(
-        text=message,
-        xref="paper",
-        yref="paper",
-        x=0.5,
-        y=0.5,
-        showarrow=False,
-        font={"size": 14},
-    )
-    fig.update_layout(
-        title=title,
-        xaxis={"visible": False},
-        yaxis={"visible": False},
-        template="plotly_white",
-        height=380,
-    )
-    return fig
+    return empty_figure(title, message, height=390)
 
 
 def _count_sports(
@@ -65,13 +42,49 @@ def _count_sports(
     return int(athletes_df["primary_sport"].nunique())
 
 
+def _build_what_to_notice(
+    medals_df: pd.DataFrame,
+    athletes_df: pd.DataFrame,
+    events_df: pd.DataFrame,
+) -> str:
+    """Generate a concise data-driven insight from the active filters."""
+    if medals_df.empty and athletes_df.empty:
+        return "No athletes or event medals match the selected filters. Try clearing one or more filters."
+
+    parts: list[str] = []
+
+    if not medals_df.empty:
+        standings = get_top_nocs_standings(medals_df, top_n=1)
+        if not standings.empty:
+            top = standings.iloc[0]
+            parts.append(
+                f"<strong>{top['country']}</strong> ({top['country_code']}) leads the selected view with "
+                f"<span class='tabular-nums'>{int(top['Total']):,}</span> medals "
+                f"(Gold {int(top['Gold Medal'])}, Silver {int(top['Silver Medal'])}, "
+                f"Bronze {int(top['Bronze Medal'])})."
+            )
+    else:
+        parts.append("No medals match the selected filters.")
+
+    if not athletes_df.empty:
+        nocs_n = int(athletes_df["country_code"].nunique())
+        parts.append(
+            f"The selected view includes "
+            f"<span class='tabular-nums'>{len(athletes_df):,}</span> athletes across "
+            f"<span class='tabular-nums'>{nocs_n:,}</span> delegations and "
+            f"<span class='tabular-nums'>{len(events_df):,}</span> competition events."
+        )
+
+    return " ".join(parts)
+
+
 def _render_kpis_html(
     medals_df: pd.DataFrame,
     athletes_df: pd.DataFrame,
     events_df: pd.DataFrame,
     filters: GlobalFilters,
 ) -> str:
-    """Render 5 responsive KPI cards aligned with proposed definitions in docs/decisions.md."""
+    """Render five responsive KPI cards and a 'What to notice' insight banner."""
     total_medals = len(medals_df)
     gold_count = int((medals_df["medal_type"] == "Gold Medal").sum()) if total_medals else 0
     silver_count = int((medals_df["medal_type"] == "Silver Medal").sum()) if total_medals else 0
@@ -83,24 +96,56 @@ def _render_kpis_html(
     events_count = len(events_df)
 
     cards = [
-        ("Total Athletes", f"{athletes_count:,}", "Actual athletes (excl. alternates; proposed)"),
-        ("Countries", f"{nocs_count:,}", "Represented NOCs (proposed)"),
-        ("Sports", f"{sports_count:,}", "Competition sports"),
-        ("Events", f"{events_count:,}", "Event catalogue entries"),
-        ("Medals", f"{total_medals:,}", f"G {gold_count} · S {silver_count} · B {bronze_count} (medals.csv)"),
+        ("Total Athletes", f"{athletes_count:,}", "Athletes who competed at Paris 2024"),
+        ("Countries", f"{nocs_count:,}", "Represented delegations"),
+        ("Sports", f"{sports_count:,}", "Sports represented at the Games"),
+        ("Events", f"{events_count:,}", "Events across all competitions"),
+        (
+            "Medals",
+            f"{total_medals:,}",
+            f"Gold {gold_count} · Silver {silver_count} · Bronze {bronze_count}",
+        ),
     ]
+
     items_html = "".join(
         f"""
-        <div style="flex:1;min-width:165px;padding:14px 16px;border-radius:10px;
-                    border:1px solid rgba(128,128,128,0.22);background:rgba(128,128,128,0.06);">
-          <div style="font-size:12px;opacity:0.75;text-transform:uppercase;letter-spacing:0.04em;">{label}</div>
-          <div style="font-size:26px;font-weight:700;margin:4px 0;">{value}</div>
-          <div style="font-size:12px;opacity:0.75;">{sub}</div>
+        <div style="padding:14px 16px;border-radius:8px;
+                    border:1px solid {PALETTE['border_subtle']};
+                    border-top:2px solid {PALETTE['navy']};
+                    background:{PALETTE['surface']};">
+          <div style="font-size:11px;color:{PALETTE['muted']};
+                      font-weight:600;text-transform:uppercase;
+                      letter-spacing:0.05em;">{label}</div>
+          <div class="tabular-nums"
+               style="font-size:28px;font-weight:700;
+                      color:{PALETTE['navy']};margin:6px 0 4px 0;
+                      line-height:1.15;">{value}</div>
+          <div style="font-size:12px;color:{PALETTE['muted']};
+                      line-height:1.35;">{sub}</div>
         </div>
         """
         for label, value, sub in cards
     )
-    return f'<div style="display:flex;gap:12px;flex-wrap:wrap;">{items_html}</div>'
+
+    notice_text = _build_what_to_notice(medals_df, athletes_df, events_df)
+
+    notice_html = (
+        f'<div style="margin-top:12px;padding:10px 14px;border-radius:6px;'
+        f'background:{PALETTE["surface_low"]};'
+        f'border:1px solid {PALETTE["border_subtle"]};'
+        f'border-left:3px solid {PALETTE["teal"]};'
+        f'font-size:13px;line-height:1.5;color:{PALETTE["text"]};">'
+        f'<span style="font-weight:700;color:{PALETTE["teal"]};'
+        f'margin-right:6px;">What to notice:</span>'
+        f"{notice_text}"
+        "</div>"
+    )
+
+    return (
+        f'<div style="display:grid;'
+        f'grid-template-columns:repeat(auto-fit,minmax(180px,1fr));'
+        f'gap:12px;">{items_html}</div>{notice_html}'
+    )
 
 
 def _build_donut_chart(medals_df: pd.DataFrame) -> go.Figure:
@@ -114,6 +159,7 @@ def _build_donut_chart(medals_df: pd.DataFrame) -> go.Figure:
         .rename_axis("medal_type")
         .reset_index(name="count")
     )
+
     fig = px.pie(
         counts,
         names="medal_type",
@@ -123,21 +169,15 @@ def _build_donut_chart(medals_df: pd.DataFrame) -> go.Figure:
         color_discrete_map=MEDAL_COLORS,
         title="Medal Distribution by Type",
     )
+
     fig.update_traces(textposition="inside", textinfo="percent+value")
-    fig.update_layout(
-        template="plotly_white",
+
+    return apply_editorial_layout(
+        fig,
         height=390,
-        legend={
-            "orientation": "h",
-            "yanchor": "top",
-            "y": -0.10,
-            "xanchor": "center",
-            "x": 0.5,
-            "title_text": "",
-        },
-        margin={"t": 50, "l": 15, "r": 15, "b": 50},
+        legend_position="bottom",
+        margin={"t": 55, "l": 16, "r": 16, "b": 55},
     )
-    return fig
 
 
 def get_top_nocs_standings(
@@ -147,7 +187,14 @@ def get_top_nocs_standings(
     """Compute Olympic medal standings sorted by Gold, then Silver, then Bronze."""
     if medals_df.empty:
         return pd.DataFrame(
-            columns=["country_code", "country", "Gold Medal", "Silver Medal", "Bronze Medal", "Total"]
+            columns=[
+                "country_code",
+                "country",
+                "Gold Medal",
+                "Silver Medal",
+                "Bronze Medal",
+                "Total",
+            ]
         )
 
     pivot = (
@@ -159,21 +206,27 @@ def get_top_nocs_standings(
         )
         .reset_index()
     )
+
     for col in ("Gold Medal", "Silver Medal", "Bronze Medal"):
         if col not in pivot.columns:
             pivot[col] = 0
 
-    pivot["Total"] = pivot["Gold Medal"] + pivot["Silver Medal"] + pivot["Bronze Medal"]
+    pivot["Total"] = (
+        pivot["Gold Medal"] + pivot["Silver Medal"] + pivot["Bronze Medal"]
+    )
+
     standings = pivot.sort_values(
         by=["Gold Medal", "Silver Medal", "Bronze Medal", "Total", "country"],
         ascending=[False, False, False, False, True],
     ).head(top_n)
+
     return standings.reset_index(drop=True)
 
 
 def _build_top10_bar_chart(medals_df: pd.DataFrame) -> go.Figure:
     """Create a Top 10 NOCs stacked horizontal bar chart sorted Gold-first."""
     standings = get_top_nocs_standings(medals_df, top_n=10)
+
     if standings.empty:
         return _empty_figure("Top 10 Countries by Medal Standings")
 
@@ -183,7 +236,8 @@ def _build_top10_bar_chart(medals_df: pd.DataFrame) -> go.Figure:
         var_name="medal_type",
         value_name="count",
     )
-    # Reverse order for horizontal bar chart so #1 rank appears at the top.
+
+    # Reverse order so the highest-ranked country appears at the top.
     display_order = standings["country"].tolist()[::-1]
 
     fig = px.bar(
@@ -200,22 +254,18 @@ def _build_top10_bar_chart(medals_df: pd.DataFrame) -> go.Figure:
         hover_data=["country_code", "Total"],
         title="Top 10 Countries by Medal Standings (Gold-First)",
     )
+
     fig.update_layout(
-        template="plotly_white",
-        height=390,
-        xaxis_title="Medals",
-        yaxis_title="Country",
-        legend={
-            "orientation": "h",
-            "yanchor": "top",
-            "y": -0.18,
-            "xanchor": "center",
-            "x": 0.5,
-            "title_text": "",
-        },
-        margin={"t": 50, "l": 20, "r": 20, "b": 65},
+        xaxis_title="Event Medals",
+        yaxis_title="",
     )
-    return fig
+
+    return apply_editorial_layout(
+        fig,
+        height=390,
+        legend_position="top",
+        margin={"t": 72, "l": 20, "r": 20, "b": 48},
+    )
 
 
 def update(filters: GlobalFilters) -> tuple[str, go.Figure, go.Figure]:
@@ -223,6 +273,7 @@ def update(filters: GlobalFilters) -> tuple[str, go.Figure, go.Figure]:
     medals_df = filter_medals(load_medals(), filters)
     athletes_df = filter_athletes(load_athletes(include_alternates=False), filters)
     events_df = filter_events(load_events(), filters)
+
     return (
         _render_kpis_html(medals_df, athletes_df, events_df, filters),
         _build_donut_chart(medals_df),
@@ -234,10 +285,13 @@ def build() -> tuple[list[Any], Callable[[GlobalFilters], tuple[Any, ...]]]:
     """Build the Overview tab components and return (outputs, update_fn)."""
     gr.Markdown(
         "### Paris 2024 Executive Summary\n"
-        "*KPI definitions follow proposed rules in `docs/decisions.md` (1,044 event medals in `medals.csv` vs. 1,043 in `medals_total.csv` due to 1 INA Bronze record).*"
+        "*Medal statistics reflect the recorded results of Paris 2024 competitions.*"
     )
+
     kpi_html = gr.HTML()
+
     with gr.Row():
         donut_plot = gr.Plot(label="Medal Share")
         top10_plot = gr.Plot(label="Top 10 Standings")
+
     return [kpi_html, donut_plot, top10_plot], update

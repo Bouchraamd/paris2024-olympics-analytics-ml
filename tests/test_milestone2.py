@@ -152,7 +152,7 @@ def test_empty_filter_results_and_cross_tab_consistency() -> None:
     ga_fra = global_analysis.update(fra_swim)
     ov_fra = overview.update(fra_swim)
     assert f"{len(medals_sub):,}" in ga_fra[0]
-    assert f"G {len(medals_sub)}" in ov_fra[0]
+    assert f"Gold {len(medals_sub)}" in ov_fra[0]
 
 
 def test_preliminary_whitespace_and_hardened_dashboard_views() -> None:
