@@ -273,7 +273,11 @@ def train_and_evaluate(
                     },
                 )
                 ds_art.add_file(str(out_dataset))
-                run.log_artifact(ds_art)
+                logged_ds = run.log_artifact(ds_art)
+                run.link_artifact(
+                    logged_ds or ds_art,
+                    target_path=f"wandb-registry-dataset/{config.artifact_name}",
+                )
 
             m_cv = primary_cv["models"][model_name]
             for fm in m_cv["fold_metrics"]:
@@ -345,7 +349,11 @@ def train_and_evaluate(
                 mod_art.add_file(str(out_bundle))
                 if out_report.exists():
                     mod_art.add_file(str(out_report))
-                run.log_artifact(mod_art)
+                logged_mod = run.log_artifact(mod_art)
+                run.link_artifact(
+                    logged_mod or mod_art,
+                    target_path=f"wandb-registry-model/{config.model_artifact_name}",
+                )
         finally:
             run.finish()
 

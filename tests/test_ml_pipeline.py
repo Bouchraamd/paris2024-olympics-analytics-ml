@@ -272,3 +272,30 @@ def test_ml_age_matches_olympics_reference_date() -> None:
     assert len(matched) == 1
     assert np.isclose(single_row["mean_age"], float(matched["age"].iloc[0]), atol=1e-6)
     assert float(single_row["std_age"]) == 0.0
+
+
+def test_train_links_dataset_and_selected_model_to_wandb_registry(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from wandb.sdk.lib.noop_run import NoopRun
+
+    linked_targets: list[str] = []
+    orig_link = NoopRun.link_artifact
+
+    def _spy_link(self, artifact, target_path: str, aliases=None):
+        linked_targets.append(target_path)
+        return orig_link(self, artifact, target_path, aliases=aliases)
+
+    monkeypatch.setattr(NoopRun, "link_artifact", _spy_link)
+
+    train_and_evaluate(
+        offline=True,
+        save_artifacts=True,
+        bundle_path=tmp_path / "noc_sport_model.joblib",
+        report_path=tmp_path / "ml_evaluation_report.json",
+        dataset_path=tmp_path / "noc_sport_dataset.parquet",
+    )
+
+    assert "wandb-registry-dataset/paris2024-noc-sport-dataset" in linked_targets
+    assert "wandb-registry-model/paris2024-noc-sport-model" in linked_targets
+    assert len(linked_targets) == 2
