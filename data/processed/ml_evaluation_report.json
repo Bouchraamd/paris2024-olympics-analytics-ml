@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-24T08:12:08.040175+00:00",
+  "generated_at_utc": "2026-12-24T09:34:01.127530+00:00",
   "config": {
     "problem_name": "paris2024_noc_sport_medal_classification",
     "task_type": "classification",
@@ -3580,6 +3580,6 @@
   },
   "selected_model_name": "logistic_regression",
   "selected_threshold": 0.27,
-  "wandb_mode": "disabled",
-  "experiment_group": "noc-sport-20261224-081138"
+  "wandb_mode": "online",
+  "experiment_group": "noc-sport-20261224-093323"
 }
