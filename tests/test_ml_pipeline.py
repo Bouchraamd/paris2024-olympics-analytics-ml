@@ -386,3 +386,20 @@ def test_regression_training_metrics_selection_and_non_negative_predictions(
         auto_train_if_missing=False,
     )
     assert pred_partial.expected_medals >= 0.0
+
+
+def test_ml_tab_regression_integration_and_ui_tables() -> None:
+    import gradio as gr
+    from src.tabs import ml_tab
+
+    ctx = ml_tab._load_ui_context()
+    reg_tbl = ml_tab._build_regression_table(ctx["reg_report"])
+    assert len(reg_tbl) == 3
+    assert set(reg_tbl["Model"]) == {
+        "dummy_mean",
+        "poisson_regressor",
+        "hist_gradient_boosting_poisson",
+    }
+
+    with gr.Blocks():
+        ml_tab.build(sport_choices=["Swimming", "Athletics"], noc_choices=["FRA", "USA"])
