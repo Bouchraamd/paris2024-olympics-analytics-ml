@@ -63,8 +63,7 @@ def _build_explanation_chart(explanation: dict[str, float], unit: str, prob: flo
             orientation="h",
             marker_color=colors,
             text=[f"{v:+.3f}" for v in values],
-            textposition="outside",
-            cliponaxis=False,
+            textposition="auto",
         )
     )
     fig.add_vline(x=0.0, line_width=1, line_color="#64748b")
@@ -72,8 +71,9 @@ def _build_explanation_chart(explanation: dict[str, float], unit: str, prob: flo
         title=f"Factors Pushing Medal Chances ({prob:.1%})",
         xaxis_title="Effect on Medal Chances (+ pushes higher, − pushes lower)",
         yaxis_title="Delegation Factor",
+        yaxis={"automargin": True},
         height=350,
-        margin=dict(l=175, r=55, t=55, b=45),
+        margin=dict(l=175, r=40, t=55, b=45),
         template="plotly_white",
     )
     return fig
@@ -447,7 +447,7 @@ def build(sport_choices: list[str], noc_choices: list[str]) -> None:
                     precision=2,
                     interactive=False,
                 )
-            expl_plot_out = gr.Plot(label="Key Factors")
+            expl_plot_out = gr.Plot(label="Key Factors", show_label=False)
             expl_json_out = gr.JSON(label="Feature Breakdown")
             status_out = gr.Markdown()
 
@@ -473,9 +473,8 @@ def build(sport_choices: list[str], noc_choices: list[str]) -> None:
             f"{reg_report.get('distribution_notes', '')}"
         )
         gr.DataFrame(value=_build_regression_table(reg_report), interactive=False)
-        with gr.Row():
-            gr.Plot(value=_build_calibration_chart(report))
-            gr.Plot(value=_build_global_importance_chart(report))
+        gr.Plot(value=_build_calibration_chart(report), show_label=False)
+        gr.Plot(value=_build_global_importance_chart(report), show_label=False)
 
     load_preset_btn.click(
         fn=_load_preset,

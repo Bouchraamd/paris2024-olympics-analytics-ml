@@ -597,14 +597,14 @@ def build(
             label="Focus Continent",
         )
 
-    choropleth_plot = gr.Plot(label="World Medal Map")
+    choropleth_plot = gr.Plot(label="World Medal Map", show_label=False)
     with gr.Row():
-        continent_plot = gr.Plot(label="Continental Comparison")
-        country_grouped_plot = gr.Plot(label="Top 12 Countries (Side-by-Side)")
+        continent_plot = gr.Plot(label="Continental Comparison", show_label=False)
+        country_grouped_plot = gr.Plot(label="Top 12 Countries (Side-by-Side)", show_label=False)
 
     with gr.Row():
-        hierarchy_plot = gr.Plot(label="Continent → Country → Sport")
-        sport_gender_plot = gr.Plot(label="Sport & Gender Distribution")
+        hierarchy_plot = gr.Plot(label="Continent → Country → Sport", show_label=False)
+        sport_gender_plot = gr.Plot(label="Sport & Gender Distribution", show_label=False)
 
     with gr.Accordion("Country Medal Standings Table (Top 30 in Active View)", open=False):
         country_table_out = gr.Dataframe(interactive=False, wrap=True)

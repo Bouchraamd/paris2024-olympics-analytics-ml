@@ -293,7 +293,7 @@ def build() -> tuple[list[Any], Callable[[GlobalFilters], tuple[Any, ...]]]:
     kpi_html = gr.HTML()
 
     with gr.Row():
-        donut_plot = gr.Plot(label="Medal Share")
-        top10_plot = gr.Plot(label="Top 10 Standings")
+        donut_plot = gr.Plot(label="Medal Share", show_label=False)
+        top10_plot = gr.Plot(label="Top 10 Standings", show_label=False)
 
     return [kpi_html, donut_plot, top10_plot], update

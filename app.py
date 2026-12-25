@@ -70,10 +70,14 @@ gradio-app {
     background-color: #FBF9F6 !important;
     color: #1B1C1A !important;
     color-scheme: light !important;
+    overflow-x: clip !important;
+    max-width: 100% !important;
 }
 
 .gradio-container {
+    width: 100% !important;
     max-width: 1392px !important;
+    box-sizing: border-box !important;
     margin: 0 auto !important;
     padding: 18px 24px 40px 24px !important;
     background-color: #FBF9F6 !important;
@@ -387,6 +391,16 @@ gradio-app {
     border-radius: 6px !important;
 }
 
+.gradio-container .plot-container [data-testid="block-label"],
+.gradio-container .plot-container > label {
+    display: none !important;
+}
+
+.gradio-container input:not([type="checkbox"]):not([type="radio"]),
+.gradio-container textarea[rows="1"] {
+    resize: none !important;
+    overflow: hidden !important;
+}
 .gradio-container input[type="checkbox"],
 .gradio-container input[type="radio"] {
     accent-color: #006A63 !important;
@@ -500,6 +514,12 @@ gradio-app {
 }
 
 /* Tables & JSON */
+.gradio-container .table-wrap,
+.gradio-container [data-testid="dataframe"] {
+    overflow-x: auto !important;
+    max-width: 100% !important;
+}
+
 .gradio-container table,
 .gradio-container .table-wrap,
 .gradio-container [data-testid="dataframe"] {
@@ -578,12 +598,20 @@ gradio-app {
         padding: 12px 12px 28px 12px !important;
         overflow-x: hidden !important;
     }
-    .gradio-container .row {
+    .gradio-container .row,
+    .gradio-container [class*="row"] {
         flex-direction: column !important;
+        flex-wrap: wrap !important;
     }
-    .gradio-container .row > * {
+    .gradio-container .row > *,
+    .gradio-container [class*="row"] > * {
         width: 100% !important;
+        max-width: 100% !important;
         min-width: 0 !important;
+    }
+    .gradio-container .plot-container,
+    .gradio-container .js-plotly-plot {
+        max-width: 100% !important;
     }
     .beyond-podium-hero {
         padding: 14px 16px;
@@ -702,16 +730,16 @@ def create_app() -> gr.Blocks:
                 multiselect=True,
                 label="Country",
                 elem_classes=["filter-dropdown-country"],
-                scale=2,
-                min_width=180,
+                scale=3,
+                min_width=200,
             )
             sport_filter = gr.Dropdown(
                 choices=options["sports"],
                 multiselect=True,
                 label="Sport",
                 elem_classes=["filter-dropdown-sport"],
-                scale=2,
-                min_width=180,
+                scale=3,
+                min_width=200,
             )
             medal_filter = gr.CheckboxGroup(
                 choices=[
@@ -722,15 +750,15 @@ def create_app() -> gr.Blocks:
                 value=options["medal_types"],
                 label="Medal Type",
                 elem_classes=["medal-chip-group"],
-                scale=4,
-                min_width=320,
+                scale=3,
+                min_width=290,
             )
             reset_filters_btn = gr.Button(
                 "Reset Filters",
                 variant="secondary",
                 elem_classes=["filter-reset-btn"],
                 scale=0,
-                min_width=110,
+                min_width=105,
             )
 
         filter_inputs = [noc_filter, sport_filter, medal_filter]

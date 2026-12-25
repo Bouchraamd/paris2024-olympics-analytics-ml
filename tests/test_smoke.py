@@ -193,6 +193,12 @@ def test_all_tabs_update_and_logger_offline(
     missing_coach_row = missing_coach_row[missing_coach_row["coach"].isna()].iloc[0]
     assert "Not available in dataset" in athletes.render_profile_card_html(missing_coach_row, None)
 
+    html_coach_row = missing_coach_row.copy()
+    html_coach_row["coach"] = "<p>Coach One</p><p>Coach Two</p>"
+    coach_card = athletes.render_profile_card_html(html_coach_row, None)
+    assert "<p>" not in coach_card and "&lt;p&gt;" not in coach_card
+    assert "Coach One; Coach Two" in coach_card
+
     result = predict_with_explanation(
         {
             "discipline": "Swimming",

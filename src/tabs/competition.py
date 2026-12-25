@@ -464,16 +464,16 @@ def build(
         include_ceremonies_cb = gr.Checkbox(value=True, label="Include Ceremonies")
 
     with gr.Row():
-        activity_plot = gr.Plot(label="Daily Activity")
-        medals_timeline_plot = gr.Plot(label="Daily Medals")
+        activity_plot = gr.Plot(label="Daily Activity", show_label=False)
+        medals_timeline_plot = gr.Plot(label="Daily Medals", show_label=False)
 
-    gantt_plot = gr.Plot(label="Session Gantt Timeline")
+    gantt_plot = gr.Plot(label="Session Gantt Timeline", show_label=False)
     map_region_radio = gr.Radio(
         choices=list(MAP_VIEWPORTS.keys()),
         value="Paris Region",
         label="Map Region / Zoom",
     )
-    venue_map_plot = gr.Plot(label="Venue Map")
+    venue_map_plot = gr.Plot(label="Venue Map", show_label=False)
 
     with gr.Accordion("Sessions Table (Top 100 Matching)", open=False):
         sessions_table_out = gr.Dataframe(interactive=False, wrap=True)

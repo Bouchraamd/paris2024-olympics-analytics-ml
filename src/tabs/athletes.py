@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import html
+import re
 from typing import Any, Callable
 
 import gradio as gr
@@ -77,6 +78,16 @@ def get_athlete_medal_records(athlete_code: int) -> pd.DataFrame:
     return matches.sort_values("medal_date", kind="stable").reset_index(drop=True)
 
 
+def _clean_plain_text(raw: object) -> str:
+    """Strip source markup tags and normalize separators as escaped plain text."""
+    if raw is None or (isinstance(raw, float) and pd.isna(raw)):
+        return ""
+    unescaped = html.unescape(str(raw))
+    text = re.sub(r"<[^>]+>", "; ", unescaped)
+    parts = [part.strip() for part in text.split(";") if part.strip()]
+    return html.escape("; ".join(parts))
+
+
 def render_profile_card_html(
     athlete_row: pd.Series | None,
     medal_records: pd.DataFrame | None = None,
@@ -114,11 +125,8 @@ def render_profile_card_html(
     height_val = f"{athlete_row['height_cm']:.0f} cm" if pd.notna(athlete_row["height_cm"]) else "Not reported"
     weight_val = f"{athlete_row['weight_kg']:.0f} kg" if pd.notna(athlete_row["weight_kg"]) else "Not reported"
     coach_raw = athlete_row.get("coach")
-    coach_val = (
-        html.escape(str(coach_raw).replace("<br>", "; "))
-        if pd.notna(coach_raw) and str(coach_raw).strip()
-        else "Not available in dataset"
-    )
+    coach_cleaned = _clean_plain_text(coach_raw)
+    coach_val = coach_cleaned if coach_cleaned else "Not available in dataset"
 
     if medal_records is None or medal_records.empty:
         medals_html = (
@@ -356,6 +364,8 @@ def build(
         search_box = gr.Textbox(
             label="Search Athlete Name or Code",
             placeholder="e.g. MARCHAND, BILES, DJOKOVIC, 1532872",
+            lines=1,
+            max_lines=1,
             scale=2,
         )
         gender_radio = gr.Radio(
@@ -379,8 +389,8 @@ def build(
     profile_html = gr.HTML()
 
     with gr.Row():
-        age_plot = gr.Plot(label="Age Distribution")
-        gender_sport_plot = gr.Plot(label="Gender by Sport")
+        age_plot = gr.Plot(label="Age Distribution", show_label=False)
+        gender_sport_plot = gr.Plot(label="Gender by Sport", show_label=False)
 
     local_controls = [search_box, gender_radio, alternates_cb]
     local_outputs = [
