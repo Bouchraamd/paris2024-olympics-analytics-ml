@@ -21,7 +21,7 @@ An end-to-end interactive **Gradio + Plotly** analytics dashboard, **Machine Lea
   - **Global Analysis**: Interactive ISO-3 world choropleth (with metric selector & zero-medal NOCs), Continental grouped bar comparison, Top-12 country side-by-side grouped Gold/Silver/Bronze chart, `Continent → Country → Sport` treemap, Sport × Gender breakdown, and explicit `AIN`/`EOR`/`KOS` unmapped handling.
   - **Athletes**: Name/code search (keyed by unique `code`), gender & alternate-athlete filters, initials-avatar profile card (explicit missing height/weight handling, `current=False` badge, `medallists.csv` records with `is_medallist=False` labeling), age violin+box plot, and gender-by-sport distribution.
   - **Competition**: Daily sessions & medals timelines, session Gantt (`px.timeline`), date/venue/cancelled/ceremony filters, preliminary UTC schedule view, and verified Paris/France/Tahiti venue map with unmapped fallback.
-- **AI Prediction Tab**: Interactive `NOC × Sport` delegation medal probability classifier comparing `DummyClassifier(prior)` vs regularized `LogisticRegression` (selected on 5-fold country-grouped CV PR-AUC) vs calibrated `HistGradientBoostingClassifier` (`src/ml/*`), with local log-odds / TreeSHAP explanation charts, calibration curves, and explicit Paris 2024 cross-sectional scope disclaimers.
+- **AI Prediction Tab**: Interactive `NOC × Sport` delegation medal probability classifier (`DummyClassifier`, regularized `LogisticRegression` selected on 5-fold country-grouped CV PR-AUC, calibrated `HistGradientBoostingClassifier`) paired with a count regressor (`DummyRegressor`, `PoissonRegressor`, `HistGradientBoostingRegressor(loss="poisson")` selected on 5-fold country-grouped CV Poisson deviance) estimating expected medal count (`n_medals`), plus local log-odds / TreeSHAP explanation charts, calibration curves, and explicit Paris 2024 cross-sectional scope disclaimers.
 - **MLOps with Weights & Biases**: Reproducible country-grouped experiment tracking, dataset & calibrated model artifact logging (`src/ml/train.py`), bounded grid sweep config (`src/ml/sweep.py`), and fail-safe live inference logging (`src/monitoring/wandb_logger.py`).
 
 ## Architecture
@@ -52,6 +52,7 @@ paris2024-olympics-ml/
 │   │   ├── config.py           # Approved NOC x Sport problem spec & leakage exclusion lists
 │   │   ├── features.py         # Delegation validation (2,059 rows) & group-split helpers
 │   │   ├── evaluate.py         # Leakage-safe pipelines, CV, calibration, SHAP & perm importance
+│   │   ├── regression.py       # Count regression (Poisson / HGB Poisson) for n_medals
 │   │   ├── train.py            # Reproducible training, holdout, stress test & W&B tracking
 │   │   ├── sweep.py            # W&B country-grouped hyperparameter sweep config
 │   │   └── predict.py          # Calibrated inference & local feature explanations

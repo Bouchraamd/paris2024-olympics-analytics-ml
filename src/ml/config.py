@@ -18,13 +18,16 @@ MODELS_DIR = PROJECT_ROOT / "models"
 DOCS_DIR = PROJECT_ROOT / "docs"
 
 DEFAULT_MODEL_BUNDLE_PATH = MODELS_DIR / "noc_sport_model.joblib"
+DEFAULT_REGRESSION_BUNDLE_PATH = MODELS_DIR / "noc_sport_regressor.joblib"
 DEFAULT_DATASET_PATH = DATA_PROCESSED_DIR / "noc_sport_dataset.parquet"
 DEFAULT_REPORT_PATH = DATA_PROCESSED_DIR / "ml_evaluation_report.json"
+DEFAULT_REGRESSION_REPORT_PATH = DATA_PROCESSED_DIR / "ml_regression_report.json"
 
 RANDOM_STATE: int = 42
 GROUP_COLUMN: str = "country_code"
 STRESS_GROUP_COLUMN: str = "discipline"
 TARGET_COLUMN: str = "won_medal"
+REGRESSION_TARGET_COLUMN: str = "n_medals"
 ABLATION_EXTRA_FEATURE: str = "n_unique_events_entered"
 
 PRIMARY_CATEGORICAL_FEATURES: list[str] = ["discipline", "continent"]

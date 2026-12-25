@@ -12,6 +12,7 @@ import plotly.graph_objects as go
 
 from src.ml.config import SCOPE_DISCLAIMER
 from src.ml.predict import load_model_bundle, predict_with_explanation
+from src.ml.regression import load_regression_bundle, predict_expected_medals
 from src.monitoring.wandb_logger import WandbInferenceLogger
 
 
@@ -21,6 +22,7 @@ _INFERENCE_LOGGER = WandbInferenceLogger()
 def _load_ui_context() -> dict[str, Any]:
     """Load bundle lookups and evaluation metrics cleanly for the ML tab."""
     bundle, source = load_model_bundle(auto_train_if_missing=True)
+    reg_bundle, reg_source = load_regression_bundle(auto_train_if_missing=True)
     return {
         "noc_meta": bundle.get("noc_meta", {}),
         "pair_defaults": bundle.get("pair_defaults", {}),
@@ -28,6 +30,9 @@ def _load_ui_context() -> dict[str, Any]:
         "selected_model_name": bundle.get("selected_model_name", "logistic_regression"),
         "threshold": float(bundle.get("threshold", 0.26)),
         "model_source": source,
+        "reg_report": reg_bundle.get("report", {}),
+        "reg_selected_model": reg_bundle.get("selected_model_name", "hist_gradient_boosting_poisson"),
+        "reg_source": reg_source,
     }
 
 
@@ -86,6 +91,28 @@ def _build_comparison_table(report: dict[str, Any]) -> pd.DataFrame:
                 "Holdout CM (TN/FP/FN/TP)": f"{cm.get('tn', 0)}/{cm.get('fp', 0)}/{cm.get('fn', 0)}/{cm.get('tp', 0)}",
                 "Ablation CV PR-AUC (+events)": round(float(ab_sum.get("pr_auc", {}).get("mean", 0.0)), 4),
                 "Discipline Stress PR-AUC": round(float(st_sum.get("pr_auc", {}).get("mean", 0.0)), 4),
+            }
+        )
+    return pd.DataFrame(rows)
+
+
+def _build_regression_table(reg_report: dict[str, Any]) -> pd.DataFrame:
+    """Format count-regression CV and holdout comparison rows."""
+    cv_models = reg_report.get("primary_cv", {}).get("models", {})
+    ho_models = reg_report.get("holdout_evaluation", {}).get("models", {})
+    rows: list[dict[str, Any]] = []
+    for name in ("dummy_mean", "poisson_regressor", "hist_gradient_boosting_poisson"):
+        cv_sum = cv_models.get(name, {}).get("fold_summary", {})
+        ho_m = ho_models.get(name, {}).get("metrics", {})
+        rows.append(
+            {
+                "Model": name,
+                "CV Poisson Deviance": f"{cv_sum.get('poisson_deviance', {}).get('mean', 0):.4f} ± {cv_sum.get('poisson_deviance', {}).get('std', 0):.4f}",
+                "CV MAE": f"{cv_sum.get('mae', {}).get('mean', 0):.4f} ± {cv_sum.get('mae', {}).get('std', 0):.4f}",
+                "Holdout Poisson Deviance": round(float(ho_m.get("poisson_deviance", 0.0)), 4),
+                "Holdout MAE": round(float(ho_m.get("mae", 0.0)), 4),
+                "Holdout RMSE": round(float(ho_m.get("rmse", 0.0)), 4),
+                "Holdout Spearman": round(float(ho_m.get("spearman_rho", 0.0)), 4),
             }
         )
     return pd.DataFrame(rows)
@@ -178,6 +205,8 @@ def build(sport_choices: list[str], noc_choices: list[str]) -> None:
     noc_meta = ctx["noc_meta"]
     pair_defaults = ctx["pair_defaults"]
     report = ctx["report"]
+    reg_report = ctx["reg_report"]
+    reg_selected = ctx["reg_selected_model"]
     selected_default = ctx["selected_model_name"]
 
     continent_choices = [
@@ -255,7 +284,7 @@ def build(sport_choices: list[str], noc_choices: list[str]) -> None:
         std_age: float,
         model_choice: str,
         feedback: str,
-    ) -> tuple[str, float, go.Figure, dict[str, float], str]:
+    ) -> tuple[str, float | None, float | None, go.Figure, dict[str, float], str]:
         inputs = {
             "discipline": discipline,
             "continent": continent,
@@ -270,13 +299,14 @@ def build(sport_choices: list[str], noc_choices: list[str]) -> None:
         t0 = time.perf_counter()
         try:
             result = predict_with_explanation(inputs, model_choice=model_choice)
+            reg_result = predict_expected_medals(inputs, auto_train_if_missing=True)
         except ValueError as exc:
             err_html = (
                 "<div style='padding:12px;border-radius:8px;background:#fef2f2;"
                 "border:1px solid #ef4444;color:#991b1b;'>"
                 f"<strong>Invalid Scenario Input:</strong> {html.escape(str(exc))}</div>"
             )
-            return err_html, None, go.Figure(), {}, f"Validation error: `{exc}`"
+            return err_html, None, None, go.Figure(), {}, f"Validation error: `{exc}`"
         latency_ms = (time.perf_counter() - t0) * 1000.0
 
         logged_online = _INFERENCE_LOGGER.log_query(
@@ -297,8 +327,12 @@ def build(sport_choices: list[str], noc_choices: list[str]) -> None:
             f"<div style='font-size:1.35rem;font-weight:700;color:#0f172a;margin:4px 0;'>"
             f"{html.escape(result.prediction)}</div>"
             f"<div style='font-size:1rem;color:#1e293b;'>Calibrated Medal Probability: "
-            f"<strong>{result.probability:.1%}</strong> &nbsp;|&nbsp; Model: "
-            f"<code>{html.escape(result.model_name)}</code></div>"
+            f"<strong>{result.probability:.1%}</strong> &nbsp;|&nbsp; "
+            f"Expected Medal Count: <strong>{reg_result.expected_medals:.2f}</strong> "
+            f"<span style='font-size:0.85rem;color:#475569;'>(estimated expected value; may be fractional)</span></div>"
+            f"<div style='font-size:0.85rem;color:#334155;margin-top:4px;'>"
+            f"Classifier: <code>{html.escape(result.model_name)}</code> &nbsp;|&nbsp; "
+            f"Regressor: <code>{html.escape(reg_result.model_name)}</code></div>"
             f"<div style='font-size:0.8rem;color:#64748b;margin-top:8px;'>"
             f"{html.escape(result.scope_disclaimer)}</div>"
             "</div>"
@@ -310,7 +344,14 @@ def build(sport_choices: list[str], noc_choices: list[str]) -> None:
             f"Source: `{result.model_source}` | Latency: `{latency_ms:.2f} ms` | "
             f"W&B telemetry: `{'online' if logged_online else 'local fallback'}`"
         )
-        return summary_html, result.probability, fig, result.explanation, status_note
+        return (
+            summary_html,
+            result.probability,
+            round(reg_result.expected_medals, 2),
+            fig,
+            result.explanation,
+            status_note,
+        )
 
     gr.Markdown(
         "### NOC × Sport Delegation Medal Classifier (Paris 2024)\n"
@@ -375,7 +416,13 @@ def build(sport_choices: list[str], noc_choices: list[str]) -> None:
 
         with gr.Column(scale=1):
             summary_out = gr.HTML(label="Prediction Summary")
-            prob_out = gr.Number(label="Calibrated P(Won >= 1 Medal)", interactive=False)
+            with gr.Row():
+                prob_out = gr.Number(label="Calibrated P(Won >= 1 Medal)", interactive=False)
+                expected_medals_out = gr.Number(
+                    label="Expected Medal Count (Estimated, Fractional)",
+                    precision=2,
+                    interactive=False,
+                )
             expl_plot_out = gr.Plot(label="Local Explanation")
             expl_json_out = gr.JSON(label="Aggregated Feature Contributions")
             status_out = gr.Markdown()
@@ -393,6 +440,11 @@ def build(sport_choices: list[str], noc_choices: list[str]) -> None:
             "feature importance reflects associative contribution, not causal effect."
         )
         gr.DataFrame(value=_build_comparison_table(report), interactive=False)
+        gr.Markdown(
+            f"**Count Regression Comparison (Target: `n_medals`, Selected on CV: `{reg_selected}`):** "
+            f"{reg_report.get('distribution_notes', '')}"
+        )
+        gr.DataFrame(value=_build_regression_table(reg_report), interactive=False)
         with gr.Row():
             gr.Plot(value=_build_calibration_chart(report))
             gr.Plot(value=_build_global_importance_chart(report))
@@ -429,5 +481,12 @@ def build(sport_choices: list[str], noc_choices: list[str]) -> None:
             model_choice_in,
             feedback_in,
         ],
-        outputs=[summary_out, prob_out, expl_plot_out, expl_json_out, status_out],
+        outputs=[
+            summary_out,
+            prob_out,
+            expected_medals_out,
+            expl_plot_out,
+            expl_json_out,
+            status_out,
+        ],
     )

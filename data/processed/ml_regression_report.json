@@ -1,0 +1,403 @@
+{
+  "generated_at_utc": "2026-12-25T19:13:24.186868+00:00",
+  "target_column": "n_medals",
+  "target_unit": "Awarded event medals in medals.csv per (country_code, discipline) delegation",
+  "scope_disclaimer": "Cross-sectional Paris 2024 estimate at the NOC x Sport delegation level (1 = won at least one event medal in medals.csv). Excluded features: country_code and n_unique_events_entered. Not an individual athlete prediction and not a forecast for future Olympic Games.",
+  "dataset_validation": {
+    "n_rows": 2059,
+    "n_nocs": 206,
+    "n_disciplines": 45,
+    "n_positive": 490,
+    "n_negative": 1569,
+    "positive_rate": 0.23797960174842156,
+    "total_medals_covered": 1044,
+    "alternate_only_delegations": 0,
+    "unmatched_medal_delegations": 0
+  },
+  "target_distribution": {
+    "n_rows": 2059,
+    "zero_fraction": 0.7620203982515784,
+    "mean": 0.5070422535211268,
+    "std": 1.600547485150453,
+    "median": 0.0,
+    "max": 34
+  },
+  "distribution_notes": "76.2% of NOC x Sport delegations win 0 medals while top delegations win up to 34 (USA Athletics). Consequently, zero-slice MAE is low, positive-slice MAE is higher, and RMSE penalizes large-delegation errors much more heavily than MAE.",
+  "primary_cv": {
+    "group_column": "country_code",
+    "n_splits": 5,
+    "feature_columns": [
+      "discipline",
+      "continent",
+      "is_host",
+      "n_athletes",
+      "noc_total_athletes",
+      "noc_n_sports",
+      "pct_female",
+      "mean_age",
+      "std_age"
+    ],
+    "models": {
+      "dummy_mean": {
+        "fold_metrics": [
+          {
+            "mae": 0.639192440493682,
+            "poisson_deviance": 1.2770307598265318,
+            "rmse": 0.9145185903423679,
+            "spearman_rho": 0.0,
+            "zero_mae": 0.5037650602409639,
+            "positive_mae": 1.0806505241746203,
+            "mean_pred": 0.5037650602409638,
+            "max_pred": 0.5037650602409639,
+            "fold": 0,
+            "n_val_rows": 328,
+            "n_val_groups": 29
+          },
+          {
+            "mae": 0.733838383838384,
+            "poisson_deviance": 1.7134054804260905,
+            "rmse": 1.3139231226329138,
+            "spearman_rho": 0.0,
+            "zero_mae": 0.4742424242424243,
+            "positive_mae": 1.5379526977087956,
+            "mean_pred": 0.47424242424242424,
+            "max_pred": 0.47424242424242424,
+            "fold": 1,
+            "n_val_rows": 336,
+            "n_val_groups": 31
+          },
+          {
+            "mae": 0.6964988884455339,
+            "poisson_deviance": 1.454469836439754,
+            "rmse": 1.0287369239684694,
+            "spearman_rho": 0.0,
+            "zero_mae": 0.48905660377358484,
+            "positive_mae": 1.3925223435948357,
+            "mean_pred": 0.48905660377358484,
+            "max_pred": 0.4890566037735849,
+            "fold": 2,
+            "n_val_rows": 331,
+            "n_val_groups": 35
+          },
+          {
+            "mae": 0.7335057926251352,
+            "poisson_deviance": 1.6257692772389924,
+            "rmse": 1.1904259533673172,
+            "spearman_rho": 0.0,
+            "zero_mae": 0.4752851711026616,
+            "positive_mae": 1.5491050727997773,
+            "mean_pred": 0.4752851711026616,
+            "max_pred": 0.4752851711026616,
+            "fold": 3,
+            "n_val_rows": 341,
+            "n_val_groups": 38
+          },
+          {
+            "mae": 0.8407934131736526,
+            "poisson_deviance": 2.2826144834451347,
+            "rmse": 1.7090767370292679,
+            "spearman_rho": 0.0,
+            "zero_mae": 0.44610778443113763,
+            "positive_mae": 2.086359748036394,
+            "mean_pred": 0.44610778443113774,
+            "max_pred": 0.44610778443113774,
+            "fold": 4,
+            "n_val_rows": 320,
+            "n_val_groups": 34
+          }
+        ],
+        "fold_summary": {
+          "mae": {
+            "mean": 0.7287657837152776,
+            "std": 0.06582237471373975
+          },
+          "poisson_deviance": {
+            "mean": 1.6706579674753008,
+            "std": 0.3405914879777698
+          },
+          "rmse": {
+            "mean": 1.231336265468067,
+            "std": 0.2750091392038416
+          },
+          "spearman_rho": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "zero_mae": {
+            "mean": 0.4776914087581544,
+            "std": 0.019100857356989825
+          },
+          "positive_mae": {
+            "mean": 1.5293180772628845,
+            "std": 0.32581502444938143
+          }
+        },
+        "oof_metrics": {
+          "mae": 0.7282278484467611,
+          "poisson_deviance": 1.6671641333023952,
+          "rmse": 1.2584555049774233,
+          "spearman_rho": -0.01428864424637434,
+          "zero_mae": 0.4779041923713769,
+          "positive_mae": 1.5300259549623314,
+          "mean_pred": 0.47782902446710074,
+          "max_pred": 0.5037650602409639
+        }
+      },
+      "poisson_regressor": {
+        "fold_metrics": [
+          {
+            "mae": 0.5497400213010066,
+            "poisson_deviance": 0.9635139528640604,
+            "rmse": 0.8061343109044165,
+            "spearman_rho": 0.42914762745259727,
+            "zero_mae": 0.4532606799785031,
+            "positive_mae": 0.8642376144431931,
+            "mean_pred": 0.5254319385900484,
+            "max_pred": 2.135952654223692,
+            "fold": 0,
+            "n_val_rows": 328,
+            "n_val_groups": 29
+          },
+          {
+            "mae": 0.601521422493904,
+            "poisson_deviance": 1.1724583678453155,
+            "rmse": 1.1843771678305957,
+            "spearman_rho": 0.5549132546456249,
+            "zero_mae": 0.3598199517104699,
+            "positive_mae": 1.3502064661401516,
+            "mean_pred": 0.4347640739831847,
+            "max_pred": 1.6502810680134425,
+            "fold": 1,
+            "n_val_rows": 336,
+            "n_val_groups": 31
+          },
+          {
+            "mae": 0.5788229886359327,
+            "poisson_deviance": 1.0934820521994817,
+            "rmse": 0.9312629570103234,
+            "spearman_rho": 0.44817720383768883,
+            "zero_mae": 0.3753319096156812,
+            "positive_mae": 1.261589109032829,
+            "mean_pred": 0.43596466166113684,
+            "max_pred": 1.6170751653524675,
+            "fold": 2,
+            "n_val_rows": 331,
+            "n_val_groups": 35
+          },
+          {
+            "mae": 0.6226894139405652,
+            "poisson_deviance": 1.1977190707293803,
+            "rmse": 1.0907481306361664,
+            "spearman_rho": 0.46749357295632316,
+            "zero_mae": 0.3823832811174495,
+            "positive_mae": 1.3817051261501623,
+            "mean_pred": 0.46825798387572665,
+            "max_pred": 2.3066976092728066,
+            "fold": 3,
+            "n_val_rows": 341,
+            "n_val_groups": 38
+          },
+          {
+            "mae": 0.7600808143925634,
+            "poisson_deviance": 1.7174541816483557,
+            "rmse": 1.6124192512128317,
+            "spearman_rho": 0.48097541529288473,
+            "zero_mae": 0.40902108602232873,
+            "positive_mae": 1.8679706065220054,
+            "mean_pred": 0.47966174815161633,
+            "max_pred": 1.592537713781514,
+            "fold": 4,
+            "n_val_rows": 320,
+            "n_val_groups": 34
+          }
+        ],
+        "fold_summary": {
+          "mae": {
+            "mean": 0.6225709321527944,
+            "std": 0.07289758260170835
+          },
+          "poisson_deviance": {
+            "mean": 1.228925525057319,
+            "std": 0.2575309177321663
+          },
+          "rmse": {
+            "mean": 1.1249883635188669,
+            "std": 0.2762193816150938
+          },
+          "spearman_rho": {
+            "mean": 0.4761414148370238,
+            "std": 0.04311280233522472
+          },
+          "zero_mae": {
+            "mean": 0.39596338168888645,
+            "std": 0.03277165951181416
+          },
+          "positive_mae": {
+            "mean": 1.3451417844576683,
+            "std": 0.32030060144976596
+          }
+        },
+        "oof_metrics": {
+          "mae": 0.6217266213421067,
+          "poisson_deviance": 1.2258023482244316,
+          "rmse": 1.1550143962497605,
+          "spearman_rho": 0.4708693606478167,
+          "zero_mae": 0.39564320845793,
+          "positive_mae": 1.3458821214939618,
+          "mean_pred": 0.4685352896351826,
+          "max_pred": 2.3066976092728066
+        }
+      },
+      "hist_gradient_boosting_poisson": {
+        "fold_metrics": [
+          {
+            "mae": 0.4929076747146351,
+            "poisson_deviance": 0.8905598119645228,
+            "rmse": 0.849990689945681,
+            "spearman_rho": 0.44170168252630687,
+            "zero_mae": 0.3397354687565889,
+            "positive_mae": 0.9922092811493054,
+            "mean_pred": 0.4865466558912544,
+            "max_pred": 3.474805172519719,
+            "fold": 0,
+            "n_val_rows": 328,
+            "n_val_groups": 29
+          },
+          {
+            "mae": 0.4637105014543992,
+            "poisson_deviance": 0.8635264243923483,
+            "rmse": 1.0908924677295184,
+            "spearman_rho": 0.5863166205632987,
+            "zero_mae": 0.19179649172826455,
+            "positive_mae": 1.3059807267036454,
+            "mean_pred": 0.3640557746423602,
+            "max_pred": 3.801261995193268,
+            "fold": 1,
+            "n_val_rows": 336,
+            "n_val_groups": 31
+          },
+          {
+            "mae": 0.42123622891073326,
+            "poisson_deviance": 0.7569992484636822,
+            "rmse": 0.8087919952134092,
+            "spearman_rho": 0.5345020798346463,
+            "zero_mae": 0.20410684024769812,
+            "positive_mae": 1.149762467188022,
+            "mean_pred": 0.35299561920966016,
+            "max_pred": 3.272920535280829,
+            "fold": 2,
+            "n_val_rows": 331,
+            "n_val_groups": 35
+          },
+          {
+            "mae": 0.5445501371170638,
+            "poisson_deviance": 1.0165993752126152,
+            "rmse": 1.0743749508348912,
+            "spearman_rho": 0.5310124572982424,
+            "zero_mae": 0.28158314953145236,
+            "positive_mae": 1.3751409881496655,
+            "mean_pred": 0.4709190102326749,
+            "max_pred": 3.5254184641259227,
+            "fold": 3,
+            "n_val_rows": 341,
+            "n_val_groups": 38
+          },
+          {
+            "mae": 0.6703515827275881,
+            "poisson_deviance": 1.2079266408299383,
+            "rmse": 1.4691348318413129,
+            "spearman_rho": 0.523528831349351,
+            "zero_mae": 0.3518832291656741,
+            "positive_mae": 1.6753880751372638,
+            "mean_pred": 0.5413819863305297,
+            "max_pred": 3.650683388914911,
+            "fold": 4,
+            "n_val_rows": 320,
+            "n_val_groups": 34
+          }
+        ],
+        "fold_summary": {
+          "mae": {
+            "mean": 0.5185512249848838,
+            "std": 0.08585405888086081
+          },
+          "poisson_deviance": {
+            "mean": 0.9471223001726212,
+            "std": 0.15438933147901954
+          },
+          "rmse": {
+            "mean": 1.0586369871129624,
+            "std": 0.23484138364327697
+          },
+          "spearman_rho": {
+            "mean": 0.523412334314369,
+            "std": 0.04650663982863285
+          },
+          "zero_mae": {
+            "mean": 0.2738210358859356,
+            "std": 0.06646316845638524
+          },
+          "positive_mae": {
+            "mean": 1.2996963076655803,
+            "std": 0.2297407782167369
+          }
+        },
+        "oof_metrics": {
+          "mae": 0.5175807613492017,
+          "poisson_deviance": 0.9456595170137398,
+          "rmse": 1.0816979045119341,
+          "spearman_rho": 0.5193233853883695,
+          "zero_mae": 0.272959442342275,
+          "positive_mae": 1.3011140217216424,
+          "mean_pred": 0.4423775431676773,
+          "max_pred": 3.801261995193268
+        }
+      }
+    }
+  },
+  "holdout_evaluation": {
+    "n_train_rows": 1656,
+    "n_holdout_rows": 403,
+    "n_train_groups": 167,
+    "n_holdout_groups": 39,
+    "models": {
+      "dummy_mean": {
+        "metrics": {
+          "mae": 0.8778799702712746,
+          "poisson_deviance": 2.686667970817079,
+          "rmse": 2.5687820973725177,
+          "spearman_rho": 0.0,
+          "zero_mae": 0.4776570048309177,
+          "positive_mae": 2.157759661835749,
+          "mean_pred": 0.4776570048309178,
+          "max_pred": 0.4776570048309179
+        }
+      },
+      "poisson_regressor": {
+        "metrics": {
+          "mae": 0.7211408620563922,
+          "poisson_deviance": 1.682658608910614,
+          "rmse": 2.406204903821031,
+          "spearman_rho": 0.5827734466234283,
+          "zero_mae": 0.3583743444142779,
+          "positive_mae": 1.8812379549327367,
+          "mean_pred": 0.463595821851532,
+          "max_pred": 2.3549834988342417
+        }
+      },
+      "hist_gradient_boosting_poisson": {
+        "metrics": {
+          "mae": 0.5790851943846381,
+          "poisson_deviance": 1.0842055389770868,
+          "rmse": 2.202612847971717,
+          "spearman_rho": 0.6121801585919096,
+          "zero_mae": 0.21746387943558848,
+          "positive_mae": 1.7355200244821194,
+          "mean_pred": 0.455619843067589,
+          "max_pred": 4.451274848893657
+        }
+      }
+    }
+  },
+  "selected_model_name": "hist_gradient_boosting_poisson"
+}
