@@ -177,10 +177,151 @@ gradio-app {
 .global-filter-bar {
     background: #FFFFFF !important;
     border: 1px solid #C4C6CF !important;
-    border-radius: 8px !important;
-    padding: 12px 16px !important;
-    margin-bottom: 14px !important;
+    border-radius: 10px !important;
+    padding: 10px 14px !important;
+    margin-bottom: 12px !important;
+    gap: 12px !important;
     align-items: end !important;
+}
+
+.global-filter-bar .form {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+.global-filter-bar .block {
+    padding: 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+.global-filter-bar label > span,
+.global-filter-bar [data-testid="block-label"],
+.global-filter-bar [data-testid="block-info"],
+.global-filter-bar fieldset > span {
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #44474E !important;
+    margin-bottom: 4px !important;
+    padding: 0 !important;
+}
+
+.global-filter-bar .wrap-inner,
+.global-filter-bar .secondary-wrap {
+    min-height: 36px !important;
+    padding: 2px 8px !important;
+    position: relative !important;
+}
+
+.filter-dropdown-country,
+.filter-dropdown-sport {
+    min-width: 0 !important;
+}
+
+.filter-dropdown-country .token,
+.filter-dropdown-sport .token {
+    max-width: 170px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.filter-dropdown-country:not(:has(.token)):not(:focus-within) .secondary-wrap::after {
+    content: "Select countries";
+    position: absolute;
+    left: 10px;
+    right: 26px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #5B6573;
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none;
+}
+
+.filter-dropdown-sport:not(:has(.token)):not(:focus-within) .secondary-wrap::after {
+    content: "Select sports";
+    position: absolute;
+    left: 10px;
+    right: 26px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #5B6573;
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none;
+}
+
+.medal-chip-group .wrap {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+    border: none !important;
+    background: transparent !important;
+    padding: 0 !important;
+    min-height: 36px !important;
+    align-items: center !important;
+}
+
+.medal-chip-group .wrap label {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    padding: 4px 9px !important;
+    border-radius: 999px !important;
+    border: 1.5px solid #C4C6CF !important;
+    background: #F5F3F0 !important;
+    color: #44474E !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    white-space: nowrap !important;
+    cursor: pointer !important;
+    margin: 0 !important;
+    transition: background-color 140ms ease-out, border-color 140ms ease-out, opacity 140ms ease-out, box-shadow 140ms ease-out !important;
+}
+
+.medal-chip-group .wrap label:hover {
+    border-color: #006A63 !important;
+}
+
+.medal-chip-group .wrap label.selected,
+.medal-chip-group .wrap label:has(input:checked) {
+    background: #FFFFFF !important;
+    border-color: #006A63 !important;
+    color: #001432 !important;
+    opacity: 1 !important;
+    box-shadow: 0 1px 3px rgba(0, 20, 50, 0.08) !important;
+}
+
+.medal-chip-group .wrap label:not(.selected):not(:has(input:checked)) {
+    opacity: 0.65 !important;
+}
+
+.medal-chip-group .wrap label::before {
+    content: "" !important;
+    display: inline-block !important;
+    width: 18px !important;
+    height: 20px !important;
+    flex-shrink: 0 !important;
+    background-repeat: no-repeat !important;
+    background-position: center !important;
+    background-size: contain !important;
+}
+
+.filter-reset-btn {
+    min-height: 36px !important;
+    height: 36px !important;
+    padding: 0 14px !important;
+    white-space: nowrap !important;
 }
 
 .gradio-container .form {
@@ -470,6 +611,20 @@ def create_app() -> gr.Blocks:
     options = get_filter_options()
     logo_uri = load_svg_data_uri("beyond_podium_logo.svg")
     skyline_uri = load_svg_data_uri("paris_skyline_hero.svg")
+    gold_uri = load_svg_data_uri("medal_gold.svg")
+    silver_uri = load_svg_data_uri("medal_silver.svg")
+    bronze_uri = load_svg_data_uri("medal_bronze.svg")
+    medal_icon_css = f"""
+.medal-chip-group .wrap label:nth-of-type(1)::before {{
+    background-image: url("{gold_uri}") !important;
+}}
+.medal-chip-group .wrap label:nth-of-type(2)::before {{
+    background-image: url("{silver_uri}") !important;
+}}
+.medal-chip-group .wrap label:nth-of-type(3)::before {{
+    background-image: url("{bronze_uri}") !important;
+}}
+"""
     logo_html = (
         f'<img src="{logo_uri}" alt="Beyond the Podium Emblem" class="beyond-podium-logo" />'
         if logo_uri
@@ -524,7 +679,7 @@ def create_app() -> gr.Blocks:
     with gr.Blocks(
         title="Paris 2024 — Beyond the Podium",
         theme=theme,
-        css=STITCH_CSS,
+        css=STITCH_CSS + medal_icon_css,
     ) as demo:
         gr.HTML(
             f'<div class="beyond-podium-hero">'
@@ -545,25 +700,37 @@ def create_app() -> gr.Blocks:
             noc_filter = gr.Dropdown(
                 choices=options["nocs"],
                 multiselect=True,
-                label="Country / NOC",
-                scale=3,
+                label="Country",
+                elem_classes=["filter-dropdown-country"],
+                scale=2,
+                min_width=180,
             )
             sport_filter = gr.Dropdown(
                 choices=options["sports"],
                 multiselect=True,
-                label="Sport / Discipline",
-                scale=3,
+                label="Sport",
+                elem_classes=["filter-dropdown-sport"],
+                scale=2,
+                min_width=180,
             )
             medal_filter = gr.CheckboxGroup(
-                choices=options["medal_types"],
+                choices=[
+                    ("Gold", "Gold Medal"),
+                    ("Silver", "Silver Medal"),
+                    ("Bronze", "Bronze Medal"),
+                ],
                 value=options["medal_types"],
                 label="Medal Type",
-                scale=2,
+                elem_classes=["medal-chip-group"],
+                scale=4,
+                min_width=320,
             )
             reset_filters_btn = gr.Button(
                 "Reset Filters",
                 variant="secondary",
-                scale=1,
+                elem_classes=["filter-reset-btn"],
+                scale=0,
+                min_width=110,
             )
 
         filter_inputs = [noc_filter, sport_filter, medal_filter]

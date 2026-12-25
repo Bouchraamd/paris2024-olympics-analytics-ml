@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 36" data-emblem="rings" role="img" aria-hidden="true">
+  <title>Silver medal</title>
+  <rect x="10.5" y="1.5" width="4.2" height="8.2" rx="0.6" fill="#5C6570"/>
+  <rect x="17.3" y="1.5" width="4.2" height="8.2" rx="0.6" fill="#3E4650"/>
+  <rect x="11.4" y="3.2" width="2.4" height="6.2" fill="#C5CCD4"/>
+  <rect x="18.2" y="3.2" width="2.4" height="6.2" fill="#AEB6C0"/>
+  <circle cx="16" cy="23" r="11.2" fill="#C5CCD6" stroke="#4E5966" stroke-width="1.6"/>
+  <circle cx="16" cy="23" r="7.4" fill="none" stroke="#F7F8FA" stroke-width="1.5"/>
+  <circle cx="16" cy="23" r="3.3" fill="none" stroke="#4E5966" stroke-width="1.6"/>
+</svg>

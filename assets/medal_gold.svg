@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 36" data-emblem="star" role="img" aria-hidden="true">
+  <title>Gold medal</title>
+  <path d="M11 1.5h4.2L16 9.2 12.6 9.2 11 1.5z" fill="#8C1D2C"/>
+  <path d="M16.8 1.5H21L19.4 9.2h-3.4L16.8 1.5z" fill="#6E1522"/>
+  <path d="M12.4 8.6h7.2L16 13.2 12.4 8.6z" fill="#F4D27A"/>
+  <circle cx="16" cy="23" r="11.2" fill="#E3B23C" stroke="#8A6410" stroke-width="1.6"/>
+  <circle cx="16" cy="23" r="8.2" fill="none" stroke="#FFF6D8" stroke-width="1.2"/>
+  <polygon points="16,16.6 17.5,20.1 21.2,20.4 18.4,22.8 19.2,26.4 16,24.5 12.8,26.4 13.6,22.8 10.8,20.4 14.5,20.1" fill="#FFF8E4" stroke="#8A6410" stroke-width="0.6" stroke-linejoin="round"/>
+</svg>

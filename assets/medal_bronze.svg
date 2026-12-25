@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 36" data-emblem="diamond" role="img" aria-hidden="true">
+  <title>Bronze medal</title>
+  <path d="M11 1.5h4.2L16 9.2h-3.4L11 1.5z" fill="#006A63"/>
+  <path d="M16.8 1.5H21L19.4 9.2H16l.8-7.7z" fill="#004D47"/>
+  <path d="M12.4 8.6h7.2L16 13.2 12.4 8.6z" fill="#E3B591"/>
+  <circle cx="16" cy="23" r="11.2" fill="#B56E3B" stroke="#6E3B18" stroke-width="1.6"/>
+  <circle cx="16" cy="23" r="8.0" fill="none" stroke="#F6E2D0" stroke-width="1.2"/>
+  <polygon points="16,17.2 20.6,23 16,28.8 11.4,23" fill="#FBECE0" stroke="#6E3B18" stroke-width="0.9" stroke-linejoin="round"/>
+</svg>
