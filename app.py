@@ -334,12 +334,16 @@ gradio-app {
 }
 
 /* Tab navigation */
+.gradio-container .tab-nav,
 .gradio-container [role="tablist"] {
     border-bottom: 1px solid #C4C6CF !important;
     gap: 6px !important;
     margin-bottom: 16px !important;
     background: transparent !important;
     flex-wrap: wrap !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
 }
 
 .gradio-container [role="tab"] {
@@ -643,7 +647,7 @@ gradio-app {
         font-size: 22px !important;
     }
     .gradio-container [role="tab"] {
-        padding: 8px 10px !important;
+        padding: 7px 10px !important;
         font-size: 13px !important;
     }
 }

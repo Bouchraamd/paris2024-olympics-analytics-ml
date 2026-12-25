@@ -132,7 +132,7 @@ def _render_kpis_html(
     notice_icon = (
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="15" height="15" '
         'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" '
-        'aria-hidden="true" style="vertical-align:-2px;margin-right:5px;">'
+        'aria-hidden="true" style="display:inline-block;vertical-align:-2px;margin-right:5px;">'
         '<circle cx="12" cy="12" r="9"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>'
     )
     notice_html = (
@@ -258,7 +258,7 @@ def _build_top10_bar_chart(medals_df: pd.DataFrame) -> go.Figure:
         },
         color_discrete_map=MEDAL_COLORS,
         hover_data=["country_code", "Total"],
-        title="Top 10 Countries by Medal Standings (Gold-First)",
+        title="Top 10 Countries (Gold-First)",
     )
 
     fig.update_layout(
@@ -270,7 +270,7 @@ def _build_top10_bar_chart(medals_df: pd.DataFrame) -> go.Figure:
         fig,
         height=390,
         legend_position="top",
-        margin={"t": 84, "l": 20, "r": 20, "b": 48},
+        margin={"t": 92, "l": 20, "r": 20, "b": 48},
     )
 
 

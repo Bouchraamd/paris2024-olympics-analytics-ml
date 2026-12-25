@@ -69,7 +69,7 @@ def _build_explanation_chart(explanation: dict[str, float], unit: str, prob: flo
     fig.add_vline(x=0.0, line_width=1, line_color="#64748b")
     fig.update_layout(
         title=f"Factors Pushing Medal Chances ({prob:.1%})",
-        xaxis_title="Effect on Medal Chances (+ pushes higher, − pushes lower)",
+        xaxis_title="Effect on Medal Chances (+ higher, − lower)",
         yaxis_title="Delegation Factor",
         yaxis={"automargin": True},
         height=350,
@@ -203,7 +203,7 @@ def _build_global_importance_chart(report: dict[str, Any]) -> go.Figure:
         )
     )
     fig.update_layout(
-        title="Holdout Permutation Importance (PR-AUC Drop, HGB) + Correlated Size Block",
+        title="Holdout Permutation Importance (PR-AUC Drop)",
         xaxis_title="Mean PR-AUC Drop when Permuted (±1 SD, 20 repeats)",
         yaxis_title="Feature / Correlated Block",
         height=340,
@@ -341,7 +341,7 @@ def build(sport_choices: list[str], noc_choices: list[str]) -> None:
         outcome_icon = (
             '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="15" height="15" '
             'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" '
-            'aria-hidden="true" style="vertical-align:-2px;margin-right:5px;">'
+            'aria-hidden="true" style="display:inline-block;vertical-align:-2px;margin-right:5px;">'
             '<path d="M4 19.5h16"/><path d="M6.5 16v-4.5M11.5 16V8.5M16.5 16v-6"/></svg>'
         )
         summary_html = (
