@@ -299,3 +299,90 @@ def test_train_links_dataset_and_selected_model_to_wandb_registry(
     assert "wandb-registry-dataset/paris2024-noc-sport-dataset" in linked_targets
     assert "wandb-registry-model/paris2024-noc-sport-model" in linked_targets
     assert len(linked_targets) == 2
+
+
+def test_regression_target_integrity_and_group_isolation() -> None:
+    from src.ml.regression import evaluate_regression_holdout, run_grouped_regression_cv
+
+    df = build_noc_sport_dataset(validate=True)
+    assert int(df["n_medals"].sum()) == 1044
+    assert (df["won_medal"] == (df["n_medals"] >= 1).astype(int)).all()
+
+    train_df, holdout_df = make_country_grouped_holdout(df, n_splits=5, holdout_fold=0)
+    assert set(train_df["country_code"]).isdisjoint(set(holdout_df["country_code"]))
+
+    cv_res = run_grouped_regression_cv(train_df, n_splits=5)
+    assert set(cv_res["models"].keys()) == {
+        "dummy_mean",
+        "poisson_regressor",
+        "hist_gradient_boosting_poisson",
+    }
+    ho_res = evaluate_regression_holdout(train_df, holdout_df)
+    assert ho_res["n_train_groups"] + ho_res["n_holdout_groups"] == 206
+
+
+def test_regression_training_metrics_selection_and_non_negative_predictions(
+    tmp_path: Path,
+) -> None:
+    from src.ml.regression import (
+        predict_expected_medals,
+        select_best_regressor,
+        train_and_evaluate_regression,
+    )
+
+    bundle_path = tmp_path / "noc_sport_regressor.joblib"
+    report_path = tmp_path / "ml_regression_report.json"
+    report = train_and_evaluate_regression(
+        save_artifacts=True,
+        bundle_path=bundle_path,
+        report_path=report_path,
+    )
+
+    assert bundle_path.exists()
+    assert report_path.exists()
+    assert report["selected_model_name"] == select_best_regressor(report["primary_cv"])
+
+    cv_models = report["primary_cv"]["models"]
+    selected = report["selected_model_name"]
+    assert (
+        cv_models[selected]["fold_summary"]["poisson_deviance"]["mean"]
+        < cv_models["dummy_mean"]["fold_summary"]["poisson_deviance"]["mean"]
+    )
+    assert (
+        cv_models[selected]["fold_summary"]["mae"]["mean"]
+        < cv_models["dummy_mean"]["fold_summary"]["mae"]["mean"]
+    )
+
+    pred_ok = predict_expected_medals(
+        {
+            "discipline": "Swimming",
+            "continent": "Europe",
+            "is_host": 1,
+            "n_athletes": 25,
+            "noc_total_athletes": 300,
+            "noc_n_sports": 35,
+            "pct_female": 0.5,
+            "mean_age": 24.0,
+            "std_age": 3.0,
+        },
+        bundle_path=bundle_path,
+        auto_train_if_missing=False,
+    )
+    assert pred_ok.expected_medals >= 0.0
+
+    pred_partial = predict_expected_medals(
+        {
+            "discipline": None,
+            "continent": "UnknownRegion",
+            "is_host": 0,
+            "n_athletes": None,
+            "noc_total_athletes": 20,
+            "noc_n_sports": 5,
+            "pct_female": np.nan,
+            "mean_age": 25.0,
+            "std_age": 0.0,
+        },
+        bundle_path=bundle_path,
+        auto_train_if_missing=False,
+    )
+    assert pred_partial.expected_medals >= 0.0
