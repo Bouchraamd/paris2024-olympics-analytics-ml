@@ -12,36 +12,15 @@ import plotly.graph_objects as go
 
 from src.data_loader import load_athletes, load_medallists
 from src.filters import GlobalFilters, filter_athletes, normalize_filters
+from src.tabs.ui_theme import GENDER_COLORS, MEDAL_COLORS, PALETTE, apply_editorial_layout, empty_figure
 
 
 MAX_DROPDOWN_CHOICES = 100
 
-GENDER_COLORS = {
-    "Male": "#2B6CB0",
-    "Female": "#C53030",
-}
-
 
 def _empty_figure(title: str, message: str = "No athletes match current filters.") -> go.Figure:
     """Return a clean empty Plotly figure with an explanatory annotation."""
-    fig = go.Figure()
-    fig.add_annotation(
-        text=message,
-        xref="paper",
-        yref="paper",
-        x=0.5,
-        y=0.5,
-        showarrow=False,
-        font={"size": 14},
-    )
-    fig.update_layout(
-        title=title,
-        xaxis={"visible": False},
-        yaxis={"visible": False},
-        template="plotly_white",
-        height=380,
-    )
-    return fig
+    return empty_figure(title, message, height=390)
 
 
 def filter_athletes_local(
@@ -132,66 +111,62 @@ def render_profile_card_html(
 
     age_val = f"{athlete_row['age']:.1f} yrs" if pd.notna(athlete_row["age"]) else "Not reported"
     birth_val = html.escape(str(athlete_row["birth_date"])) if pd.notna(athlete_row["birth_date"]) else "Not reported"
-    height_val = f"{athlete_row['height_cm']:.0f} cm" if pd.notna(athlete_row["height_cm"]) else "Not reported (missing/0 in source)"
-    weight_val = f"{athlete_row['weight_kg']:.0f} kg" if pd.notna(athlete_row["weight_kg"]) else "Not reported (missing/0 in source)"
+    height_val = f"{athlete_row['height_cm']:.0f} cm" if pd.notna(athlete_row["height_cm"]) else "Not reported"
+    weight_val = f"{athlete_row['weight_kg']:.0f} kg" if pd.notna(athlete_row["weight_kg"]) else "Not reported"
     coach_raw = athlete_row.get("coach")
     coach_val = (
         html.escape(str(coach_raw).replace("<br>", "; "))
         if pd.notna(coach_raw) and str(coach_raw).strip()
-        else "Not reported"
+        else "Not available in dataset"
     )
 
     if medal_records is None or medal_records.empty:
         medals_html = (
-            "<div style='font-size:13px;opacity:0.8;'>"
-            "No medal record in <code>medallists.csv</code> "
+            "<div style='font-size:13px;color:#44474E;'>"
+            "No medal record found "
             "(absence of a medal does not imply non-participation)."
             "</div>"
         )
     else:
         items = []
         for _, m in medal_records.iterrows():
-            badge_color = {
-                "Gold Medal": "#D4AF37",
-                "Silver Medal": "#A9B0B7",
-                "Bronze Medal": "#B87333",
-            }.get(str(m["medal_type"]), "#718096")
+            badge_color = MEDAL_COLORS.get(str(m["medal_type"]), PALETTE["subtle"])
             status_note = "" if bool(m["is_medallist"]) else " <em>(team record, is_medallist=False)</em>"
             items.append(
                 f"<li><span style='display:inline-block;width:10px;height:10px;border-radius:50%;"
                 f"background:{badge_color};margin-right:6px;'></span>"
                 f"<strong>{html.escape(str(m['medal_type']))}</strong> — "
                 f"{html.escape(str(m['discipline']))}: {html.escape(str(m['event']))} "
-                f"({html.escape(str(m['medal_date']))}){status_note}</li>"
+                f"(<span class='tabular-nums'>{html.escape(str(m['medal_date']))}</span>){status_note}</li>"
             )
-        medals_html = f"<ul style='margin:6px 0 0 18px;padding:0;'>{''.join(items)}</ul>"
+        medals_html = f"<ul style='margin:6px 0 0 4px;padding:0;list-style:none;'>{''.join(items)}</ul>"
 
     return f"""
-    <div style="border:1px solid rgba(128,128,128,0.25);border-radius:12px;padding:18px;background:rgba(128,128,128,0.04);">
-      <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:14px;">
-        <div style="width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-                    font-size:22px;font-weight:700;background:#1A365D;color:#FFFFFF;flex-shrink:0;"
+    <div style="border:1px solid {PALETTE['border_subtle']};border-top:2px solid {PALETTE['navy']};border-radius:8px;padding:20px;background:{PALETTE['surface']};color:{PALETTE['text']};">
+      <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:16px;">
+        <div style="width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+                    font-size:20px;font-weight:700;background:{PALETTE['navy']};color:#FFFFFF;flex-shrink:0;"
              title="Initials placeholder (no image column in dataset)">{initials}</div>
         <div>
-          <div style="font-size:20px;font-weight:700;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div style="font-size:20px;font-weight:700;color:{PALETTE['navy']};display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
             <span>{name}</span>{current_badge}
           </div>
-          <div style="font-size:13px;opacity:0.85;">
-            NOC: <strong>{country} ({country_code})</strong> · Code: <code>#{code}</code> · Role: {role} · Gender: {gender}
+          <div style="font-size:13px;color:{PALETTE['muted']};margin-top:2px;">
+            NOC: <strong>{country} ({country_code})</strong> · Code: <code class="tabular-nums">#{code}</code> · Role: {role} · Gender: {gender}
           </div>
-          <div style="font-size:11px;opacity:0.65;">Profile avatar uses initials placeholder (no permitted athlete image URL in source data).</div>
+          <div style="font-size:11px;color:{PALETTE['subtle']};margin-top:2px;">Profile avatar uses initials placeholder (athlete image unavailable in source data).</div>
         </div>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;font-size:13px;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;font-size:13px;padding:12px;border-radius:6px;background:{PALETTE['surface_low']};border:1px solid {PALETTE['border_subtle']};">
         <div><strong>Disciplines:</strong> {html.escape(disciplines)}</div>
         <div><strong>Events:</strong> {html.escape(events)}</div>
-        <div><strong>Age / Birth Date:</strong> {age_val} ({birth_val})</div>
-        <div><strong>Height:</strong> {height_val}</div>
-        <div><strong>Weight:</strong> {weight_val}</div>
+        <div><strong>Age / Birth Date:</strong> <span class="tabular-nums">{age_val} ({birth_val})</span></div>
+        <div><strong>Height:</strong> <span class="tabular-nums">{height_val}</span></div>
+        <div><strong>Weight:</strong> <span class="tabular-nums">{weight_val}</span></div>
         <div><strong>Coach:</strong> {coach_val}</div>
       </div>
-      <div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(128,128,128,0.2);">
-        <strong>Athlete-Level Medal Records (<code>medallists.csv</code>):</strong>
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid {PALETTE['border_subtle']};font-size:13px;">
+        <strong style="color:{PALETTE['navy']};">Athlete-Level Medal Records:</strong>
         {medals_html}
       </div>
     </div>
@@ -212,16 +187,15 @@ def _build_age_violin_plot(athletes_df: pd.DataFrame) -> go.Figure:
         box=True,
         points="outliers",
         color_discrete_map=GENDER_COLORS,
-        title="Athlete Age Distribution by Gender (Age on 2024-07-26)",
+        title=f"Age Distribution by Gender (n={len(valid):,})",
         labels={"gender_normalized": "Gender", "age": "Age (years)"},
     )
-    fig.update_layout(
-        template="plotly_white",
-        height=390,
-        showlegend=False,
-        margin={"t": 50, "l": 20, "r": 20, "b": 40},
+    return apply_editorial_layout(
+        fig,
+        height=400,
+        show_legend=False,
+        margin={"t": 55, "l": 24, "r": 20, "b": 44},
     )
-    return fig
 
 
 def _build_gender_by_sport_plot(athletes_df: pd.DataFrame) -> go.Figure:
@@ -247,21 +221,13 @@ def _build_gender_by_sport_plot(athletes_df: pd.DataFrame) -> go.Figure:
         title="Gender Split — Top 15 Sports",
         labels={"primary_sport": "Primary Sport", "athletes": "Athletes", "gender_normalized": "Gender"},
     )
-    fig.update_layout(
-        template="plotly_white",
-        height=410,
-        xaxis_tickangle=-30,
-        legend={
-            "orientation": "h",
-            "yanchor": "bottom",
-            "y": 1.01,
-            "xanchor": "center",
-            "x": 0.5,
-            "title_text": "",
-        },
-        margin={"t": 75, "l": 20, "r": 20, "b": 70},
+    fig.update_layout(xaxis_tickangle=-30)
+    return apply_editorial_layout(
+        fig,
+        height=400,
+        legend_position="top",
+        margin={"t": 72, "l": 24, "r": 20, "b": 70},
     )
-    return fig
 
 
 def _render_pool_summary(df: pd.DataFrame) -> str:
@@ -278,11 +244,11 @@ def _render_pool_summary(df: pd.DataFrame) -> str:
     shown = min(total, MAX_DROPDOWN_CHOICES)
     return (
         f"### Athletes Explorer\n"
-        f"- **Matching records:** `{total:,}` (`{actual:,}` actual athletes, `{alternates:,}` alternates, `{non_current}` with `current=False`) · "
-        f"Dropdown shows top `{shown}` sorted by name (keyed by unique `code`).\n"
+        f"- **Matching records:** `{total:,}` (`{actual:,}` competing athletes, `{alternates:,}` alternates, `{non_current}` non-current) · "
+        f"Dropdown shows top `{shown}` sorted by name.\n"
         f"- **Measurement availability:** Height reported for `{valid_h:,}` / `{total:,}` "
         f"(`{100*valid_h/total:.1f}%`); Weight reported for `{valid_w:,}` / `{total:,}` "
-        f"(`{100*valid_w/total:.1f}%`). Zero-coded values are treated as missing (`NaN`), never dropped."
+        f"(`{100*valid_w/total:.1f}%`). Unavailable measurements are shown as not reported."
     )
 
 

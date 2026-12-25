@@ -16,19 +16,8 @@ from src.data_loader import (
     load_venues_with_coordinates,
 )
 from src.filters import GlobalFilters, filter_medals, filter_schedules, normalize_filters
+from src.tabs.ui_theme import MEDAL_COLORS, STATUS_COLORS, apply_editorial_layout, empty_figure
 
-
-MEDAL_COLORS = {
-    "Gold Medal": "#D4AF37",
-    "Silver Medal": "#A9B0B7",
-    "Bronze Medal": "#B87333",
-}
-
-STATUS_COLORS = {
-    "FINISHED": "#2B6CB0",
-    "CANCELLED": "#C53030",
-    "SCHEDULED": "#D69E2E",
-}
 
 MAP_VIEWPORTS: dict[str, tuple[dict[str, float], float]] = {
     "Paris Region": ({"lat": 48.86, "lon": 2.28}, 10.3),
@@ -41,24 +30,7 @@ MAX_GANTT_ROWS = 60
 
 def _empty_figure(title: str, message: str = "No schedule or medal records match current filters.") -> go.Figure:
     """Return a clean empty Plotly figure with an explanatory annotation."""
-    fig = go.Figure()
-    fig.add_annotation(
-        text=message,
-        xref="paper",
-        yref="paper",
-        x=0.5,
-        y=0.5,
-        showarrow=False,
-        font={"size": 14},
-    )
-    fig.update_layout(
-        title=title,
-        xaxis={"visible": False},
-        yaxis={"visible": False},
-        template="plotly_white",
-        height=390,
-    )
-    return fig
+    return empty_figure(title, message, height=390)
 
 
 def filter_competition_schedules(
@@ -163,23 +135,15 @@ def _build_activity_timeline(sched_df: pd.DataFrame) -> go.Figure:
         y="sessions",
         color="status",
         color_discrete_map=STATUS_COLORS,
-        title="Daily Sessions by Status (Deduplicated)",
+        title="Daily Sessions by Status",
         labels={"day": "Date", "sessions": "Sessions", "status": "Status"},
     )
-    fig.update_layout(
-        template="plotly_white",
+    return apply_editorial_layout(
+        fig,
         height=390,
-        legend={
-            "orientation": "h",
-            "yanchor": "bottom",
-            "y": 1.01,
-            "xanchor": "center",
-            "x": 0.5,
-            "title_text": "",
-        },
-        margin={"t": 75, "l": 20, "r": 20, "b": 55},
+        legend_position="top",
+        margin={"t": 88, "l": 24, "r": 20, "b": 50},
     )
-    return fig
 
 
 def _build_medals_timeline(
@@ -209,23 +173,15 @@ def _build_medals_timeline(
         y="medals",
         color="medal_type",
         color_discrete_map=MEDAL_COLORS,
-        title="Daily Event Medals (medals.csv)",
+        title="Daily Event Medals",
         labels={"medal_date": "Date", "medals": "Event Medals", "medal_type": "Medal"},
     )
-    fig.update_layout(
-        template="plotly_white",
+    return apply_editorial_layout(
+        fig,
         height=390,
-        legend={
-            "orientation": "h",
-            "yanchor": "bottom",
-            "y": 1.01,
-            "xanchor": "center",
-            "x": 0.5,
-            "title_text": "",
-        },
-        margin={"t": 75, "l": 20, "r": 20, "b": 55},
+        legend_position="top",
+        margin={"t": 88, "l": 24, "r": 20, "b": 50},
     )
-    return fig
 
 
 def _build_gantt_chart(sched_df: pd.DataFrame) -> go.Figure:
@@ -259,21 +215,13 @@ def _build_gantt_chart(sched_df: pd.DataFrame) -> go.Figure:
         title=f"Session Gantt (Paris Time) — {subtitle}",
     )
     fig.update_yaxes(autorange="reversed", title="")
-    fig.update_layout(
-        template="plotly_white",
+    fig.update_layout(xaxis_title="Paris Time (CEST)")
+    return apply_editorial_layout(
+        fig,
         height=440,
-        xaxis_title="Paris Time (CEST)",
-        legend={
-            "orientation": "h",
-            "yanchor": "bottom",
-            "y": 1.01,
-            "xanchor": "center",
-            "x": 0.5,
-            "title_text": "",
-        },
-        margin={"t": 75, "l": 20, "r": 20, "b": 55},
+        legend_position="top",
+        margin={"t": 72, "l": 24, "r": 20, "b": 50},
     )
-    return fig
 
 
 def _build_venue_map(
@@ -306,12 +254,12 @@ def _build_venue_map(
         map_style="open-street-map",
         title=f"Competition Venues Map — {map_region} (Verified Coordinates)",
     )
-    fig.update_layout(
-        template="plotly_white",
+    return apply_editorial_layout(
+        fig,
         height=440,
-        margin={"l": 10, "r": 10, "t": 50, "b": 10},
+        legend_position="top",
+        margin={"l": 12, "r": 12, "t": 55, "b": 12},
     )
-    return fig
 
 
 def _filter_preliminary_view(
@@ -361,7 +309,7 @@ def _render_competition_summary(
         else "All active session venues matched verified coordinates"
     )
     noc_note = (
-        " *(Note: Global NOC/Medal filters do not restrict session schedules; they filter daily medals.)*"
+        " *(Note: Competition schedules are organized by sport and session rather than country, so the global Country / NOC filter applies to daily medals only.)*"
         if filters.nocs
         else ""
     )
@@ -373,11 +321,10 @@ def _render_competition_summary(
 
     return (
         f"### Competition Arena & Schedule{noc_note}\n"
-        f"- **Deduplicated sessions (`schedules.csv`):** `{total:,}` (`8` exact duplicate cancelled Sailing rows removed from `3,895` raw) — "
-        f"`{finished:,}` FINISHED · `{cancelled:,}` CANCELLED · `{scheduled}` SCHEDULED · `{ceremonies}` Ceremonies (`{null_venue}` null end/venue rows).\n"
-        f"- **Preliminary UTC schedule (`schedules_preliminary.csv`):** `{prelim_filtered_count:,}` representative deduplicated rows shown "
-        f"(from `2,006` unique / `2,298` raw; `sport` whitespace stripped into `sport_clean`).\n"
-        f"- **Venue mapping:** `17` sub-venue/abbreviation mismatches normalized via verified `location_description` mapping; {unmapped_note}.{region_note}"
+        f"- **Competition sessions:** `{total:,}` matching sessions — "
+        f"`{finished:,}` Finished · `{cancelled:,}` Cancelled · `{scheduled}` Scheduled · `{ceremonies}` Ceremonies ({null_venue} without venue assignment).\n"
+        f"- **Preliminary UTC schedule:** `{prelim_filtered_count:,}` representative sessions shown.\n"
+        f"- **Venue coverage:** {unmapped_note}.{region_note}"
     )
 
 
@@ -527,13 +474,12 @@ def build(
     )
     venue_map_plot = gr.Plot(label="Venue Map")
 
-    with gr.Row():
-        with gr.Accordion("Sessions Table (Top 100 Matching)", open=False):
-            sessions_table_out = gr.Dataframe(interactive=False, wrap=True)
-        with gr.Accordion("Venue Summary / Unmapped Fallback", open=False):
-            venue_table_out = gr.Dataframe(interactive=False, wrap=True)
+    with gr.Accordion("Sessions Table (Top 100 Matching)", open=False):
+        sessions_table_out = gr.Dataframe(interactive=False, wrap=True)
+    with gr.Accordion("Venue Summary / Unmapped Fallback", open=False):
+        venue_table_out = gr.Dataframe(interactive=False, wrap=True)
 
-    with gr.Accordion("Preliminary Schedule Sample (schedules_preliminary.csv — Deduplicated)", open=False):
+    with gr.Accordion("Preliminary Schedule Sample (UTC)", open=False):
         prelim_table_out = gr.Dataframe(interactive=False, wrap=True)
 
     local_controls = [

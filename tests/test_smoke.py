@@ -141,7 +141,19 @@ def test_overview_kpis_and_gold_first_sorting() -> None:
     kpi_html, donut_fig, bar_fig = overview.update(
         GlobalFilters(nocs=[], sports=[], medal_types=[])
     )
-    for expected in ("Total Athletes", "10,924", "Countries", "206", "Sports", "45", "Events", "329", "Medals", "1,044"):
+    for expected in (
+        "Total Athletes",
+        "10,924",
+        "Countries",
+        "206",
+        "Sports",
+        "45",
+        "Events",
+        "329",
+        "Medals",
+        "1,044",
+        "What to notice:",
+    ):
         assert expected in kpi_html
     assert donut_fig is not None
     assert bar_fig is not None
@@ -176,6 +188,10 @@ def test_all_tabs_update_and_logger_offline(
     assert "USA" in ga_outs[0]
     assert "Athletes Explorer" in ath_outs[0]
     assert "Competition Arena & Schedule" in comp_outs[0]
+
+    missing_coach_row = load_athletes(include_alternates=False)
+    missing_coach_row = missing_coach_row[missing_coach_row["coach"].isna()].iloc[0]
+    assert "Not available in dataset" in athletes.render_profile_card_html(missing_coach_row, None)
 
     result = predict_with_explanation(
         {

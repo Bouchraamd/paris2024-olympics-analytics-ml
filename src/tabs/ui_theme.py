@@ -91,6 +91,8 @@ def apply_editorial_layout(
             },
             "x": 0.01,
             "xanchor": "left",
+            "y": 0.96,
+            "yanchor": "top",
         },
         "hoverlabel": {
             "bgcolor": PALETTE["surface"],
@@ -101,7 +103,7 @@ def apply_editorial_layout(
                 "color": PALETTE["navy"],
             },
         },
-        "margin": margin or {"t": 60, "l": 24, "r": 20, "b": 52},
+        "margin": margin or {"t": 88, "l": 24, "r": 20, "b": 52},
     }
     if show_legend is not None:
         layout_updates["showlegend"] = show_legend
@@ -113,7 +115,7 @@ def apply_editorial_layout(
             "xanchor": "left",
             "x": 0.0,
             "title_text": "",
-            "font": {"size": 12, "color": PALETTE["muted"]},
+            "font": {"size": 11, "color": PALETTE["muted"]},
         }
     elif legend_position == "bottom":
         layout_updates["legend"] = {

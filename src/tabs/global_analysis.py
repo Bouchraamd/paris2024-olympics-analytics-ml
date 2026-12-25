@@ -11,20 +11,8 @@ import plotly.graph_objects as go
 
 from src.data_loader import load_medals, load_noc_reference
 from src.filters import GlobalFilters, filter_medals, normalize_filters
+from src.tabs.ui_theme import GENDER_COLORS, MEDAL_COLORS, PALETTE, apply_editorial_layout, empty_figure
 
-
-MEDAL_COLORS = {
-    "Gold Medal": "#D4AF37",
-    "Silver Medal": "#A9B0B7",
-    "Bronze Medal": "#B87333",
-}
-
-GENDER_COLORS = {
-    "Male": "#2B6CB0",
-    "Female": "#C53030",
-    "X": "#6B46C1",
-    "O": "#2F855A",
-}
 
 CHOROPLETH_METRICS: dict[str, str] = {
     "Total Medals": "Total",
@@ -36,24 +24,7 @@ CHOROPLETH_METRICS: dict[str, str] = {
 
 def _empty_figure(title: str, message: str = "No data matches current filters.") -> go.Figure:
     """Return a clean empty Plotly figure with an explanatory annotation."""
-    fig = go.Figure()
-    fig.add_annotation(
-        text=message,
-        xref="paper",
-        yref="paper",
-        x=0.5,
-        y=0.5,
-        showarrow=False,
-        font={"size": 14},
-    )
-    fig.update_layout(
-        title=title,
-        xaxis={"visible": False},
-        yaxis={"visible": False},
-        template="plotly_white",
-        height=420,
-    )
-    return fig
+    return empty_figure(title, message, height=420)
 
 
 def prepare_country_medal_table(
@@ -176,11 +147,14 @@ def _build_choropleth(
     country_table: pd.DataFrame,
     metric_label: str = "Total Medals",
 ) -> go.Figure:
-    """Build an interactive ISO-3 world choropleth for represented NOCs."""
+    """Build an interactive world map of medal results."""
     metric_col = CHOROPLETH_METRICS.get(metric_label, "Total")
-    mapped = country_table[country_table["iso3"].astype(str).str.len() == 3].copy()
+    mapped = country_table[
+        country_table["iso3"].astype(str).str.len() == 3
+    ].copy()
+
     if mapped.empty:
-        return _empty_figure("Global Medal Map (ISO-3 Choropleth)")
+        return _empty_figure("Global Medal Distribution")
 
     fig = px.choropleth(
         mapped,
@@ -189,8 +163,8 @@ def _build_choropleth(
         color=metric_col,
         hover_name="country",
         hover_data={
-            "iso3": True,
-            "noc_code": True,
+            "iso3": False,
+            "noc_code": False,
             "continent": True,
             "Gold Medal": True,
             "Silver Medal": True,
@@ -198,22 +172,33 @@ def _build_choropleth(
             "Total": True,
         },
         color_continuous_scale="YlGnBu",
-        title=f"Global Distribution — {metric_label} (Event-Level Medals, Zero-Medal NOCs Included)",
+        title=f"Global Distribution of {metric_label}",
+        labels={
+            "continent": "Continent",
+            "Gold Medal": "Gold",
+            "Silver Medal": "Silver",
+            "Bronze Medal": "Bronze",
+            "Total": "Total Medals",
+        },
     )
-    fig.update_geos(showframe=False, showcoastlines=True, projection_type="natural earth")
-    fig.update_layout(
-        template="plotly_white",
-        height=440,
-        margin={"l": 10, "r": 50, "t": 55, "b": 10},
-        coloraxis_colorbar_title=metric_label,
-    )
-    return fig
 
+    fig.update_geos(
+        showframe=False,
+        showcoastlines=True,
+        projection_type="natural earth",
+    )
+    fig.update_layout(coloraxis_colorbar_title=metric_label)
+    return apply_editorial_layout(
+        fig,
+        height=440,
+        show_legend=False,
+        margin={"l": 10, "r": 50, "t": 55, "b": 10},
+    )
 
 def _build_continent_chart(continent_df: pd.DataFrame) -> go.Figure:
-    """Build grouped bar chart comparing medal totals by continent."""
+    """Compare medal results across continents."""
     if continent_df.empty or int(continent_df["Total"].sum()) == 0:
-        return _empty_figure("Medals by Continent")
+        return _empty_figure("Medal Distribution by Continent")
 
     melted = continent_df.melt(
         id_vars=["continent", "nocs_count", "medalling_nocs", "Total"],
@@ -221,6 +206,7 @@ def _build_continent_chart(continent_df: pd.DataFrame) -> go.Figure:
         var_name="medal_type",
         value_name="count",
     )
+
     fig = px.bar(
         melted,
         x="continent",
@@ -228,38 +214,50 @@ def _build_continent_chart(continent_df: pd.DataFrame) -> go.Figure:
         color="medal_type",
         barmode="group",
         color_discrete_map=MEDAL_COLORS,
-        hover_data=["nocs_count", "medalling_nocs", "Total"],
-        title="Continental Medal Comparison",
-        labels={"continent": "Continent", "count": "Medals", "medal_type": "Medal"},
-    )
-    fig.update_layout(
-        template="plotly_white",
-        height=420,
-        legend={
-            "orientation": "h",
-            "yanchor": "bottom",
-            "y": 1.01,
-            "xanchor": "center",
-            "x": 0.5,
-            "title_text": "",
+        hover_data={
+            "nocs_count": True,
+            "medalling_nocs": True,
+            "Total": True,
+            "count": True,
         },
-        margin={"t": 75, "l": 20, "r": 20, "b": 60},
+        title="Medal Distribution Across Continents",
+        labels={
+            "continent": "Continent",
+            "count": "Medal Entries",
+            "medal_type": "Medal Type",
+            "nocs_count": "Participating Delegations",
+            "medalling_nocs": "Delegations with Medals",
+            "Total": "Total Medal Entries",
+        },
     )
-    return fig
 
-
-def _build_country_grouped_chart(country_table: pd.DataFrame, top_n: int = 12) -> go.Figure:
-    """Build side-by-side grouped Gold/Silver/Bronze bar chart for Top N countries."""
+    fig.update_layout(
+        xaxis_title="Continent",
+        yaxis_title="Number of Medal Entries",
+    )
+    return apply_editorial_layout(
+        fig,
+        height=420,
+        legend_position="top",
+        margin={"t": 92, "l": 20, "r": 20, "b": 60},
+    )
+def _build_country_grouped_chart(
+    country_table: pd.DataFrame,
+    top_n: int = 12,
+) -> go.Figure:
+    """Compare Gold, Silver and Bronze medals across leading countries."""
     medalling = country_table[country_table["Total"] > 0].head(top_n)
+
     if medalling.empty:
-        return _empty_figure("Top Countries Side-by-Side (Gold / Silver / Bronze)")
+        return _empty_figure("Top Countries by Medal Type")
 
     melted = medalling.melt(
-        id_vars=["noc_code", "country", "continent", "Total"],
+        id_vars=["country", "continent", "Total"],
         value_vars=["Gold Medal", "Silver Medal", "Bronze Medal"],
         var_name="medal_type",
         value_name="count",
     )
+
     fig = px.bar(
         melted,
         x="country",
@@ -271,61 +269,92 @@ def _build_country_grouped_chart(country_table: pd.DataFrame, top_n: int = 12) -
             "medal_type": ["Gold Medal", "Silver Medal", "Bronze Medal"],
         },
         color_discrete_map=MEDAL_COLORS,
-        hover_data=["noc_code", "continent", "Total"],
-        title=f"Top {len(medalling)} Countries (Gold / Silver / Bronze)",
-        labels={"country": "Country", "count": "Event Medals", "medal_type": "Medal"},
-    )
-    fig.update_layout(
-        template="plotly_white",
-        height=420,
-        xaxis_tickangle=-30,
-        legend={
-            "orientation": "h",
-            "yanchor": "bottom",
-            "y": 1.01,
-            "xanchor": "center",
-            "x": 0.5,
-            "title_text": "",
+        hover_data={
+            "continent": True,
+            "Total": True,
+            "count": True,
         },
-        margin={"t": 75, "l": 20, "r": 20, "b": 70},
+        title=f"Top {len(medalling)} Countries by Medal Type",
+        labels={
+            "country": "Country",
+            "count": "Medal Entries",
+            "medal_type": "Medal Type",
+            "continent": "Continent",
+            "Total": "Total Medal Entries",
+        },
     )
-    return fig
 
+    fig.update_layout(
+        xaxis_title="Country",
+        yaxis_title="Number of Medal Entries",
+        xaxis_tickangle=-30,
+    )
+    return apply_editorial_layout(
+        fig,
+        height=440,
+        legend_position="top",
+        margin={"t": 92, "l": 20, "r": 20, "b": 80},
+    )
 
 def _build_hierarchy_chart(hierarchy_df: pd.DataFrame) -> go.Figure:
-    """Build interactive Continent -> Country -> Sport treemap."""
+    """Explore medal distribution by continent, country and sport."""
     if hierarchy_df.empty:
-        return _empty_figure("Medal Hierarchy: Continent → Country → Sport")
+        return _empty_figure("Medal Distribution by Continent, Country and Sport")
 
     fig = px.treemap(
         hierarchy_df,
         path=["continent", "country", "sport"],
         values="medal_count",
         color="continent",
-        title="Medal Hierarchy (Click to Drill Down)",
+        color_discrete_sequence=[
+            PALETTE["navy"],
+            PALETTE["teal"],
+            PALETTE["gold"],
+            PALETTE["bronze"],
+            PALETTE["silver"],
+            "#2E6F95",
+            "#6B46C1",
+        ],
+        custom_data=["medal_count"],
+        title="Medals by Continent, Country & Sport",
     )
-    fig.update_traces(root_color="lightgrey")
-    fig.update_layout(
-        template="plotly_white",
-        height=440,
-        margin={"l": 10, "r": 15, "t": 50, "b": 10},
-    )
-    return fig
 
+    fig.update_traces(
+        root_color=PALETTE["surface_low"],
+        textinfo="label+value",
+        texttemplate="<b>%{label}</b><br>%{value:,} medals",
+        hovertemplate=(
+            "<b>%{label}</b><br>"
+            "Medal entries: %{value:,}<br>"
+            "<extra></extra>"
+        ),
+        marker={"line": {"width": 1, "color": "white"}},
+    )
+
+    fig.update_layout(uniformtext={"minsize": 10, "mode": "hide"})
+    return apply_editorial_layout(
+        fig,
+        height=460,
+        show_legend=False,
+        margin={"l": 10, "r": 15, "t": 65, "b": 10},
+    )
 
 def _build_sport_gender_chart(medals_df: pd.DataFrame) -> go.Figure:
-    """Build top-sports medal breakdown by normalized gender (Male, Female, X, O)."""
+    """Compare medal entries across sports and participation categories."""
     if medals_df.empty:
-        return _empty_figure("Top Sports by Event Medal Gender Category")
+        return _empty_figure("Medal Distribution by Sport and Category")
 
     sport_col = "sport" if "sport" in medals_df.columns else "discipline"
+
     top_sports = medals_df[sport_col].value_counts().head(15).index.tolist()
     subset = medals_df[medals_df[sport_col].isin(top_sports)]
+
     grouped = (
         subset.groupby([sport_col, "gender_normalized"], as_index=False)
         .size()
         .rename(columns={sport_col: "sport", "size": "medals"})
     )
+
     fig = px.bar(
         grouped,
         x="medals",
@@ -335,66 +364,125 @@ def _build_sport_gender_chart(medals_df: pd.DataFrame) -> go.Figure:
         barmode="stack",
         category_orders={"sport": top_sports[::-1]},
         color_discrete_map=GENDER_COLORS,
-        title="Top 15 Sports by Medal Gender (X=Mixed, O=Open)",
-        labels={"sport": "Sport", "medals": "Event Medals", "gender_normalized": "Gender"},
-    )
-    fig.update_layout(
-        template="plotly_white",
-        height=440,
-        legend={
-            "orientation": "h",
-            "yanchor": "top",
-            "y": -0.15,
-            "xanchor": "center",
-            "x": 0.5,
-            "title_text": "",
+        hover_data={
+            "sport": True,
+            "gender_normalized": True,
+            "medals": True,
         },
-        margin={"t": 50, "l": 20, "r": 20, "b": 65},
+        title="Top 15 Sports by Participation Category",
+        labels={
+            "sport": "Sport",
+            "medals": "Medal Entries",
+            "gender_normalized": "Participation Category",
+        },
     )
-    return fig
 
-
+    fig.update_layout(
+        xaxis_title="Number of Medal Entries",
+        yaxis_title="Sport",
+    )
+    return apply_editorial_layout(
+        fig,
+        height=460,
+        legend_position="top",
+        margin={"t": 92, "l": 20, "r": 20, "b": 45},
+    )
 def _render_methodology_summary(
     country_table: pd.DataFrame,
     medals_df: pd.DataFrame,
     filters: GlobalFilters,
     selected_continent: str = "All",
 ) -> str:
-    """Summarize active scope, zero-medal countries, and unmapped ISO-3 delegations."""
+    """Summarize the current medal view in user-friendly language."""
     total_medals = len(medals_df)
     represented_nocs = len(country_table)
-    zero_medal_nocs = int((country_table["Total"] == 0).sum()) if not country_table.empty else 0
 
-    unmapped = country_table[country_table["iso3"].astype(str).str.len() != 3]
-    if unmapped.empty:
-        unmapped_text = "None in active filter"
-    else:
-        parts = [
-            f"`{row['noc_code']}` ({row['country']}, {int(row['Total'])} medals, continent: {row['continent']})"
-            for _, row in unmapped.iterrows()
-        ]
-        unmapped_text = "; ".join(parts)
-
-    scope_parts = []
-    if filters.nocs:
-        scope_parts.append(f"NOCs={', '.join(filters.nocs)}")
-    if filters.sports:
-        scope_parts.append(f"Sports={', '.join(filters.sports)}")
-    if filters.medal_types:
-        scope_parts.append(f"Medals={', '.join(filters.medal_types)}")
-    if selected_continent and selected_continent != "All":
-        scope_parts.append(f"Continent={selected_continent}")
-    scope_label = " | ".join(scope_parts) if scope_parts else "All 206 represented NOCs, 45 sports, 3 medal types"
-
-    return (
-        f"### Global & Continental Medal Analysis\n"
-        f"- **Active scope:** {scope_label}\n"
-        f"- **Aggregation methodology:** Event-level medals from `medals.csv` (`{total_medals:,}` matching records, "
-        f"including `INA` Badminton Bronze; see `docs/decisions.md`), joined on IOC `country_code` via `data/reference/noc_country_continent.csv`.\n"
-        f"- **Zero-medal countries:** `{zero_medal_nocs}` of `{represented_nocs}` represented NOCs in view have `0` matching medals and remain plotted at `0`.\n"
-        f"- **Unmapped from ISO-3 choropleth:** {unmapped_text}."
+    zero_medal_nocs = (
+        int((country_table["Total"] == 0).sum())
+        if not country_table.empty
+        else 0
     )
 
+    unmapped_count = (
+        int((country_table["iso3"].astype(str).str.len() != 3).sum())
+        if not country_table.empty
+        else 0
+    )
+
+    scope_parts = []
+
+    if selected_continent and selected_continent != "All":
+        scope_parts.append(f"Continent={selected_continent}")
+
+    if filters.nocs:
+        selected_delegations = []
+
+        for code in filters.nocs:
+            matches = country_table.loc[
+                country_table["noc_code"] == code, "country"
+            ]
+
+            if not matches.empty:
+                selected_delegations.append(
+                    f"{matches.iloc[0]} ({code})"
+                )
+            else:
+                selected_delegations.append(code)
+
+        scope_parts.append(
+            f"Selected delegations: {', '.join(selected_delegations)}"
+        )
+
+    if filters.sports:
+        scope_parts.append(
+            f"Selected sports: {', '.join(filters.sports)}"
+        )
+
+    if filters.medal_types:
+        friendly_medals = [
+            medal.replace(" Medal", "")
+            for medal in filters.medal_types
+        ]
+        scope_parts.append(
+            f"Medal types: {', '.join(friendly_medals)}"
+        )
+
+    scope_text = (
+        " · ".join(scope_parts)
+        if scope_parts
+        else "All represented delegations"
+    )
+
+    if total_medals == 0:
+        medal_summary = (
+            "No medals match the current selection "
+            "(`0` matching records)."
+        )
+    else:
+        medal_summary = (
+            f"The current view covers **{total_medals:,} medal entries**."
+        )
+
+    map_note = ""
+    if unmapped_count:
+        map_note = (
+            f"\n\n**Map coverage:** {unmapped_count} delegations "
+            "are not displayed on the map but remain included "
+            "in the totals and comparisons."
+        )
+
+    return (
+        "### Global medal overview\n\n"
+        f"{medal_summary} "
+        f"It includes **{represented_nocs} delegations**.\n\n"
+        f"**Selected view:** {scope_text}.\n\n"
+        f"**Delegations without medals:** {zero_medal_nocs} "
+        "delegations have no medals within the current selection. "
+        "They remain included in the comparison."
+        f"{map_note}\n\n"
+        "Explore the charts below to compare medal results by "
+        "medal type, continent, country, sport and participation category."
+    )
 
 def _compute_views(
     filters: GlobalFilters,
@@ -426,10 +514,26 @@ def _compute_views(
     hierarchy_fig = _build_hierarchy_chart(hierarchy_df)
     sport_gender_fig = _build_sport_gender_chart(medals_view)
 
-    table_display = country_view[
-        ["noc_code", "country", "continent", "iso3", "Gold Medal", "Silver Medal", "Bronze Medal", "Total"]
-    ].head(30)
-
+    table_display = (
+    country_view[
+        [
+            "country",
+            "continent",
+            "Gold Medal",
+            "Silver Medal",
+            "Bronze Medal",
+            "Total",
+        ]
+    ]
+    .head(30)
+    .rename(
+        columns={
+            "Gold Medal": "Gold",
+            "Silver Medal": "Silver",
+            "Bronze Medal": "Bronze",
+        }
+    )
+)
     return (
         summary_md,
         choropleth_fig,

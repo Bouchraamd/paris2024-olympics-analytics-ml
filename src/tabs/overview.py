@@ -264,7 +264,7 @@ def _build_top10_bar_chart(medals_df: pd.DataFrame) -> go.Figure:
         fig,
         height=390,
         legend_position="top",
-        margin={"t": 72, "l": 20, "r": 20, "b": 48},
+        margin={"t": 84, "l": 20, "r": 20, "b": 48},
     )
 
 

@@ -19,12 +19,20 @@ load_dotenv()
 STITCH_CSS = """
 @import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Commissioner:wght@400;500;600;700&family=Spline+Sans+Mono:wght@500;600&display=swap');
 
-:root, .gradio-container {
+:root,
+:root.dark,
+.dark,
+.gradio-container,
+.dark .gradio-container {
     --body-background-fill: #FBF9F6 !important;
     --background-fill-primary: #FBF9F6 !important;
     --background-fill-secondary: #FFFFFF !important;
     --block-background-fill: #FFFFFF !important;
     --block-border-color: #C4C6CF !important;
+    --border-color-primary: #C4C6CF !important;
+    --border-color-accent: #006A63 !important;
+    --panel-background-fill: #FFFFFF !important;
+    --panel-border-color: #C4C6CF !important;
     --block-label-background-fill: #FFFFFF !important;
     --block-label-text-color: #001432 !important;
     --block-title-text-color: #001432 !important;
@@ -42,12 +50,26 @@ STITCH_CSS = """
     --checkbox-border-color-selected: #006A63 !important;
     --checkbox-label-text-color: #001432 !important;
     --checkbox-label-text-color-selected: #001432 !important;
-    --checkbox-label-background_fill: #F5F3F0 !important;
     --checkbox-label-background-fill: #F5F3F0 !important;
     --checkbox-label-background-fill-selected: #E6F4F2 !important;
+    --table-even-background-fill: #FFFFFF !important;
+    --table-odd-background-fill: #FBF9F6 !important;
+    --table-border-color: #E1E2EB !important;
+    --table-row-focus: #E6F4F2 !important;
     --color-accent: #006A63 !important;
     --block-radius: 8px !important;
+    color-scheme: light !important;
     font-family: 'Commissioner', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+}
+
+html,
+body,
+body.dark,
+gradio-app {
+    background: #FBF9F6 !important;
+    background-color: #FBF9F6 !important;
+    color: #1B1C1A !important;
+    color-scheme: light !important;
 }
 
 .gradio-container {
@@ -161,6 +183,11 @@ STITCH_CSS = """
     align-items: end !important;
 }
 
+.gradio-container .form {
+    background: #FFFFFF !important;
+    border-color: #C4C6CF !important;
+}
+
 /* Tab navigation */
 .gradio-container [role="tablist"] {
     border-bottom: 1px solid #C4C6CF !important;
@@ -197,15 +224,18 @@ STITCH_CSS = """
 /* High-contrast Controls: Dropdowns, Inputs, Checkboxes, Radios, Sliders, Accordions */
 .gradio-container label > span,
 .gradio-container .wrap > label > span,
-.gradio-container [data-testid="block-label"] {
+.gradio-container [data-testid="block-label"],
+.gradio-container fieldset > span,
+.gradio-container legend {
     font-size: 12px !important;
     font-weight: 600 !important;
     color: #001432 !important;
     background: transparent !important;
+    background-color: transparent !important;
     letter-spacing: 0.02em;
 }
 
-.gradio-container input,
+.gradio-container input:not([type="checkbox"]):not([type="radio"]),
 .gradio-container textarea,
 .gradio-container select,
 .gradio-container .wrap-inner,
@@ -214,6 +244,11 @@ STITCH_CSS = """
     color: #001432 !important;
     border-color: #C4C6CF !important;
     border-radius: 6px !important;
+}
+
+.gradio-container input[type="checkbox"],
+.gradio-container input[type="radio"] {
+    accent-color: #006A63 !important;
 }
 
 .gradio-container input::placeholder,
@@ -286,6 +321,7 @@ STITCH_CSS = """
 
 .gradio-container .accordion > button.label-wrap span,
 .gradio-container .accordion .label-wrap span,
+.gradio-container .accordion > button.label-wrap,
 .gradio-container .accordion .icon {
     color: #001432 !important;
     font-weight: 700 !important;
@@ -323,23 +359,37 @@ STITCH_CSS = """
 }
 
 /* Tables & JSON */
-.gradio-container table {
+.gradio-container table,
+.gradio-container .table-wrap,
+.gradio-container [data-testid="dataframe"] {
     font-variant-numeric: tabular-nums;
     font-size: 13px !important;
     color: #1B1C1A !important;
     background: #FFFFFF !important;
+    background-color: #FFFFFF !important;
 }
 
-.gradio-container th {
+.gradio-container th,
+.gradio-container thead th {
     background: #F5F3F0 !important;
+    background-color: #F5F3F0 !important;
     color: #001432 !important;
     font-weight: 700 !important;
     border-bottom: 1px solid #C4C6CF !important;
 }
 
-.gradio-container td {
+.gradio-container td,
+.gradio-container tbody tr,
+.gradio-container tbody td {
+    background: #FFFFFF !important;
+    background-color: #FFFFFF !important;
     color: #1B1C1A !important;
     border-color: #EAE8E5 !important;
+}
+
+.gradio-container tbody tr:nth-child(even) td {
+    background: #FBF9F6 !important;
+    background-color: #FBF9F6 !important;
 }
 
 .tabular-nums {
@@ -385,6 +435,14 @@ STITCH_CSS = """
     }
     .gradio-container {
         padding: 12px 12px 28px 12px !important;
+        overflow-x: hidden !important;
+    }
+    .gradio-container .row {
+        flex-direction: column !important;
+    }
+    .gradio-container .row > * {
+        width: 100% !important;
+        min-width: 0 !important;
     }
     .beyond-podium-hero {
         padding: 14px 16px;
