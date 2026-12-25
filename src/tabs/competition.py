@@ -320,11 +320,12 @@ def _render_competition_summary(
     )
 
     return (
-        f"### Competition Arena & Schedule{noc_note}\n"
+        f"### Competition Schedule & Venues{noc_note}\n"
         f"- **Competition sessions:** `{total:,}` matching sessions — "
         f"`{finished:,}` Finished · `{cancelled:,}` Cancelled · `{scheduled}` Scheduled · `{ceremonies}` Ceremonies ({null_venue} without venue assignment).\n"
         f"- **Preliminary UTC schedule:** `{prelim_filtered_count:,}` representative sessions shown.\n"
-        f"- **Venue coverage:** {unmapped_note}.{region_note}"
+        f"- **Venue coverage:** {unmapped_note}.{region_note} "
+        f"Next, open **AI Prediction** to explore how delegation size and structure relate to winning medals at Paris 2024."
     )
 
 

@@ -83,14 +83,14 @@ def test_athlete_search_missing_measurements_and_medals() -> None:
     assert "Not reported" in card_html
     assert "does not imply non-participation" in card_html
 
-    # Athlete with is_medallist=False record is explicitly labeled
+    # Athlete with non-medallist squad entry is explicitly labeled
     med_all = athletes.load_medallists(medallists_only=False)
     non_med_code = int(med_all[med_all["is_medallist"] == False].iloc[0]["code_athlete"])  # noqa: E712
     ath_row = all_ath[all_ath["code"] == non_med_code].iloc[0]
     card_non_med = athletes.render_profile_card_html(
         ath_row, athletes.get_athlete_medal_records(non_med_code)
     )
-    assert "is_medallist=False" in card_non_med
+    assert "non-medallist squad entry" in card_non_med
 
 
 def test_competition_deduplication_ceremonies_and_venue_fallback() -> None:
@@ -168,11 +168,11 @@ def test_preliminary_whitespace_and_hardened_dashboard_views() -> None:
     assert "Continent=Europe" in ga_outs[0]
     assert len(ga_outs[3].data) == 3  # Gold, Silver, Bronze grouped country bars
 
-    # Athletes profile surfaces current == False status cleanly
+    # Athletes profile surfaces inactive / non-current status cleanly
     all_ath = load_athletes(include_alternates=True)
     non_curr = all_ath[all_ath["current"] == False].iloc[0]  # noqa: E712
     card_non_curr = athletes.render_profile_card_html(non_curr, pd.DataFrame())
-    assert "current=False" in card_non_curr
+    assert "Inactive / Non-current" in card_non_curr
 
     # Competition map presets and preliminary table
     assert set(competition.MAP_VIEWPORTS.keys()) == {"Paris Region", "All France", "All Venues (incl. Tahiti)"}

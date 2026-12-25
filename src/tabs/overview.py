@@ -285,7 +285,9 @@ def build() -> tuple[list[Any], Callable[[GlobalFilters], tuple[Any, ...]]]:
     """Build the Overview tab components and return (outputs, update_fn)."""
     gr.Markdown(
         "### Paris 2024 Executive Summary\n"
-        "*Medal statistics reflect the recorded results of Paris 2024 competitions.*"
+        "*Explore headline participation and medal totals for Paris 2024. "
+        "Use the top filter bar to narrow by country, sport, or medal type — "
+        "then open **Global Analysis** to compare continents, sports, and countries on the world map.*"
     )
 
     kpi_html = gr.HTML()

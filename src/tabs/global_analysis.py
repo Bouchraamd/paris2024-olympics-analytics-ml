@@ -481,7 +481,8 @@ def _render_methodology_summary(
         "They remain included in the comparison."
         f"{map_note}\n\n"
         "Explore the charts below to compare medal results by "
-        "medal type, continent, country, sport and participation category."
+        "medal type, continent, country, sport and participation category. "
+        "Next, open **Athletes** to inspect the individual competitors and medallists behind these totals."
     )
 
 def _compute_views(
@@ -588,12 +589,12 @@ def build(
         metric_radio = gr.Radio(
             choices=list(CHOROPLETH_METRICS.keys()),
             value="Total Medals",
-            label="Choropleth Metric",
+            label="Map Metric",
         )
         continent_dropdown = gr.Dropdown(
             choices=continent_choices,
             value="All",
-            label="Focus Continent (Local View)",
+            label="Focus Continent",
         )
 
     choropleth_plot = gr.Plot(label="World Medal Map")

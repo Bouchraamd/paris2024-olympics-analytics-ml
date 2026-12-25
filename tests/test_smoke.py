@@ -187,7 +187,7 @@ def test_all_tabs_update_and_logger_offline(
     comp_outs = competition.update(filters)
     assert "USA" in ga_outs[0]
     assert "Athletes Explorer" in ath_outs[0]
-    assert "Competition Arena & Schedule" in comp_outs[0]
+    assert "Competition Schedule & Venues" in comp_outs[0]
 
     missing_coach_row = load_athletes(include_alternates=False)
     missing_coach_row = missing_coach_row[missing_coach_row["coach"].isna()].iloc[0]

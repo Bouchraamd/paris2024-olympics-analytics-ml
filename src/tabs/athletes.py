@@ -103,7 +103,7 @@ def render_profile_card_html(
         if is_current
         else '<span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;'
         'background:rgba(214,158,46,0.2);color:#975A16;font-weight:600;">'
-        'Status: Non-current (current=False in source)</span>'
+        'Status: Inactive / Non-current</span>'
     )
 
     disciplines = ", ".join(athlete_row["disciplines_list"]) or "Not reported"
@@ -131,7 +131,7 @@ def render_profile_card_html(
         items = []
         for _, m in medal_records.iterrows():
             badge_color = MEDAL_COLORS.get(str(m["medal_type"]), PALETTE["subtle"])
-            status_note = "" if bool(m["is_medallist"]) else " <em>(team record, is_medallist=False)</em>"
+            status_note = "" if bool(m["is_medallist"]) else " <em>(non-medallist squad entry)</em>"
             items.append(
                 f"<li><span style='display:inline-block;width:10px;height:10px;border-radius:50%;"
                 f"background:{badge_color};margin-right:6px;'></span>"
@@ -248,7 +248,8 @@ def _render_pool_summary(df: pd.DataFrame) -> str:
         f"Dropdown shows top `{shown}` sorted by name.\n"
         f"- **Measurement availability:** Height reported for `{valid_h:,}` / `{total:,}` "
         f"(`{100*valid_h/total:.1f}%`); Weight reported for `{valid_w:,}` / `{total:,}` "
-        f"(`{100*valid_w/total:.1f}%`). Unavailable measurements are shown as not reported."
+        f"(`{100*valid_w/total:.1f}%`). Unavailable measurements are shown as not reported. "
+        f"Next, open **Competition** to see when and where these sports and medal events took place."
     )
 
 
