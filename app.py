@@ -339,9 +339,13 @@ gradio-app {
     gap: 6px !important;
     margin-bottom: 16px !important;
     background: transparent !important;
+    flex-wrap: wrap !important;
 }
 
 .gradio-container [role="tab"] {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 7px !important;
     font-family: 'Commissioner', system-ui, sans-serif !important;
     font-size: 14px !important;
     font-weight: 600 !important;
@@ -352,6 +356,25 @@ gradio-app {
     border-bottom: 2px solid transparent !important;
     background: transparent !important;
     transition: color 120ms ease-out, background-color 120ms ease-out, border-color 120ms ease-out;
+}
+
+.gradio-container [role="tab"]::before {
+    content: "";
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    background-color: currentColor;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+}
+
+.gradio-container [role="tab"][aria-selected="true"]::before {
+    background-color: #006A63;
 }
 
 .gradio-container [role="tab"]:hover {
@@ -642,6 +665,11 @@ def create_app() -> gr.Blocks:
     gold_uri = load_svg_data_uri("medal_gold.svg")
     silver_uri = load_svg_data_uri("medal_silver.svg")
     bronze_uri = load_svg_data_uri("medal_bronze.svg")
+    tab_overview_uri = load_svg_data_uri("tab_overview.svg")
+    tab_global_uri = load_svg_data_uri("tab_global.svg")
+    tab_athletes_uri = load_svg_data_uri("tab_athletes.svg")
+    tab_competition_uri = load_svg_data_uri("tab_competition.svg")
+    tab_prediction_uri = load_svg_data_uri("tab_prediction.svg")
     medal_icon_css = f"""
 .medal-chip-group .wrap label:nth-of-type(1)::before {{
     background-image: url("{gold_uri}") !important;
@@ -651,6 +679,26 @@ def create_app() -> gr.Blocks:
 }}
 .medal-chip-group .wrap label:nth-of-type(3)::before {{
     background-image: url("{bronze_uri}") !important;
+}}
+.gradio-container [role="tab"]:nth-of-type(1)::before {{
+    -webkit-mask-image: url("{tab_overview_uri}");
+    mask-image: url("{tab_overview_uri}");
+}}
+.gradio-container [role="tab"]:nth-of-type(2)::before {{
+    -webkit-mask-image: url("{tab_global_uri}");
+    mask-image: url("{tab_global_uri}");
+}}
+.gradio-container [role="tab"]:nth-of-type(3)::before {{
+    -webkit-mask-image: url("{tab_athletes_uri}");
+    mask-image: url("{tab_athletes_uri}");
+}}
+.gradio-container [role="tab"]:nth-of-type(4)::before {{
+    -webkit-mask-image: url("{tab_competition_uri}");
+    mask-image: url("{tab_competition_uri}");
+}}
+.gradio-container [role="tab"]:nth-of-type(5)::before {{
+    -webkit-mask-image: url("{tab_prediction_uri}");
+    mask-image: url("{tab_prediction_uri}");
 }}
 """
     logo_html = (

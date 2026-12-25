@@ -129,6 +129,12 @@ def _render_kpis_html(
 
     notice_text = _build_what_to_notice(medals_df, athletes_df, events_df)
 
+    notice_icon = (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="15" height="15" '
+        'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" '
+        'aria-hidden="true" style="vertical-align:-2px;margin-right:5px;">'
+        '<circle cx="12" cy="12" r="9"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>'
+    )
     notice_html = (
         f'<div style="margin-top:12px;padding:10px 14px;border-radius:6px;'
         f'background:{PALETTE["surface_low"]};'
@@ -136,7 +142,7 @@ def _render_kpis_html(
         f'border-left:3px solid {PALETTE["teal"]};'
         f'font-size:13px;line-height:1.5;color:{PALETTE["text"]};">'
         f'<span style="font-weight:700;color:{PALETTE["teal"]};'
-        f'margin-right:6px;">What to notice:</span>'
+        f'margin-right:6px;">{notice_icon}What to notice:</span>'
         f"{notice_text}"
         "</div>"
     )
