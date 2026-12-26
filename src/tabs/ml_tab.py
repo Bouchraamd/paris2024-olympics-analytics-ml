@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from decimal import Decimal, ROUND_HALF_UP
 import html
 import time
 from typing import Any
@@ -213,6 +214,12 @@ def _build_global_importance_chart(report: dict[str, Any]) -> go.Figure:
     return fig
 
 
+def round_expected_medals_half_up(expected_medals: float) -> int:
+    """Round a non-negative expected medal count to the nearest integer using half-up rounding."""
+    clamped = max(0.0, float(expected_medals))
+    return int(Decimal(str(clamped)).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+
+
 def format_prediction_summary_html(
     result: Any,
     reg_result: Any,
@@ -225,6 +232,7 @@ def format_prediction_summary_html(
         if result.predicted_class == 1
         else "Unlikely to win a medal"
     )
+    rounded_medals = round_expected_medals_half_up(reg_result.expected_medals)
     outcome_icon = (
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="15" height="15" '
         'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" '
@@ -240,9 +248,13 @@ def format_prediction_summary_html(
         f"<div style='font-size:1rem;color:#1e293b;'>"
         f"Chance of winning at least one medal: <strong>{result.probability:.1%}</strong>"
         f" &nbsp;|&nbsp; "
-        f"Estimated medal count: <strong>{reg_result.expected_medals:.2f}</strong></div>"
-        f"<div style='font-size:0.82rem;color:#475569;margin-top:6px;'>"
-        f"This is the model's average estimate. A value like 2.4 is not a guaranteed whole-number medal tally.</div>"
+        f"Estimated medals: <strong>about {rounded_medals}</strong></div>"
+        f"<div style='font-size:0.84rem;color:#334155;margin-top:6px;'>"
+        f"Model estimate: <strong>{reg_result.expected_medals:.2f}</strong> medals on average. "
+        f"Actual medal counts are whole numbers; this is an estimate, not a guaranteed tally. "
+        f"(<em>\"About {rounded_medals}\"</em> is a rounded presentation of the precise {reg_result.expected_medals:.2f} model output.)</div>"
+        f"<div style='font-size:0.82rem;color:#475569;margin-top:4px;'>"
+        f"Separate from the count, the medal probability answers whether the delegation wins at least one medal.</div>"
         f"<div style='font-size:0.78rem;color:#64748b;margin-top:6px;'>"
         f"Probability model: <code>{html.escape(result.model_name)}</code> · "
         f"Count model: <code>{html.escape(reg_result.model_name)}</code></div>"

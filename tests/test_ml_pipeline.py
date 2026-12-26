@@ -421,9 +421,30 @@ def test_ml_tab_regression_integration_and_ui_tables() -> None:
     assert cls_res.model_name == "logistic_regression"
     summary_html = ml_tab.format_prediction_summary_html(cls_res, reg_res)
     assert "Chance of winning at least one medal:" in summary_html
-    assert "Estimated medal count:" in summary_html
-    assert "average estimate" in summary_html
-    assert "not a guaranteed whole-number medal tally" in summary_html
+    assert "Estimated medals: <strong>about " in summary_html
+    assert f"{reg_res.expected_medals:.2f}</strong> medals on average" in summary_html
+    assert "not a guaranteed tally" in summary_html
+    assert "whether the delegation wins at least one medal" in summary_html
+
+    # Display rounding rule: half-up to nearest integer while retaining precise fractional output
+    assert ml_tab.round_expected_medals_half_up(0.49) == 0
+    assert ml_tab.round_expected_medals_half_up(0.5) == 1
+    assert ml_tab.round_expected_medals_half_up(1.5) == 2
+    assert ml_tab.round_expected_medals_half_up(2.4) == 2
+    assert ml_tab.round_expected_medals_half_up(2.5) == 3
+    assert ml_tab.round_expected_medals_half_up(2.6) == 3
+
+    from src.ml.regression import RegressionPredictionResult
+
+    synthetic_reg = RegressionPredictionResult(
+        expected_medals=2.4,
+        model_name="hist_gradient_boosting_poisson",
+        model_source="saved_bundle",
+    )
+    synthetic_html = ml_tab.format_prediction_summary_html(cls_res, synthetic_reg)
+    assert "Estimated medals: <strong>about 2</strong>" in synthetic_html
+    assert "Model estimate: <strong>2.40</strong> medals on average." in synthetic_html
+    assert "precise 2.40 model output" in synthetic_html
 
     with gr.Blocks() as blk:
         ml_tab.build(sport_choices=["Swimming", "Athletics"], noc_choices=["FRA", "USA"])
