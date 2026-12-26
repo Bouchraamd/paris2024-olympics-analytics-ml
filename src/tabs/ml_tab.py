@@ -486,7 +486,7 @@ def build(sport_choices: list[str], noc_choices: list[str]) -> None:
             with gr.Row():
                 prob_out = gr.Number(
                     label="Chance of winning at least one medal",
-                    info="Probability estimate from the recommended classifier",
+                    info="Probability estimate (0–1) for winning at least one medal",
                     interactive=False,
                 )
                 expected_medals_out = gr.Number(

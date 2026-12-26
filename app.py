@@ -334,11 +334,19 @@ gradio-app {
     border-color: #C4C6CF !important;
 }
 
+.active-filter-strip {
+    padding: 0 !important;
+    margin: 0 0 12px 0 !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+}
+
 /* Tab navigation */
 .gradio-container .tab-nav,
 .gradio-container [role="tablist"] {
     border-bottom: 1px solid #C4C6CF !important;
     gap: 6px !important;
+    margin-top: 4px !important;
     margin-bottom: 16px !important;
     background: transparent !important;
     flex-wrap: wrap !important;
@@ -814,7 +822,7 @@ def create_app() -> gr.Blocks:
                 min_width=105,
             )
 
-        active_filter_badges = gr.HTML(visible=False)
+        active_filter_badges = gr.HTML(visible=False, elem_classes=["active-filter-strip"])
 
         filter_inputs = [noc_filter, sport_filter, medal_filter]
         overview_outputs: list[Any] = []
@@ -894,8 +902,9 @@ def create_app() -> gr.Blocks:
                 )
 
             html_out = (
-                '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;'
-                'margin:-4px 0 12px 0;">'
+                '<div role="status" aria-label="Active country and sport filters" '
+                'style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;'
+                'margin:2px 0 4px 0;">'
                 + " ".join(groups)
                 + "</div>"
             )
