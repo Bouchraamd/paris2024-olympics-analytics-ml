@@ -390,9 +390,13 @@ def test_regression_training_metrics_selection_and_non_negative_predictions(
 
 def test_ml_tab_regression_integration_and_ui_tables() -> None:
     import gradio as gr
+    from src.ml.regression import predict_expected_medals
     from src.tabs import ml_tab
 
     ctx = ml_tab._load_ui_context()
+    assert ctx["selected_model_name"] == "logistic_regression"
+    assert ctx["reg_selected_model"] == "hist_gradient_boosting_poisson"
+
     reg_tbl = ml_tab._build_regression_table(ctx["reg_report"])
     assert len(reg_tbl) == 3
     assert set(reg_tbl["Model"]) == {
@@ -401,5 +405,29 @@ def test_ml_tab_regression_integration_and_ui_tables() -> None:
         "hist_gradient_boosting_poisson",
     }
 
-    with gr.Blocks():
+    payload = {
+        "discipline": "Swimming",
+        "continent": "Europe",
+        "is_host": 1,
+        "n_athletes": 25,
+        "noc_total_athletes": 300,
+        "noc_n_sports": 35,
+        "pct_female": 0.5,
+        "mean_age": 24.0,
+        "std_age": 3.0,
+    }
+    cls_res = predict_with_explanation(payload)
+    reg_res = predict_expected_medals(payload)
+    assert cls_res.model_name == "logistic_regression"
+    summary_html = ml_tab.format_prediction_summary_html(cls_res, reg_res)
+    assert "Chance of winning at least one medal:" in summary_html
+    assert "Estimated medal count:" in summary_html
+    assert "average estimate" in summary_html
+    assert "not a guaranteed whole-number medal tally" in summary_html
+
+    with gr.Blocks() as blk:
         ml_tab.build(sport_choices=["Swimming", "Athletics"], noc_choices=["FRA", "USA"])
+    labels = [getattr(c, "label", None) for c in blk.blocks.values()]
+    assert "Chance of winning at least one medal" in labels
+    assert "Estimated medal count" in labels
+    assert "Classifier for Probability Estimate (Technical Comparison)" in labels

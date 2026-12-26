@@ -213,6 +213,45 @@ def _build_global_importance_chart(report: dict[str, Any]) -> go.Figure:
     return fig
 
 
+def format_prediction_summary_html(
+    result: Any,
+    reg_result: Any,
+) -> str:
+    """Render the plain-language prediction summary distinguishing probability and expected count."""
+    badge_bg = "#ecfdf5" if result.predicted_class == 1 else "#f8fafc"
+    badge_border = "#10b981" if result.predicted_class == 1 else "#cbd5e1"
+    friendly_outcome = (
+        "Likely to win at least one medal"
+        if result.predicted_class == 1
+        else "Unlikely to win a medal"
+    )
+    outcome_icon = (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="15" height="15" '
+        'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" '
+        'aria-hidden="true" style="display:inline-block;vertical-align:-2px;margin-right:5px;">'
+        '<path d="M4 19.5h16"/><path d="M6.5 16v-4.5M11.5 16V8.5M16.5 16v-6"/></svg>'
+    )
+    return (
+        f"<div style='padding:14px;border-radius:10px;background:{badge_bg};"
+        f"border:1px solid {badge_border};'>"
+        f"<div style='font-size:0.85rem;color:#475569;'>{outcome_icon}Estimated Paris 2024 Delegation Outcome</div>"
+        f"<div style='font-size:1.35rem;font-weight:700;color:#0f172a;margin:4px 0;'>"
+        f"{html.escape(friendly_outcome)}</div>"
+        f"<div style='font-size:1rem;color:#1e293b;'>"
+        f"Chance of winning at least one medal: <strong>{result.probability:.1%}</strong>"
+        f" &nbsp;|&nbsp; "
+        f"Estimated medal count: <strong>{reg_result.expected_medals:.2f}</strong></div>"
+        f"<div style='font-size:0.82rem;color:#475569;margin-top:6px;'>"
+        f"This is the model's average estimate. A value like 2.4 is not a guaranteed whole-number medal tally.</div>"
+        f"<div style='font-size:0.78rem;color:#64748b;margin-top:6px;'>"
+        f"Probability model: <code>{html.escape(result.model_name)}</code> · "
+        f"Count model: <code>{html.escape(reg_result.model_name)}</code></div>"
+        f"<div style='font-size:0.8rem;color:#64748b;margin-top:6px;'>"
+        f"{html.escape(result.scope_disclaimer)}</div>"
+        "</div>"
+    )
+
+
 def build(sport_choices: list[str], noc_choices: list[str]) -> None:
     """Build the AI Prediction tab UI wired to the trained Milestone 3B pipeline."""
     ctx = _load_ui_context()
@@ -331,40 +370,12 @@ def build(sport_choices: list[str], noc_choices: list[str]) -> None:
             feedback=feedback,
         )
 
-        badge_bg = "#ecfdf5" if result.predicted_class == 1 else "#f8fafc"
-        badge_border = "#10b981" if result.predicted_class == 1 else "#cbd5e1"
-        friendly_outcome = (
-            "Likely to win at least 1 medal"
-            if result.predicted_class == 1
-            else "Unlikely to win a medal"
-        )
-        outcome_icon = (
-            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="15" height="15" '
-            'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" '
-            'aria-hidden="true" style="display:inline-block;vertical-align:-2px;margin-right:5px;">'
-            '<path d="M4 19.5h16"/><path d="M6.5 16v-4.5M11.5 16V8.5M16.5 16v-6"/></svg>'
-        )
-        summary_html = (
-            f"<div style='padding:14px;border-radius:10px;background:{badge_bg};"
-            f"border:1px solid {badge_border};'>"
-            f"<div style='font-size:0.85rem;color:#475569;'>{outcome_icon}Estimated Paris 2024 Delegation Outcome</div>"
-            f"<div style='font-size:1.35rem;font-weight:700;color:#0f172a;margin:4px 0;'>"
-            f"{html.escape(friendly_outcome)}</div>"
-            f"<div style='font-size:1rem;color:#1e293b;'>"
-            f"Chance of Winning ≥ 1 Medal: <strong>{result.probability:.1%}</strong>"
-            f" &nbsp;|&nbsp; "
-            f"Expected Medal Count: <strong>{reg_result.expected_medals:.2f}</strong></div>"
-            f"<div style='font-size:0.82rem;color:#475569;margin-top:4px;'>"
-            f"These are two separate estimates: the percentage is the chance of winning at least one medal, "
-            f"while the expected count is an estimated average (so it may be fractional).</div>"
-            f"<div style='font-size:0.8rem;color:#64748b;margin-top:8px;'>"
-            f"{html.escape(result.scope_disclaimer)}</div>"
-            "</div>"
-        )
+        summary_html = format_prediction_summary_html(result, reg_result)
         fig = _build_explanation_chart(
             result.explanation, result.explanation_unit, result.probability
         )
         status_note = (
+            f"Probability model: `{result.model_name}` · Count model: `{reg_result.model_name}` · "
             f"Response time: `{latency_ms:.1f} ms` · "
             f"Telemetry: `{'W&B online' if logged_online else 'local fallback'}`"
         )
@@ -428,28 +439,25 @@ def build(sport_choices: list[str], noc_choices: list[str]) -> None:
             std_age_in = gr.Slider(
                 0.0, 15.0, value=float(init_vals["std_age"]), step=0.5, label="Age Spread (Standard Deviation)"
             )
-            model_choice_in = gr.Radio(
-                choices=[
-                    ("Recommended classifier", "logistic_regression"),
-                    ("Tree-based comparison (SHAP)", "hist_gradient_boosting"),
-                ],
-                value=selected_default,
-                label="Prediction Model",
-            )
             feedback_in = gr.Radio(
                 choices=["none", "helpful", "needs_improvement"],
                 value="none",
                 label="Your Feedback (Optional)",
             )
-            predict_btn = gr.Button("Estimate Medal Chances & Count", variant="primary")
+            predict_btn = gr.Button("Estimate medal chances and count", variant="primary")
 
         with gr.Column(scale=1):
             gr.Markdown("#### Step 3 & 4 — Estimated Results & Key Factors")
             summary_out = gr.HTML(label="Prediction Summary")
             with gr.Row():
-                prob_out = gr.Number(label="Chance of Winning at Least 1 Medal", interactive=False)
+                prob_out = gr.Number(
+                    label="Chance of winning at least one medal",
+                    info="Probability estimate from the recommended classifier",
+                    interactive=False,
+                )
                 expected_medals_out = gr.Number(
-                    label="Estimated Expected Medal Count (Average, May Be Fractional)",
+                    label="Estimated medal count",
+                    info="This is the model's average estimate. A value like 2.4 is not a guaranteed whole-number medal tally.",
                     precision=2,
                     interactive=False,
                 )
@@ -460,18 +468,27 @@ def build(sport_choices: list[str], noc_choices: list[str]) -> None:
     with gr.Accordion("Step 5 — Model Validation, Calibration & Technical Details (For Reviewers)", open=False):
         ds_val = report.get("dataset_validation", {})
         gr.Markdown(
-            f"- **Classification & Regression Scope:** {SCOPE_DISCLAIMER}\n"
+            f"- **Classification vs. Regression:** Classification estimates whether a delegation wins at least one medal (`won_medal`), "
+            f"while regression estimates the medal count (`n_medals`). {SCOPE_DISCLAIMER}\n"
             f"- **Dataset:** `{ds_val.get('n_rows', 2059):,}` participating `(country_code, discipline)` delegations "
             f"(`{ds_val.get('n_positive', 490)}` medal-winning = `{ds_val.get('positive_rate', 0.238):.2%}`, "
             f"`{ds_val.get('n_nocs', 206)}` NOCs, `{ds_val.get('n_disciplines', 45)}` sports, "
             f"`{ds_val.get('total_medals_covered', 1044):,}` medals from `medals.csv`).\n"
-            f"- **Models:** Recommended classifier = `LogisticRegression` (won 5-fold CV PR-AUC; threshold ≥ `{ctx['threshold']:.2f}`); "
-            f"tree comparison = calibrated `HistGradientBoostingClassifier` (TreeSHAP). "
-            f"Count regressor = `{reg_selected}` (`n_medals`).\n"
+            f"- **Active Serving Models:** Probability = `{selected_default}` (`LogisticRegression`, recommended classifier; won 5-fold CV PR-AUC, threshold ≥ `{ctx['threshold']:.2f}`). "
+            f"Alternative comparison = `HistGradientBoostingClassifier` (tree-based gradient boosting, calibrated, with TreeSHAP). "
+            f"Count = `{reg_selected}` (tree-based Poisson regression for `n_medals`).\n"
             "- **Validation:** 80/20 country-grouped holdout (`167` train NOCs / `39` holdout NOCs, zero overlap) + "
             "5-fold `StratifiedGroupKFold(groups=country_code)` + separate `discipline`-grouped stress test.\n"
             "- **Feature mapping:** `n_athletes`, `noc_total_athletes`, `noc_n_sports`, `pct_female`, `mean_age`, `std_age`, `is_host`, `discipline`, `continent` "
             "(first three are collinear; importance reflects associative contribution, not causal effect)."
+        )
+        model_choice_in = gr.Radio(
+            choices=[
+                ("Recommended: Logistic Regression classifier", "logistic_regression"),
+                ("Tree-based: HistGradientBoostingClassifier (TreeSHAP)", "hist_gradient_boosting"),
+            ],
+            value=selected_default,
+            label="Classifier for Probability Estimate (Technical Comparison)",
         )
         gr.DataFrame(value=_build_comparison_table(report), interactive=False)
         gr.Markdown(
