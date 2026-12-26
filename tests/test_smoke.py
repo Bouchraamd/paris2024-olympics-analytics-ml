@@ -277,3 +277,15 @@ def test_sport_icon_svgs_cover_all_45_sports_and_fallback() -> None:
     assert get_sport_icon_category("Unknown Future Sport") == "default"
     badge = render_sport_with_icon_html("Swimming")
     assert "<svg" in badge and "Swimming" in badge
+
+
+def test_dropdown_option_icon_css_covers_all_nocs_and_sports() -> None:
+    from src.tabs.visual_assets import build_filter_dropdown_icon_css
+
+    opts = get_filter_options()
+    css = build_filter_dropdown_icon_css(opts["nocs"], opts["sports"])
+    for code in ("FRA", "USA", "AIN", "EOR", "KOS"):
+        assert f'li.item[aria-label="{code}"]::before' in css
+    for sport in opts["sports"]:
+        assert f'li.item[aria-label="{sport}"]::before' in css
+    assert "data:image/svg+xml;base64," in css

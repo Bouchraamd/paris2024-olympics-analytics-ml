@@ -11,7 +11,11 @@ from src.data_loader import get_filter_options, load_noc_reference
 from src.filters import normalize_filters
 from src.tabs import athletes, competition, global_analysis, ml_tab, overview
 from src.tabs.ui_theme import load_svg_data_uri
-from src.tabs.visual_assets import render_country_with_flag_html, render_sport_with_icon_html
+from src.tabs.visual_assets import (
+    build_filter_dropdown_icon_css,
+    render_country_with_flag_html,
+    render_sport_with_icon_html,
+)
 
 
 load_dotenv()
@@ -714,6 +718,7 @@ def create_app() -> gr.Blocks:
     mask-image: url("{tab_prediction_uri}");
 }}
 """
+    dropdown_icon_css = build_filter_dropdown_icon_css(options["nocs"], options["sports"])
     logo_html = (
         f'<img src="{logo_uri}" alt="Beyond the Podium Emblem" class="beyond-podium-logo" />'
         if logo_uri
@@ -768,7 +773,7 @@ def create_app() -> gr.Blocks:
     with gr.Blocks(
         title="Paris 2024 — Beyond the Podium",
         theme=theme,
-        css=STITCH_CSS + medal_icon_css,
+        css=STITCH_CSS + medal_icon_css + dropdown_icon_css,
     ) as demo:
         gr.HTML(
             f'<div class="beyond-podium-hero">'

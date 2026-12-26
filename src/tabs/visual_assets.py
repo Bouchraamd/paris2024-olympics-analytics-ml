@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import html
 from functools import lru_cache
 
@@ -344,3 +345,77 @@ def render_sport_with_icon_html(sport_name: str, size: int = 15) -> str:
         f'<span style="display:inline-flex;align-items:center;gap:5px;white-space:nowrap;">'
         f"{icon_svg}<span>{html.escape(str(sport_name))}</span></span>"
     )
+
+
+def _svg_data_uri(svg_markup: str) -> str:
+    encoded = base64.b64encode(svg_markup.encode("utf-8")).decode("ascii")
+    return f"data:image/svg+xml;base64,{encoded}"
+
+
+def build_filter_dropdown_icon_css(
+    nocs: list[str],
+    sports: list[str],
+) -> str:
+    """Generate CSS ::before rules to show SVG flags/sport icons inside opened Gradio Dropdown options."""
+    rules: list[str] = [
+        """
+.filter-dropdown-country ul.options,
+.filter-dropdown-sport ul.options {
+    width: auto !important;
+    min-width: 220px !important;
+    max-width: min(320px, 90vw) !important;
+}
+.filter-dropdown-country ul.options li.item,
+.filter-dropdown-sport ul.options li.item {
+    width: 100% !important;
+    white-space: nowrap !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+}
+.filter-dropdown-country ul.options li.item::before {
+    content: "";
+    display: inline-block;
+    width: 20px;
+    height: 14px;
+    flex-shrink: 0;
+    border-radius: 2px;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+}
+.filter-dropdown-sport ul.options li.item::before {
+    content: "";
+    display: inline-block;
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+}
+""".strip()
+    ]
+
+    for code in nocs:
+        safe_code = str(code).replace('"', '\\"')
+        uri = _svg_data_uri(render_flag_svg(code))
+        rules.append(
+            f'.filter-dropdown-country ul.options li.item[aria-label="{safe_code}"]::before '
+            f'{{ background-image: url("{uri}"); }}'
+        )
+
+    by_category: dict[str, list[str]] = {}
+    for sport in sports:
+        cat = get_sport_icon_category(sport)
+        by_category.setdefault(cat, []).append(sport)
+
+    for cat, cat_sports in by_category.items():
+        uri = _svg_data_uri(render_sport_icon_svg(cat_sports[0], size=15))
+        selectors = ",\n".join(
+            f'.filter-dropdown-sport ul.options li.item[aria-label="{str(sp).replace(chr(34), chr(92)+chr(34))}"]::before'
+            for sp in cat_sports
+        )
+        rules.append(f'{selectors} {{ background-image: url("{uri}"); }}')
+
+    return "\n".join(rules)
