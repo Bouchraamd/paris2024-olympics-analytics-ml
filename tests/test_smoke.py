@@ -236,3 +236,25 @@ def test_gradio_app_constructs() -> None:
 
     blocks = create_app()
     assert isinstance(blocks, gr.Blocks)
+
+
+def test_country_flag_svgs_and_neutral_fallbacks() -> None:
+    from src.tabs.visual_assets import render_country_with_flag_html, render_flag_svg
+
+    fra_svg = render_flag_svg("FRA")
+    assert fra_svg.startswith("<svg") and 'aria-hidden="true"' in fra_svg
+    assert "#002395" in fra_svg
+
+    # Special delegations and unmapped codes use neutral fallback badges, never guessed flags
+    ain_svg = render_flag_svg("AIN")
+    eor_svg = render_flag_svg("EOR")
+    kos_svg = render_flag_svg("KOS")
+    assert "AIN" in ain_svg and "#F5F3F0" in ain_svg
+    assert "EOR" in eor_svg and "#F5F3F0" in eor_svg
+    assert "KOS" in kos_svg and "#F5F3F0" in kos_svg
+
+    badge = render_country_with_flag_html("France", "FRA", show_noc=True)
+    assert "<svg" in badge and "France (FRA)" in badge
+
+    ga_outs = global_analysis.update(GlobalFilters(nocs=["FRA"]))
+    assert "<svg" in str(ga_outs[6]["Country"].iloc[0]) and "France" in str(ga_outs[6]["Country"].iloc[0])

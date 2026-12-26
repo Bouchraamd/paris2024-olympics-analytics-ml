@@ -12,6 +12,7 @@ import plotly.graph_objects as go
 from src.data_loader import load_medals, load_noc_reference
 from src.filters import GlobalFilters, filter_medals, normalize_filters
 from src.tabs.ui_theme import GENDER_COLORS, MEDAL_COLORS, PALETTE, apply_editorial_layout, empty_figure
+from src.tabs.visual_assets import render_country_with_flag_html
 
 
 CHOROPLETH_METRICS: dict[str, str] = {
@@ -515,26 +516,43 @@ def _compute_views(
     hierarchy_fig = _build_hierarchy_chart(hierarchy_df)
     sport_gender_fig = _build_sport_gender_chart(medals_view)
 
-    table_display = (
-    country_view[
+    table_df = country_view[
         [
+            "noc_code",
             "country",
+            "iso3",
             "continent",
             "Gold Medal",
             "Silver Medal",
             "Bronze Medal",
             "Total",
         ]
+    ].head(30).copy()
+    table_df["country"] = [
+        render_country_with_flag_html(str(row.country), str(row.noc_code), str(row.iso3))
+        for row in table_df.itertuples()
     ]
-    .head(30)
-    .rename(
-        columns={
-            "Gold Medal": "Gold",
-            "Silver Medal": "Silver",
-            "Bronze Medal": "Bronze",
-        }
+    table_display = (
+        table_df[
+            [
+                "country",
+                "continent",
+                "Gold Medal",
+                "Silver Medal",
+                "Bronze Medal",
+                "Total",
+            ]
+        ]
+        .rename(
+            columns={
+                "country": "Country",
+                "continent": "Continent",
+                "Gold Medal": "Gold",
+                "Silver Medal": "Silver",
+                "Bronze Medal": "Bronze",
+            }
+        )
     )
-)
     return (
         summary_md,
         choropleth_fig,
@@ -607,7 +625,11 @@ def build(
         sport_gender_plot = gr.Plot(label="Sport & Gender Distribution", show_label=False)
 
     with gr.Accordion("Country Medal Standings Table (Top 30 in Active View)", open=False):
-        country_table_out = gr.Dataframe(interactive=False, wrap=True)
+        country_table_out = gr.Dataframe(
+            interactive=False,
+            wrap=True,
+            datatype=["html", "str", "number", "number", "number", "number"],
+        )
 
     local_controls = [metric_radio, continent_dropdown]
     local_outputs = [

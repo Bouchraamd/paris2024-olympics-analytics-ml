@@ -7,10 +7,11 @@ from typing import Any
 from dotenv import load_dotenv
 import gradio as gr
 
-from src.data_loader import get_filter_options
+from src.data_loader import get_filter_options, load_noc_reference
 from src.filters import normalize_filters
 from src.tabs import athletes, competition, global_analysis, ml_tab, overview
 from src.tabs.ui_theme import load_svg_data_uri
+from src.tabs.visual_assets import render_country_with_flag_html
 
 
 load_dotenv()
@@ -813,6 +814,8 @@ def create_app() -> gr.Blocks:
                 min_width=105,
             )
 
+        active_filter_badges = gr.HTML(visible=False)
+
         filter_inputs = [noc_filter, sport_filter, medal_filter]
         overview_outputs: list[Any] = []
         overview_updater: Any = None
@@ -836,13 +839,65 @@ def create_app() -> gr.Blocks:
                     noc_choices=options["nocs"],
                 )
 
-        def _reset_filters() -> tuple[list[str], list[str], list[str]]:
-            return [], [], list(options["medal_types"])
+        noc_ref_df = load_noc_reference(represented_only=True)
+        noc_name_map = {
+            str(r.noc_code): (str(r.country), str(r.iso3))
+            for r in noc_ref_df.itertuples()
+        }
+
+        def _render_active_badges(
+            nocs: list[str] | None,
+            sports: list[str] | None,
+        ) -> Any:
+            noc_list = list(nocs or [])
+            if not noc_list:
+                return gr.HTML(value="", visible=False)
+            pills = []
+            for code in noc_list:
+                cname, iso3 = noc_name_map.get(code, (code, ""))
+                display_name = {
+                    "AIN": "Individual Neutral Athletes",
+                    "EOR": "Refugee Olympic Team",
+                }.get(code, cname)
+                badge = render_country_with_flag_html(
+                    country_name=display_name,
+                    noc_code=code,
+                    iso3=iso3,
+                    show_noc=(display_name != code),
+                )
+                pills.append(
+                    f'<span style="display:inline-flex;align-items:center;padding:3px 9px;'
+                    f'border-radius:999px;background:#FFFFFF;border:1px solid #C4C6CF;'
+                    f'font-size:12px;color:#001432;">{badge}</span>'
+                )
+            html_out = (
+                '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;'
+                'margin:-4px 0 12px 0;">'
+                '<span style="font-size:11px;font-weight:700;color:#44474E;'
+                'text-transform:uppercase;letter-spacing:0.04em;">Active Countries:</span>'
+                + "".join(pills)
+                + "</div>"
+            )
+            return gr.HTML(value=html_out, visible=True)
+
+        def _reset_filters() -> tuple[list[str], list[str], list[str], Any]:
+            return [], [], list(options["medal_types"]), gr.HTML(value="", visible=False)
 
         reset_filters_btn.click(
             fn=_reset_filters,
             inputs=None,
-            outputs=filter_inputs,
+            outputs=filter_inputs + [active_filter_badges],
+        )
+
+        noc_filter.change(
+            fn=_render_active_badges,
+            inputs=[noc_filter, sport_filter],
+            outputs=[active_filter_badges],
+        )
+        sport_filter.change(
+            fn=_render_active_badges,
+            inputs=[noc_filter, sport_filter],
+            outputs=[active_filter_badges],
         )
 
         def _update_overview(

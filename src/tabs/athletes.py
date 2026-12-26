@@ -14,6 +14,7 @@ import plotly.graph_objects as go
 from src.data_loader import load_athletes, load_medallists
 from src.filters import GlobalFilters, filter_athletes, normalize_filters
 from src.tabs.ui_theme import GENDER_COLORS, MEDAL_COLORS, PALETTE, apply_editorial_layout, empty_figure
+from src.tabs.visual_assets import render_flag_svg
 
 
 MAX_DROPDOWN_CHOICES = 100
@@ -149,6 +150,7 @@ def render_profile_card_html(
             )
         medals_html = f"<ul style='margin:6px 0 0 4px;padding:0;list-style:none;'>{''.join(items)}</ul>"
 
+    flag_svg = render_flag_svg(str(athlete_row["country_code"]))
     return f"""
     <div style="border:1px solid {PALETTE['border_subtle']};border-top:2px solid {PALETTE['navy']};border-radius:8px;padding:20px;background:{PALETTE['surface']};color:{PALETTE['text']};">
       <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:16px;">
@@ -160,7 +162,7 @@ def render_profile_card_html(
             <span>{name}</span>{current_badge}
           </div>
           <div style="font-size:13px;color:{PALETTE['muted']};margin-top:2px;">
-            NOC: <strong>{country} ({country_code})</strong> · Code: <code class="tabular-nums">#{code}</code> · Role: {role} · Gender: {gender}
+            NOC: {flag_svg} <strong>{country} ({country_code})</strong> · Code: <code class="tabular-nums">#{code}</code> · Role: {role} · Gender: {gender}
           </div>
           <div style="font-size:11px;color:{PALETTE['subtle']};margin-top:2px;">Profile avatar uses initials placeholder (athlete image unavailable in source data).</div>
         </div>

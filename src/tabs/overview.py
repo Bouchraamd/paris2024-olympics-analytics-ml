@@ -12,6 +12,7 @@ import plotly.graph_objects as go
 from src.data_loader import load_athletes, load_events, load_medals
 from src.filters import GlobalFilters, filter_athletes, filter_events, filter_medals
 from src.tabs.ui_theme import MEDAL_COLORS, PALETTE, apply_editorial_layout, empty_figure
+from src.tabs.visual_assets import render_flag_svg
 
 
 def _empty_figure(title: str, message: str = "No data matches current filters.") -> go.Figure:
@@ -57,8 +58,9 @@ def _build_what_to_notice(
         standings = get_top_nocs_standings(medals_df, top_n=1)
         if not standings.empty:
             top = standings.iloc[0]
+            top_flag = render_flag_svg(str(top["country_code"]))
             parts.append(
-                f"<strong>{top['country']}</strong> ({top['country_code']}) leads the selected view with "
+                f"{top_flag} <strong>{top['country']}</strong> ({top['country_code']}) leads the selected view with "
                 f"<span class='tabular-nums'>{int(top['Total']):,}</span> medals "
                 f"(Gold {int(top['Gold Medal'])}, Silver {int(top['Silver Medal'])}, "
                 f"Bronze {int(top['Bronze Medal'])})."

@@ -15,6 +15,7 @@ from src.ml.config import SCOPE_DISCLAIMER
 from src.ml.predict import load_model_bundle, predict_with_explanation
 from src.ml.regression import load_regression_bundle, predict_expected_medals
 from src.monitoring.wandb_logger import WandbInferenceLogger
+from src.tabs.visual_assets import render_flag_svg
 
 
 _INFERENCE_LOGGER = WandbInferenceLogger()
@@ -303,10 +304,14 @@ def build(sport_choices: list[str], noc_choices: list[str]) -> None:
     def _load_preset(noc_code: str, discipline: str) -> tuple[Any, ...]:
         meta = noc_meta.get(noc_code, {})
         pair = pair_defaults.get((noc_code, discipline))
+        flag_svg = render_flag_svg(noc_code)
         if pair is not None:
             note = (
-                f"Loaded actual Paris 2024 pre-Games roster details for **{noc_code} × {discipline}** "
+                f"<div style='font-size:13px;color:#334155;'>"
+                f"Loaded actual Paris 2024 pre-Games roster details for {flag_svg} "
+                f"<strong>{html.escape(noc_code)} × {html.escape(discipline)}</strong> "
                 "(Country identity is used only for this lookup and is never passed to the model)."
+                "</div>"
             )
             return (
                 discipline,
@@ -321,8 +326,11 @@ def build(sport_choices: list[str], noc_choices: list[str]) -> None:
                 note,
             )
         note = (
-            f"**{noc_code}** did not enter **{discipline}** at Paris 2024; populated country-level "
+            f"<div style='font-size:13px;color:#334155;'>"
+            f"{flag_svg} <strong>{html.escape(noc_code)}</strong> did not enter "
+            f"<strong>{html.escape(discipline)}</strong> at Paris 2024; populated country-level "
             "context for a hypothetical scenario."
+            "</div>"
         )
         return (
             discipline,
@@ -419,8 +427,14 @@ def build(sport_choices: list[str], noc_choices: list[str]) -> None:
                 label="Preset Sport",
             )
             load_preset_btn = gr.Button("Load Delegation Details")
-        preset_note = gr.Markdown(
-            f"Initial values populated for **{default_noc} × {default_sport}** (country identity is excluded from model inputs)."
+        preset_note = gr.HTML(
+            value=(
+                f"<div style='font-size:13px;color:#334155;'>"
+                f"Initial values populated for {render_flag_svg(default_noc)} "
+                f"<strong>{html.escape(default_noc)} × {html.escape(default_sport)}</strong> "
+                "(country identity is excluded from model inputs)."
+                "</div>"
+            )
         )
 
     with gr.Row():
