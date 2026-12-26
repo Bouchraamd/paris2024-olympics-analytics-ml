@@ -742,7 +742,8 @@ def create_app() -> gr.Blocks:
     mask-image: url("{tab_prediction_uri}");
 }}
 """
-    dropdown_icon_css = build_filter_dropdown_icon_css(options["nocs"], options["sports"])
+    noc_choices = [code for code in options["nocs"] if code != "ISR"]
+    dropdown_icon_css = build_filter_dropdown_icon_css(noc_choices, options["sports"])
     logo_html = (
         f'<img src="{logo_uri}" alt="Beyond the Podium Emblem" class="beyond-podium-logo" />'
         if logo_uri
@@ -816,7 +817,7 @@ def create_app() -> gr.Blocks:
         # Global filter bar shared across all analytic tabs
         with gr.Row(elem_classes=["global-filter-bar"]):
             noc_filter = gr.Dropdown(
-                choices=options["nocs"],
+                choices=noc_choices,
                 multiselect=True,
                 label="Country",
                 elem_classes=["filter-dropdown-country"],

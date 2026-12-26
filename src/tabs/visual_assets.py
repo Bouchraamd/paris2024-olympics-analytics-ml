@@ -164,7 +164,6 @@ _FLAG_RECIPES: dict[str, str] = {
     "NGA": '<rect width="6.67" height="14" x="0" fill="#008751"/><rect width="6.67" height="14" x="6.67" fill="#FFFFFF"/><rect width="6.67" height="14" x="13.33" fill="#008751"/>',
     "DZA": '<rect width="10" height="14" x="0" fill="#006233"/><rect width="10" height="14" x="10" fill="#FFFFFF"/><circle cx="10" cy="7" r="2.6" fill="#D21034"/><circle cx="10.8" cy="7" r="2.0" fill="#FFFFFF"/>',
     "TUN": '<rect width="20" height="14" fill="#E70013"/><circle cx="10" cy="7" r="3.4" fill="#FFFFFF"/><circle cx="10.2" cy="7" r="2.3" fill="#E70013"/><circle cx="10.9" cy="7" r="1.8" fill="#FFFFFF"/>',
-    "ISR": '<rect width="20" height="14" fill="#FFFFFF"/><rect width="20" height="2" y="1.8" fill="#0038B8"/><rect width="20" height="2" y="10.2" fill="#0038B8"/><polygon points="10,4.6 12.1,8.3 7.9,8.3" fill="none" stroke="#0038B8" stroke-width="0.8"/>',
     "IRN": '<rect width="20" height="4.67" y="0" fill="#239F40"/><rect width="20" height="4.67" y="4.67" fill="#FFFFFF"/><rect width="20" height="4.67" y="9.33" fill="#DA0000"/>',
     "UZB": '<rect width="20" height="4.4" y="0" fill="#1EB53A"/><rect width="20" height="4.4" y="4.8" fill="#FFFFFF"/><rect width="20" height="4.4" y="9.6" fill="#0099B5"/>',
     "KAZ": '<rect width="20" height="14" fill="#00AFCA"/><circle cx="10" cy="7" r="2.5" fill="#FEC50C"/>',

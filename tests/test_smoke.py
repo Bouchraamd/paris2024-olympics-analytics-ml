@@ -289,3 +289,19 @@ def test_dropdown_option_icon_css_covers_all_nocs_and_sports() -> None:
     for sport in opts["sports"]:
         assert f'li.item[aria-label="{sport}"]::before' in css
     assert "data:image/svg+xml;base64," in css
+
+    from src.tabs.visual_assets import _FLAG_RECIPES, render_flag_svg
+
+    assert "ISR" not in _FLAG_RECIPES
+    assert "ISR" in render_flag_svg("ISR") and "#F5F3F0" in render_flag_svg("ISR")
+
+    from app import create_app
+
+    demo = create_app()
+    country_dropdown = next(
+        comp
+        for comp in demo.blocks.values()
+        if "filter-dropdown-country" in (getattr(comp, "elem_classes", None) or [])
+    )
+    choice_values = [c[1] if isinstance(c, (tuple, list)) else c for c in country_dropdown.choices]
+    assert "ISR" not in choice_values
