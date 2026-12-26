@@ -15,7 +15,7 @@ from src.ml.config import SCOPE_DISCLAIMER
 from src.ml.predict import load_model_bundle, predict_with_explanation
 from src.ml.regression import load_regression_bundle, predict_expected_medals
 from src.monitoring.wandb_logger import WandbInferenceLogger
-from src.tabs.visual_assets import render_flag_svg
+from src.tabs.visual_assets import render_flag_svg, render_sport_icon_svg
 
 
 _INFERENCE_LOGGER = WandbInferenceLogger()
@@ -224,6 +224,7 @@ def round_expected_medals_half_up(expected_medals: float) -> int:
 def format_prediction_summary_html(
     result: Any,
     reg_result: Any,
+    discipline: str | None = None,
 ) -> str:
     """Render the plain-language prediction summary distinguishing probability and expected count."""
     badge_bg = "#ecfdf5" if result.predicted_class == 1 else "#f8fafc"
@@ -240,10 +241,15 @@ def format_prediction_summary_html(
         'aria-hidden="true" style="display:inline-block;vertical-align:-2px;margin-right:5px;">'
         '<path d="M4 19.5h16"/><path d="M6.5 16v-4.5M11.5 16V8.5M16.5 16v-6"/></svg>'
     )
+    sport_badge = (
+        f" · {render_sport_icon_svg(discipline, size=14)} <strong>{html.escape(discipline)}</strong>"
+        if discipline
+        else ""
+    )
     return (
         f"<div style='padding:14px;border-radius:10px;background:{badge_bg};"
         f"border:1px solid {badge_border};'>"
-        f"<div style='font-size:0.85rem;color:#475569;'>{outcome_icon}Estimated Paris 2024 Delegation Outcome</div>"
+        f"<div style='font-size:0.85rem;color:#475569;'>{outcome_icon}Estimated Paris 2024 Delegation Outcome{sport_badge}</div>"
         f"<div style='font-size:1.35rem;font-weight:700;color:#0f172a;margin:4px 0;'>"
         f"{html.escape(friendly_outcome)}</div>"
         f"<div style='font-size:1rem;color:#1e293b;'>"
@@ -305,11 +311,12 @@ def build(sport_choices: list[str], noc_choices: list[str]) -> None:
         meta = noc_meta.get(noc_code, {})
         pair = pair_defaults.get((noc_code, discipline))
         flag_svg = render_flag_svg(noc_code)
+        sport_svg = render_sport_icon_svg(discipline, size=15)
         if pair is not None:
             note = (
                 f"<div style='font-size:13px;color:#334155;'>"
                 f"Loaded actual Paris 2024 pre-Games roster details for {flag_svg} "
-                f"<strong>{html.escape(noc_code)} × {html.escape(discipline)}</strong> "
+                f"<strong>{html.escape(noc_code)}</strong> × {sport_svg} <strong>{html.escape(discipline)}</strong> "
                 "(Country identity is used only for this lookup and is never passed to the model)."
                 "</div>"
             )
@@ -328,7 +335,7 @@ def build(sport_choices: list[str], noc_choices: list[str]) -> None:
         note = (
             f"<div style='font-size:13px;color:#334155;'>"
             f"{flag_svg} <strong>{html.escape(noc_code)}</strong> did not enter "
-            f"<strong>{html.escape(discipline)}</strong> at Paris 2024; populated country-level "
+            f"{sport_svg} <strong>{html.escape(discipline)}</strong> at Paris 2024; populated country-level "
             "context for a hypothetical scenario."
             "</div>"
         )
@@ -390,7 +397,7 @@ def build(sport_choices: list[str], noc_choices: list[str]) -> None:
             feedback=feedback,
         )
 
-        summary_html = format_prediction_summary_html(result, reg_result)
+        summary_html = format_prediction_summary_html(result, reg_result, discipline=discipline)
         fig = _build_explanation_chart(
             result.explanation, result.explanation_unit, result.probability
         )
@@ -431,7 +438,8 @@ def build(sport_choices: list[str], noc_choices: list[str]) -> None:
             value=(
                 f"<div style='font-size:13px;color:#334155;'>"
                 f"Initial values populated for {render_flag_svg(default_noc)} "
-                f"<strong>{html.escape(default_noc)} × {html.escape(default_sport)}</strong> "
+                f"<strong>{html.escape(default_noc)}</strong> × {render_sport_icon_svg(default_sport, size=15)} "
+                f"<strong>{html.escape(default_sport)}</strong> "
                 "(country identity is excluded from model inputs)."
                 "</div>"
             )

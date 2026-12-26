@@ -249,3 +249,98 @@ def render_country_with_flag_html(
         f'<span style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap;">'
         f"{flag_svg}<span>{safe_name}{suffix}</span></span>"
     )
+
+
+_SPORT_TO_CATEGORY: dict[str, str] = {
+    "Swimming": "aquatics",
+    "Artistic Swimming": "aquatics",
+    "Diving": "aquatics",
+    "Marathon Swimming": "aquatics",
+    "Water Polo": "aquatics",
+    "Athletics": "athletics",
+    "Basketball": "basketball",
+    "3x3 Basketball": "basketball",
+    "Volleyball": "court_ball",
+    "Beach Volleyball": "court_ball",
+    "Handball": "court_ball",
+    "Football": "court_ball",
+    "Hockey": "court_ball",
+    "Rugby Sevens": "court_ball",
+    "Badminton": "racket",
+    "Tennis": "racket",
+    "Table Tennis": "racket",
+    "Boxing": "combat",
+    "Judo": "combat",
+    "Taekwondo": "combat",
+    "Wrestling": "combat",
+    "Fencing": "combat",
+    "Cycling BMX Freestyle": "cycling",
+    "Cycling BMX Racing": "cycling",
+    "Cycling Mountain Bike": "cycling",
+    "Cycling Road": "cycling",
+    "Cycling Track": "cycling",
+    "Artistic Gymnastics": "gymnastics",
+    "Rhythmic Gymnastics": "gymnastics",
+    "Trampoline Gymnastics": "gymnastics",
+    "Breaking": "gymnastics",
+    "Rowing": "boat_water",
+    "Canoe Slalom": "boat_water",
+    "Canoe Sprint": "boat_water",
+    "Sailing": "boat_water",
+    "Surfing": "boat_water",
+    "Archery": "target",
+    "Shooting": "target",
+    "Equestrian": "equestrian",
+    "Sport Climbing": "climbing_skate",
+    "Skateboarding": "climbing_skate",
+    "Weightlifting": "strength",
+    "Triathlon": "multisport",
+    "Modern Pentathlon": "multisport",
+    "Golf": "golf",
+}
+
+_SPORT_ICON_PATHS: dict[str, str] = {
+    "aquatics": '<path d="M3 15c2.2 0 2.2-2 4.5-2s2.3 2 4.5 2 2.3-2 4.5-2 2.3 2 4.5 2"/><path d="M3 19c2.2 0 2.2-2 4.5-2s2.3 2 4.5 2 2.3-2 4.5-2 2.3 2 4.5 2"/><circle cx="15.5" cy="7" r="2"/><path d="M6.5 11l4.5-2.5 3 2"/>',
+    "athletics": '<circle cx="12" cy="13" r="7"/><path d="M12 9v4l2.5 1.5"/><path d="M9.5 3.5h5M12 3.5V6"/>',
+    "basketball": '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5v17"/><path d="M6.2 6.2c3.2 3 3.2 8.6 0 11.6M17.8 6.2c-3.2 3-3.2 8.6 0 11.6"/>',
+    "court_ball": '<circle cx="12" cy="12" r="8.5"/><path d="M4.5 9.5c4.5 1.5 10.5 1.5 15 0M4.5 14.5c4.5-1.5 10.5-1.5 15 0"/><path d="M12 3.5v17"/>',
+    "racket": '<ellipse cx="14" cy="9.5" rx="4.5" ry="5.5" transform="rotate(35 14 9.5)"/><path d="M10.5 13.5L5 19.5"/><path d="M12 7.5l4 4"/>',
+    "combat": '<path d="M12 3.5l7 3v5c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9v-5l7-3z"/><path d="M9 10.5l6 4M15 10.5l-6 4"/>',
+    "cycling": '<circle cx="6.5" cy="15.5" r="3.5"/><circle cx="17.5" cy="15.5" r="3.5"/><path d="M6.5 15.5l4-6h4l3 6M10.5 9.5l1.5 6"/>',
+    "gymnastics": '<circle cx="12" cy="5.5" r="2"/><path d="M5 10.5c3-1.5 11-1.5 14 0"/><path d="M9 10l1.5 5-2.5 5M15 10l-1.5 5 2.5 5"/>',
+    "boat_water": '<path d="M4 15.5h16l-2 3H6l-2-3z"/><path d="M12 4.5v11M12 5.5l5 5.5h-5"/>',
+    "target": '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/>',
+    "equestrian": '<path d="M7 18.5V11a5 5 0 0 1 10 0v7.5"/><path d="M5.5 18.5h3M15.5 18.5h3"/>',
+    "climbing_skate": '<path d="M4 18.5L10.5 7l4 6 2.5-3.5L20 18.5H4z"/>',
+    "strength": '<path d="M6 12h12"/><rect x="3.5" y="8.5" width="2.5" height="7" rx="0.8"/><rect x="18" y="8.5" width="2.5" height="7" rx="0.8"/>',
+    "multisport": '<circle cx="12" cy="7" r="2.8"/><circle cx="7.5" cy="15.5" r="2.8"/><circle cx="16.5" cy="15.5" r="2.8"/>',
+    "golf": '<path d="M8 20V4.5l8 3.5-8 3.5"/><path d="M5 20h14"/>',
+    "default": '<circle cx="12" cy="12" r="8"/><path d="M9 12l2 2 4-4"/>',
+}
+
+
+def get_sport_icon_category(sport_name: str) -> str:
+    """Map a Paris 2024 sport name to its cohesive icon category."""
+    return _SPORT_TO_CATEGORY.get(str(sport_name or "").strip(), "default")
+
+
+def render_sport_icon_svg(sport_name: str, size: int = 15) -> str:
+    """Return a decorative 24x24-viewBox stroke SVG icon for a sport name."""
+    category = get_sport_icon_category(sport_name)
+    paths = _SPORT_ICON_PATHS.get(category, _SPORT_ICON_PATHS["default"])
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" '
+        f'width="{size}" height="{size}" fill="none" stroke="#006A63" stroke-width="1.9" '
+        f'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" '
+        f'style="display:inline-block;vertical-align:-2px;flex-shrink:0;">'
+        f"{paths}</svg>"
+    )
+
+
+def render_sport_with_icon_html(sport_name: str, size: int = 15) -> str:
+    """Render a decorative sport SVG icon next to the readable sport name."""
+    icon_svg = render_sport_icon_svg(sport_name, size=size)
+    return (
+        f'<span style="display:inline-flex;align-items:center;gap:5px;white-space:nowrap;">'
+        f"{icon_svg}<span>{html.escape(str(sport_name))}</span></span>"
+    )

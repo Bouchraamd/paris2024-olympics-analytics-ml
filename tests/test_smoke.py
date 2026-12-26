@@ -258,3 +258,22 @@ def test_country_flag_svgs_and_neutral_fallbacks() -> None:
 
     ga_outs = global_analysis.update(GlobalFilters(nocs=["FRA"]))
     assert "<svg" in str(ga_outs[6]["Country"].iloc[0]) and "France" in str(ga_outs[6]["Country"].iloc[0])
+
+
+def test_sport_icon_svgs_cover_all_45_sports_and_fallback() -> None:
+    from src.tabs.visual_assets import (
+        get_sport_icon_category,
+        render_sport_icon_svg,
+        render_sport_with_icon_html,
+    )
+
+    sports = get_filter_options()["sports"]
+    assert len(sports) == 45
+    for sport in sports:
+        assert get_sport_icon_category(sport) != "default"
+        svg = render_sport_icon_svg(sport)
+        assert svg.startswith("<svg") and 'aria-hidden="true"' in svg
+
+    assert get_sport_icon_category("Unknown Future Sport") == "default"
+    badge = render_sport_with_icon_html("Swimming")
+    assert "<svg" in badge and "Swimming" in badge

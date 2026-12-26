@@ -11,7 +11,7 @@ from src.data_loader import get_filter_options, load_noc_reference
 from src.filters import normalize_filters
 from src.tabs import athletes, competition, global_analysis, ml_tab, overview
 from src.tabs.ui_theme import load_svg_data_uri
-from src.tabs.visual_assets import render_country_with_flag_html
+from src.tabs.visual_assets import render_country_with_flag_html, render_sport_with_icon_html
 
 
 load_dotenv()
@@ -850,32 +850,53 @@ def create_app() -> gr.Blocks:
             sports: list[str] | None,
         ) -> Any:
             noc_list = list(nocs or [])
-            if not noc_list:
+            sport_list = list(sports or [])
+            if not noc_list and not sport_list:
                 return gr.HTML(value="", visible=False)
-            pills = []
-            for code in noc_list:
-                cname, iso3 = noc_name_map.get(code, (code, ""))
-                display_name = {
-                    "AIN": "Individual Neutral Athletes",
-                    "EOR": "Refugee Olympic Team",
-                }.get(code, cname)
-                badge = render_country_with_flag_html(
-                    country_name=display_name,
-                    noc_code=code,
-                    iso3=iso3,
-                    show_noc=(display_name != code),
+
+            groups: list[str] = []
+            if noc_list:
+                pills = []
+                for code in noc_list:
+                    cname, iso3 = noc_name_map.get(code, (code, ""))
+                    display_name = {
+                        "AIN": "Individual Neutral Athletes",
+                        "EOR": "Refugee Olympic Team",
+                    }.get(code, cname)
+                    badge = render_country_with_flag_html(
+                        country_name=display_name,
+                        noc_code=code,
+                        iso3=iso3,
+                        show_noc=(display_name != code),
+                    )
+                    pills.append(
+                        f'<span style="display:inline-flex;align-items:center;padding:3px 9px;'
+                        f'border-radius:999px;background:#FFFFFF;border:1px solid #C4C6CF;'
+                        f'font-size:12px;color:#001432;">{badge}</span>'
+                    )
+                groups.append(
+                    '<span style="font-size:11px;font-weight:700;color:#44474E;'
+                    'text-transform:uppercase;letter-spacing:0.04em;">Active Countries:</span>'
+                    + "".join(pills)
                 )
-                pills.append(
+
+            if sport_list:
+                sp_pills = [
                     f'<span style="display:inline-flex;align-items:center;padding:3px 9px;'
                     f'border-radius:999px;background:#FFFFFF;border:1px solid #C4C6CF;'
-                    f'font-size:12px;color:#001432;">{badge}</span>'
+                    f'font-size:12px;color:#001432;">{render_sport_with_icon_html(sp)}</span>'
+                    for sp in sport_list
+                ]
+                groups.append(
+                    '<span style="font-size:11px;font-weight:700;color:#44474E;'
+                    'text-transform:uppercase;letter-spacing:0.04em;margin-left:6px;">Active Sports:</span>'
+                    + "".join(sp_pills)
                 )
+
             html_out = (
                 '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;'
                 'margin:-4px 0 12px 0;">'
-                '<span style="font-size:11px;font-weight:700;color:#44474E;'
-                'text-transform:uppercase;letter-spacing:0.04em;">Active Countries:</span>'
-                + "".join(pills)
+                + " ".join(groups)
                 + "</div>"
             )
             return gr.HTML(value=html_out, visible=True)

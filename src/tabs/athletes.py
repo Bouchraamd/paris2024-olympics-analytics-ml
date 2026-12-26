@@ -14,7 +14,7 @@ import plotly.graph_objects as go
 from src.data_loader import load_athletes, load_medallists
 from src.filters import GlobalFilters, filter_athletes, normalize_filters
 from src.tabs.ui_theme import GENDER_COLORS, MEDAL_COLORS, PALETTE, apply_editorial_layout, empty_figure
-from src.tabs.visual_assets import render_flag_svg
+from src.tabs.visual_assets import render_flag_svg, render_sport_icon_svg, render_sport_with_icon_html
 
 
 MAX_DROPDOWN_CHOICES = 100
@@ -118,7 +118,12 @@ def render_profile_card_html(
         'Status: Inactive / Non-current</span>'
     )
 
-    disciplines = ", ".join(athlete_row["disciplines_list"]) or "Not reported"
+    disciplines_list = list(athlete_row["disciplines_list"])
+    disciplines_html = (
+        " · ".join(render_sport_with_icon_html(d, size=14) for d in disciplines_list)
+        if disciplines_list
+        else "Not reported"
+    )
     events = ", ".join(athlete_row["events_list"]) or "Not reported"
 
     age_val = f"{athlete_row['age']:.1f} yrs" if pd.notna(athlete_row["age"]) else "Not reported"
@@ -145,6 +150,7 @@ def render_profile_card_html(
                 f"<li><span style='display:inline-block;width:10px;height:10px;border-radius:50%;"
                 f"background:{badge_color};margin-right:6px;'></span>"
                 f"<strong>{html.escape(str(m['medal_type']))}</strong> — "
+                f"{render_sport_icon_svg(str(m['discipline']), size=14)} "
                 f"{html.escape(str(m['discipline']))}: {html.escape(str(m['event']))} "
                 f"(<span class='tabular-nums'>{html.escape(str(m['medal_date']))}</span>){status_note}</li>"
             )
@@ -168,7 +174,7 @@ def render_profile_card_html(
         </div>
       </div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;font-size:13px;padding:12px;border-radius:6px;background:{PALETTE['surface_low']};border:1px solid {PALETTE['border_subtle']};">
-        <div><strong>Disciplines:</strong> {html.escape(disciplines)}</div>
+        <div><strong>Disciplines:</strong> {disciplines_html}</div>
         <div><strong>Events:</strong> {html.escape(events)}</div>
         <div><strong>Age / Birth Date:</strong> <span class="tabular-nums">{age_val} ({birth_val})</span></div>
         <div><strong>Height:</strong> <span class="tabular-nums">{height_val}</span></div>
