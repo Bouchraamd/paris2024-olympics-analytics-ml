@@ -665,10 +665,34 @@ gradio-app {
     }
 }
 
+@keyframes medalSettle {
+    0% {
+        opacity: 0;
+        transform: translateY(-6px) scale(0.92);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.prediction-medal-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    animation: medalSettle 380ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
         transition-duration: 0.01ms !important;
         animation-duration: 0.01ms !important;
+    }
+    .prediction-medal-badge {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
     }
 }
 """

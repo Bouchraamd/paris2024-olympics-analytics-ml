@@ -445,6 +445,28 @@ def test_ml_tab_regression_integration_and_ui_tables() -> None:
     assert "Estimated medals: <strong>about 2</strong>" in synthetic_html
     assert "Model estimate: <strong>2.40</strong> medals on average." in synthetic_html
     assert "precise 2.40 model output" in synthetic_html
+    assert "class='prediction-medal-badge' aria-hidden='true'" in synthetic_html
+    assert 'aria-hidden="true"' in synthetic_html
+
+    # Neutral medal animation is identical regardless of high vs. low probability
+    low_payload = {
+        **payload,
+        "is_host": 0,
+        "n_athletes": 1,
+        "noc_total_athletes": 2,
+        "noc_n_sports": 1,
+    }
+    low_cls = predict_with_explanation(low_payload)
+    low_reg = predict_expected_medals(low_payload)
+    low_html = ml_tab.format_prediction_summary_html(low_cls, low_reg, render_seq=2)
+    assert "class='prediction-medal-badge' aria-hidden='true'" in low_html
+    assert 'data-prediction-seq="2"' in low_html
+
+    from app import STITCH_CSS
+
+    assert "@keyframes medalSettle" in STITCH_CSS
+    assert ".prediction-medal-badge" in STITCH_CSS
+    assert "prefers-reduced-motion: reduce" in STITCH_CSS
 
     with gr.Blocks() as blk:
         ml_tab.build(sport_choices=["Swimming", "Athletics"], noc_choices=["FRA", "USA"])

@@ -225,6 +225,7 @@ def format_prediction_summary_html(
     result: Any,
     reg_result: Any,
     discipline: str | None = None,
+    render_seq: int | None = None,
 ) -> str:
     """Render the plain-language prediction summary distinguishing probability and expected count."""
     badge_bg = "#ecfdf5" if result.predicted_class == 1 else "#f8fafc"
@@ -241,14 +242,27 @@ def format_prediction_summary_html(
         'aria-hidden="true" style="display:inline-block;vertical-align:-2px;margin-right:5px;">'
         '<path d="M4 19.5h16"/><path d="M6.5 16v-4.5M11.5 16V8.5M16.5 16v-6"/></svg>'
     )
+    neutral_medal_svg = (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 36" width="32" height="36" '
+        'aria-hidden="true" style="display:block;">'
+        '<path d="M11 2h4.2L16 9.5h-3.4L11 2z" fill="#001432"/>'
+        '<path d="M16.8 2H21l-1.6 7.5H16L16.8 2z" fill="#006A63"/>'
+        '<circle cx="16" cy="22.5" r="10.5" fill="#F5F3F0" stroke="#001432" stroke-width="1.6"/>'
+        '<circle cx="16" cy="22.5" r="7.2" fill="none" stroke="#006A63" stroke-width="1.3"/>'
+        '<circle cx="16" cy="22.5" r="2.6" fill="#B58516"/>'
+        '</svg>'
+    )
+    seq_attr = f' data-prediction-seq="{int(render_seq)}"' if render_seq is not None else ""
     sport_badge = (
         f" · {render_sport_icon_svg(discipline, size=14)} <strong>{html.escape(discipline)}</strong>"
         if discipline
         else ""
     )
     return (
-        f"<div style='padding:14px;border-radius:10px;background:{badge_bg};"
+        f"<div{seq_attr} style='padding:14px;border-radius:10px;background:{badge_bg};"
         f"border:1px solid {badge_border};'>"
+        f"<div style='display:flex;align-items:flex-start;justify-content:space-between;gap:12px;'>"
+        f"<div style='min-width:0;flex:1;'>"
         f"<div style='font-size:0.85rem;color:#475569;'>{outcome_icon}Estimated Paris 2024 Delegation Outcome{sport_badge}</div>"
         f"<div style='font-size:1.35rem;font-weight:700;color:#0f172a;margin:4px 0;'>"
         f"{html.escape(friendly_outcome)}</div>"
@@ -256,6 +270,9 @@ def format_prediction_summary_html(
         f"Chance of winning at least one medal: <strong>{result.probability:.1%}</strong>"
         f" &nbsp;|&nbsp; "
         f"Estimated medals: <strong>about {rounded_medals}</strong></div>"
+        f"</div>"
+        f"<span class='prediction-medal-badge' aria-hidden='true'>{neutral_medal_svg}</span>"
+        f"</div>"
         f"<div style='font-size:0.84rem;color:#334155;margin-top:6px;'>"
         f"Model estimate: <strong>{reg_result.expected_medals:.2f}</strong> medals on average. "
         f"Actual medal counts are whole numbers; this is an estimate, not a guaranteed tally. "
@@ -397,7 +414,12 @@ def build(sport_choices: list[str], noc_choices: list[str]) -> None:
             feedback=feedback,
         )
 
-        summary_html = format_prediction_summary_html(result, reg_result, discipline=discipline)
+        summary_html = format_prediction_summary_html(
+            result,
+            reg_result,
+            discipline=discipline,
+            render_seq=int(time.monotonic_ns()),
+        )
         fig = _build_explanation_chart(
             result.explanation, result.explanation_unit, result.probability
         )
