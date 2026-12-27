@@ -156,43 +156,42 @@ Before writing any feature engineering, training script, sweep, SHAP, or UI pred
 
 ## 9. Milestone 3B — Authorized Implementation & Empirical Results
 
-**Status:** **IMPLEMENTED ON `feat/ml-pipeline` (AWAITING TEAM REVIEW BEFORE MERGE / DEPLOYMENT)**
+**Status:** **IMPLEMENTED & UPDATED ON `fix/ml-logic-hardening` (SYNCED TO W&B)**
 
 ### 9.1 Approved Target & Delegation Validation (`n = 2,059`)
 - `validate_participating_delegations()` (`src/ml/features.py`) verified that all **`2,059`** `(country_code, discipline)` observations across **`206`** NOCs and **`45`** sports originate from actual participating athletes (`function != "Alternate Athlete"`), with **`490`** medal-winning delegations (`23.80%`) and **`1,569`** non-medalling participating delegations (`76.20%`), covering all **`1,044`** medals in `medals.csv` (including `(INA, Badminton) = 1`).
 - Verification checks confirmed **`0`** delegations entered solely by alternates and **`0`** unmatched `(country_code, discipline)` medals. (Non-participating historical NOC codes appearing in `teams.csv`—`GDR`, `EUN`, `FRG`, `RUS`, `URS`—are excluded by construction because they have no Paris 2024 athletes.)
 
-### 9.2 Frozen Primary Feature Set (`9` Pre-Event Features, `0.00%` Missing)
+### 9.2 Frozen Primary Feature Set (`10` Pre-Event Features, `0.00%` Missing)
 All `country_code` identifiers, `n_unique_events_entered` (ablation-only), medal counts, MNAR athlete fields (`height`, `weight`, `coach`), and `results/*.csv` post-event fields are strictly barred via `assert_no_leakage_columns()` in `src/ml/features.py`:
 - Categorical (`2`): `discipline` (`45` sports), `continent` (`6` continents + `'Unmapped'` for `AIN`/`EOR`/`KOS`).
-- Numeric (`7`): `is_host` (`1` for `FRA`), `n_athletes`, `noc_total_athletes`, `noc_n_sports` (`log1p` + `StandardScaler` inside Linear `ColumnTransformer`), `pct_female`, `mean_age`, `std_age` (`ddof=0`, `0.0` when `n_athletes == 1`).
+- Numeric (`8`): `is_host` (`1` for `FRA`), `sport_n_events` (official pre-Games medal events per sport from `events.csv`), `n_athletes`, `noc_total_athletes`, `noc_n_sports` (`log1p` + `StandardScaler` inside Linear `ColumnTransformer`), `pct_female`, `mean_age`, `std_age` (`ddof=0`, `0.0` when `n_athletes == 1`).
 
 ### 9.3 Primary Country-Grouped CV (`80%`, `n = 1,656`, `167` NOCs, `394` Positives) & Untouched Holdout (`20%`, `n = 403`, `39` NOCs, `96` Positives)
 
 | Model | 5-Fold Country CV PR-AUC (Mean ± SD) | 5-Fold Country CV ROC-AUC | Holdout PR-AUC | Holdout ROC-AUC | Holdout Precision / Recall / F1 (Threshold) | Holdout Brier / Log-Loss | Holdout Confusion Matrix (`TN/FP/FN/TP`) |
 |---|---|---|---|---|---|---|---|
 | `dummy_prior` | `0.2379 ± 0.0051` | `0.5000 ± 0.0000` | `0.2382` | `0.5000` | `0.0000 / 0.0000 / 0.0000` (`0.50`) | `0.1815 / 0.5490` | `307 / 0 / 96 / 0` |
-| **`logistic_regression` (Selected)** | **`0.6463 ± 0.0420`** | **`0.8570 ± 0.0264`** | `0.7270` | `0.8934` | `0.5878 / 0.8021 / 0.6784` (`0.26`) | `0.1100 / 0.3434` | `253 / 54 / 19 / 77` |
-| `hist_gradient_boosting` (Calibrated) | `0.6022 ± 0.0659` | `0.8457 ± 0.0280` | `0.7393` | `0.9046` | `0.5526 / 0.8750 / 0.6774` (`0.26`) | `0.1065 / 0.3367` | `239 / 68 / 12 / 84` |
+| **`logistic_regression` (Selected)** | **`0.6499 ± 0.0420`** | **`0.8574 ± 0.0255`** | `0.7326` | `0.8945` | `0.5865 / 0.8125 / 0.6812` (`0.26`) | `0.1093 / 0.3415` | `252 / 55 / 18 / 78` |
+| `hist_gradient_boosting` (Calibrated) | `0.6487 ± 0.0543` | `0.8541 ± 0.0268` | `0.7844` | `0.9112` | `0.6000 / 0.8438 / 0.7013` (`0.30`) | `0.1024 / 0.3274` | `253 / 54 / 15 / 81` |
 
-- **Model Selection Discipline:** `logistic_regression` outperformed `hist_gradient_boosting` on the 5-fold country-grouped CV primary metric (**`0.6463`** vs **`0.6022`** PR-AUC, lower variance `±0.0420` vs `±0.0659`, and lower CV Brier **`0.1274`** vs **`0.1311`**), so it was selected automatically by CV without peeking at the holdout split.
+- **Model Selection Discipline:** `logistic_regression` outperformed `hist_gradient_boosting` on the 5-fold country-grouped CV primary metric (**`0.6499`** vs **`0.6487`** PR-AUC, with lower fold variance `±0.0420` vs `±0.0543`), so it was selected automatically by CV without peeking at the holdout split (where `sport_n_events` boosted calibrated `hist_gradient_boosting` substantially from `0.7393` to `0.7844` PR-AUC).
 
 ### 9.4 Ablation (`+ n_unique_events_entered`) & Discipline-Grouped Stress Test (Reported Separately)
-- **Ablation (`+ n_unique_events_entered`, same 80/20 splits):** Raises 5-fold CV PR-AUC to **`0.6677 ± 0.0450`** (`LogisticRegression`, holdout `0.7496`) and **`0.6509 ± 0.0573`** (`HistGradientBoosting`, holdout `0.7821`). Excluded from the primary model because `12` actual `Triathlon Mixed Relay` medallists lack that event in `athletes.events`.
+- **Ablation (`+ n_unique_events_entered`, same 80/20 splits):** Yields 5-fold CV PR-AUC of **`0.6675 ± 0.0461`** (`LogisticRegression`) and **`0.6567 ± 0.0543`** (`HistGradientBoosting`). Excluded from the primary model because `12` actual `Triathlon Mixed Relay` medallists lack that event in `athletes.events`.
 - **Discipline-Grouped Stress Test (`StratifiedGroupKFold(groups=discipline)` across all `2,059` rows, `8–10` unseen sports and `86–113` positives per fold):**
   - `dummy_prior`: PR-AUC `0.2379 ± 0.0184`, ROC-AUC `0.5000`, Brier `0.1815`
-  - `logistic_regression`: PR-AUC `0.6051 ± 0.0608`, ROC-AUC `0.8382 ± 0.0280`, Brier `0.1395 ± 0.0160`
-  - `hist_gradient_boosting`: PR-AUC `0.6214 ± 0.0467`, ROC-AUC `0.8440 ± 0.0197`, Brier `0.1303 ± 0.0113`
-  - Demonstrates that delegation scale and continent patterns retain strong cross-sport transfer even on unseen disciplines, while `LogisticRegression` loses its discipline-specific roster offsets.
+  - `logistic_regression`: PR-AUC `0.6129 ± 0.0622`
+  - `hist_gradient_boosting`: PR-AUC `0.6494 ± 0.0437`
+  - Demonstrates that delegation scale, `sport_n_events`, and continent patterns retain strong cross-sport transfer even on unseen disciplines.
 
-### 9.5 Explainability & Collinearity Findings
-- **Logistic Regression Standardized Log-Odds & Odds Ratios (`C=0.5`, `log1p` counts + `StandardScaler`):**
-  - Large sport-delegation size increases odds (`log1p(n_athletes)`: `coef = +1.3513`, `OR = 3.86` per 1 SD in the serving fit), paired with negative offsets for large-squad team sports (`Football` `coef = -1.5739` / `OR = 0.21`, `Basketball` `-1.3896`, `Volleyball` `-1.2825` on the 80% fit) and positive offsets for weight-class/multi-bracket individual sports (`Weightlifting` `+1.5634` / `OR = 4.78`, `Taekwondo` `+1.5269`, `Boxing` `+1.4606`). Larger overall NOC scale (`noc_total_athletes`: `coef = +0.5932`, `OR = 1.81`) and Asian/North American/European delegations show higher medal odds than African delegations (`-0.6921` / `OR = 0.50`) *within Paris 2024* (associative, non-causal).
+### 9.5 Explainability, Collinearity & Count Regression (`n_medals`) Findings
 - **HistGradientBoosting TreeSHAP (`shap 0.51.0`) & Grouped Permutation Importance (20 repeats on `n = 403` holdout):**
-  - Top holdout `mean(|SHAP|)`: `n_athletes` (`1.0784`), `discipline` (`0.2990`), `noc_total_athletes` (`0.2959`), `std_age` (`0.2571`), `continent` (`0.2109`), `pct_female` (`0.1251`). (`is_host` = `0.0` on holdout because `FRA` fell inside the 80% training NOCs.)
-  - Single-feature PR-AUC drop: `n_athletes` (`0.3221 ± 0.0346`), `pct_female` (`0.0862 ± 0.0233`), `noc_total_athletes` (`0.0564 ± 0.0144`), `discipline` (`0.0384 ± 0.0272`), `noc_n_sports` (`0.0072`).
-  - **Correlated delegation-size block permutation (`{n_athletes, noc_total_athletes, noc_n_sports}` shuffled jointly):** drops holdout PR-AUC from `0.7393` by **`0.4079 ± 0.0261`**, confirming strong collinearity across size features where individual SHAP/permutation values split shared importance.
+  - Top holdout `mean(|SHAP|)`: `n_athletes` (`0.9703`), `std_age` (`0.5334`), `noc_total_athletes` (`0.2795`), `sport_n_events` (`0.2260`), `discipline` (`0.2170`), `continent` (`0.2126`), `mean_age` (`0.0784`), `pct_female` (`0.0682`), `noc_n_sports` (`0.0235`). (`is_host` = `0.0` on holdout because `FRA` fell inside the 80% training NOCs.)
+  - **Correlated delegation-size block permutation (`{n_athletes, noc_total_athletes, noc_n_sports}` shuffled jointly):** drops holdout PR-AUC from `0.7844` by **`0.4483 ± 0.0249`**, confirming strong collinearity across size features where individual SHAP/permutation values split shared importance.
+- **Count Regression (`n_medals`, `src/ml/regression.py`):**
+  - Compares `dummy_mean` (CV deviance `1.6707`, MAE `0.7288`), `poisson_regressor` (`1.1999`, MAE `0.6160`), **`hist_gradient_boosting_poisson` (selected: `0.8262`, MAE `0.4722`, holdout deviance `0.8976`, holdout MAE `0.5412`, RMSE `2.0756`)**, and two-stage `hurdle_poisson` (`0.8292`, MAE `0.4758`, holdout RMSE `2.0481`).
 
 ### 9.6 W&B & Gradio Integration
-- `python -m src.ml.train` executed online against project `paris2024-olympics-ml`, logging dataset artifact `paris2024-noc-sport-dataset` (`data/processed/noc_sport_dataset.parquet`), fold-level & holdout/ablation/stress-test metrics, calibration tables, and model artifact `paris2024-noc-sport-model` (`models/noc_sport_model.joblib`), with automatic offline fallback when credentials are absent.
-- `src/tabs/ml_tab.py` and `src/ml/predict.py` now provide interactive `NOC × Sport` pre-event inference, optional Paris 2024 delegation preset loading (strictly excluding `country_code` from model features), local explanation charts (`LogisticRegression` log-odds & `HistGradientBoosting` TreeSHAP), holdout comparison/calibration/permutation charts, and offline-safe telemetry via `WandbInferenceLogger`.
+- `python -m src.ml.train` and `python -m src.ml.regression` run online against project `paris2024-olympics-ml`, logging dataset artifact `paris2024-noc-sport-dataset` (`data/processed/noc_sport_dataset.parquet`), fold-level & holdout/ablation/stress-test metrics, calibration tables, and model artifacts `paris2024-noc-sport-model` (`models/noc_sport_model.joblib`) and `paris2024-noc-sport-regressor` (`models/noc_sport_regressor.joblib`), with automatic offline fallback when credentials are absent.
+- `src/tabs/ml_tab.py` and `src/ml/predict.py` provide interactive `NOC × Sport` pre-event inference (`10` features incl. `sport_n_events`), optional Paris 2024 delegation preset loading (strictly excluding `country_code` from model features, safe on 1-athlete NOCs), local explanation charts for both medal probability and expected medal count (`LogisticRegression` log-odds & `HistGradientBoosting` TreeSHAP), holdout comparison/calibration/permutation charts, and offline-safe telemetry via `WandbInferenceLogger`.

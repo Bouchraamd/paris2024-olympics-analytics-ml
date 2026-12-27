@@ -33,7 +33,7 @@
 - **Optional / high-missingness columns (>=20%):** `athletes.csv` biography fields (`ritual` `92.29%`, `other_sports` `90.46%`, `influence` `80.61%`, `sporting_relatives` `77.34%`, `philosophy` `74.96%`, `nickname` `73.31%`, `hero` `70.17%`, `hobbies` `62.14%`, `education` `50.17%`, `family` `49.96%`, `reason` `47.39%`, `residence_place` `38.77%`, `coach` `26.01%`, `residence_country` `25.42%`, `birth_place` `21.47%`); `technical_officials.birth_date` (`98.14%`); `teams.coaches`/`num_coaches` (`85.51%`); `coaches.events` (`57.08%`).
 - **Structural missingness:** `medallists.team`/`team_gender`/`code_team` (`32.83%` missing, solely on individual `ATH`/`HATH` medals); `schedules.csv` (`0.05%` missing `end_date`/`venue` solely on the `2` Opening/Closing Ceremony rows); `schedules_preliminary.csv` sparse columns (`start_text` `99.91%`, `venue_code_other`/`discription_other` `96.43%`, `team_1`/`team_2` `90.77%` outside team matchups, `medal` `78.68%`).
 - **Problematic missingness:** `teams.events` (`18.90%` / `321` rows missing — `320` overlap `teams.current == False`, yielding `0.0%` team medals); `medals.medal_code` (`1` missing row = `INA` Badminton Bronze); `athletes.current == False` (`3` rows missing `name_short`, `name_tv`, `nationality*`, `height`, `weight`).
-- **ML Analytical Dataset (`n = 2,059`):** **`0.00%` missingness** across all `9` primary features and target.
+- **ML Analytical Dataset (`n = 2,059`):** **`0.00%` missingness** across all `10` primary features (including `sport_n_events`) and target.
 
 ---
 

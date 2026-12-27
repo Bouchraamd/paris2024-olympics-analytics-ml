@@ -16,6 +16,7 @@ from src.ml.features import get_sport_event_counts
 from src.ml.predict import load_model_bundle, predict_with_explanation
 from src.ml.regression import REGRESSION_MODELS, load_regression_bundle, predict_expected_medals
 from src.monitoring.wandb_logger import WandbInferenceLogger
+from src.tabs.ui_theme import apply_editorial_layout
 from src.tabs.visual_assets import render_flag_svg, render_sport_icon_svg
 
 
@@ -64,6 +65,11 @@ def _build_explanation_chart(
     values = [v for _, v in items]
     colors = ["#0085C7" if v >= 0 else "#DF0024" for v in values]
 
+    min_v = min([0.0, *values])
+    max_v = max([0.0, *values])
+    span = max(max_v - min_v, 0.4)
+    x_pad = 0.24 * span
+
     fig = go.Figure(
         go.Bar(
             x=values,
@@ -71,19 +77,31 @@ def _build_explanation_chart(
             orientation="h",
             marker_color=colors,
             text=[f"{v:+.3f}" for v in values],
-            textposition="auto",
+            textposition="outside",
+            cliponaxis=False,
         )
     )
     fig.add_vline(x=0.0, line_width=1, line_color="#64748b")
+    short_unit = unit.split(" (", 1)[0].strip() if unit else "Feature contribution"
+    axis_label = (
+        "Log-odds (+ higher, − lower)"
+        if "log-odds" in short_unit.lower()
+        else "TreeSHAP (+ higher, − lower)"
+        if "treeshap" in short_unit.lower()
+        else "Contribution (+ higher, − lower)"
+    )
     fig.update_layout(
         title=f"Factors Pushing {title_metric}",
-        xaxis_title=f"{unit} (+ higher, − lower)" if unit else "Feature effect (+ higher, − lower)",
-        yaxis_title="Delegation Factor",
-        yaxis={"automargin": True},
-        height=370,
-        margin=dict(l=175, r=40, t=55, b=45),
-        template="plotly_white",
+        xaxis_title=axis_label,
+        yaxis_title="",
     )
+    apply_editorial_layout(
+        fig,
+        height=370,
+        show_legend=False,
+        margin={"l": 175, "r": 36, "t": 62, "b": 54},
+    )
+    fig.update_xaxes(range=[min_v - x_pad, max_v + x_pad])
     return fig
 
 

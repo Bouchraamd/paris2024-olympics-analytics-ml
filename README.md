@@ -21,8 +21,8 @@ An end-to-end interactive **Gradio + Plotly** analytics dashboard, **Machine Lea
   - **Global Analysis**: Interactive ISO-3 world choropleth (with metric selector & zero-medal NOCs), Continental grouped bar comparison, Top-12 country side-by-side grouped Gold/Silver/Bronze chart, `Continent → Country → Sport` treemap, Sport × Gender breakdown, and explicit `AIN`/`EOR`/`KOS` unmapped handling.
   - **Athletes**: Name/code search (keyed by unique `code`), gender & alternate-athlete filters, initials-avatar profile card (explicit missing height/weight handling, `current=False` badge, `medallists.csv` records with `is_medallist=False` labeling), age violin+box plot, and gender-by-sport distribution.
   - **Competition**: Daily sessions & medals timelines, session Gantt (`px.timeline`), date/venue/cancelled/ceremony filters, preliminary UTC schedule view, and verified Paris/France/Tahiti venue map with unmapped fallback.
-- **AI Prediction Tab**: Interactive `NOC × Sport` delegation medal probability classifier (`DummyClassifier`, regularized `LogisticRegression` selected on 5-fold country-grouped CV PR-AUC, calibrated `HistGradientBoostingClassifier`) paired with a count regressor (`DummyRegressor`, `PoissonRegressor`, `HistGradientBoostingRegressor(loss="poisson")` selected on 5-fold country-grouped CV Poisson deviance) estimating expected medal count (`n_medals`), plus local log-odds / TreeSHAP explanation charts, calibration curves, and explicit Paris 2024 cross-sectional scope disclaimers.
-- **MLOps with Weights & Biases**: Reproducible country-grouped experiment tracking, dataset & calibrated model artifact logging (`src/ml/train.py`), bounded grid sweep config (`src/ml/sweep.py`), and fail-safe live inference logging (`src/monitoring/wandb_logger.py`).
+- **AI Prediction Tab**: Interactive `NOC × Sport` delegation medal probability classifier (`DummyClassifier`, regularized `LogisticRegression` selected on 5-fold country-grouped CV PR-AUC, calibrated `HistGradientBoostingClassifier`) using `10` leak-free pre-Games features (including `sport_n_events` from `events.csv`), paired with a count regressor (`DummyRegressor`, `PoissonRegressor`, `HistGradientBoostingRegressor(loss="poisson")` selected on 5-fold country-grouped CV Poisson deviance, two-stage `HurdlePoissonRegressor`) estimating expected medal count (`n_medals`), plus local log-odds / TreeSHAP explanation charts for both probability and expected count, calibration curves, and explicit Paris 2024 cross-sectional scope disclaimers.
+- **MLOps with Weights & Biases**: Reproducible country-grouped experiment tracking and dataset/model artifact logging (`src/ml/train.py`, `src/ml/regression.py`), per-family bounded sweep configs (`src/ml/sweep.py`), and fail-safe live inference logging (`src/monitoring/wandb_logger.py`).
 
 ## Architecture
 
@@ -52,9 +52,9 @@ paris2024-olympics-ml/
 │   │   ├── config.py           # Approved NOC x Sport problem spec & leakage exclusion lists
 │   │   ├── features.py         # Delegation validation (2,059 rows) & group-split helpers
 │   │   ├── evaluate.py         # Leakage-safe pipelines, CV, calibration, SHAP & perm importance
-│   │   ├── regression.py       # Count regression (Poisson / HGB Poisson) for n_medals
+│   │   ├── regression.py       # Count regression (Poisson / HGB Poisson / Hurdle) for n_medals
 │   │   ├── train.py            # Reproducible training, holdout, stress test & W&B tracking
-│   │   ├── sweep.py            # W&B country-grouped hyperparameter sweep config
+│   │   ├── sweep.py            # W&B per-family country-grouped hyperparameter sweep config
 │   │   └── predict.py          # Calibrated inference & local feature explanations
 │   └── monitoring/
 │       └── wandb_logger.py     # Fail-safe W&B + local JSONL query logger
@@ -138,16 +138,17 @@ foreach ($nb in @("01_data_overview.ipynb","02_data_quality.ipynb","03_keys_and_
 
 ## How to Train
 
-Run the training pipeline (logs config, metrics, dataset artifact, and model artifact to W&B):
+Run both training pipelines (log configs, metrics, dataset artifacts, and model artifacts to W&B):
 ```powershell
 python -m src.ml.train
+python -m src.ml.regression
 ```
 
 ## How to Launch a W&B Sweep
 
-Register the sweep defined in `src/ml/sweep.py` and start an agent:
+Register a per-family sweep defined in `src/ml/sweep.py` (`--family hist_gradient_boosting` or `logistic_regression`) and start an agent:
 ```powershell
-python -m src.ml.sweep
+python -m src.ml.sweep --family hist_gradient_boosting
 wandb agent <ENTITY>/<PROJECT>/<SWEEP_ID>
 ```
 
