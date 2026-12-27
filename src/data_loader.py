@@ -381,3 +381,64 @@ def get_filter_options(represented_only: bool = True) -> dict[str, list[str]]:
         "sports": sport_options,
         "medal_types": medal_options,
     }
+
+
+@lru_cache(maxsize=1)
+def load_sport_results_summary() -> pd.DataFrame:
+    """Summarize tournament stage depth across all 45 sport results CSVs.
+
+    Intended strictly for descriptive competition analytics (never ML features,
+    as ``results/*.csv`` records mid-tournament and final outcomes).
+    """
+    results_dir = DATA_RAW_DIR / "results"
+    if not results_dir.exists():
+        return pd.DataFrame(
+            columns=[
+                "sport",
+                "events",
+                "stage_entries",
+                "participants",
+                "distinct_stages",
+                "multi_stage_events",
+                "avg_rounds_per_entry",
+            ]
+        )
+
+    files = sorted(results_dir.glob("*.csv"))
+    if not files:
+        return pd.DataFrame()
+
+    frames = [
+        pd.read_csv(
+            fp,
+            usecols=["discipline_name", "event_name", "stage", "participant_code"],
+            low_memory=False,
+        )
+        for fp in files
+    ]
+    df = pd.concat(frames, ignore_index=True)
+    df["entry_key"] = df["event_name"].astype(str) + "::" + df["participant_code"].astype(str)
+
+    ev_stages = (
+        df.groupby(["discipline_name", "event_name"], as_index=False)["stage"]
+        .nunique()
+        .rename(columns={"stage": "n_event_stages"})
+    )
+    ev_summary = ev_stages.groupby("discipline_name", as_index=False).agg(
+        multi_stage_events=("n_event_stages", lambda s: int((s >= 2).sum())),
+    )
+    sport_agg = df.groupby("discipline_name", as_index=False).agg(
+        events=("event_name", "nunique"),
+        stage_entries=("entry_key", "size"),
+        participants=("entry_key", "nunique"),
+        distinct_stages=("stage", "nunique"),
+    )
+    merged = sport_agg.merge(ev_summary, on="discipline_name", how="left").rename(
+        columns={"discipline_name": "sport"}
+    )
+    merged["avg_rounds_per_entry"] = (
+        merged["stage_entries"] / merged["participants"].clip(lower=1)
+    ).round(2)
+    return merged.sort_values(
+        ["avg_rounds_per_entry", "stage_entries"], ascending=[False, False]
+    ).reset_index(drop=True)

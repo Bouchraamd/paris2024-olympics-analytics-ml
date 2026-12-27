@@ -368,9 +368,106 @@ def evaluate_holdout(
         holdout_metrics["models"][model_name] = {
             "metrics_at_05": compute_classification_metrics(y_te, te_prob, threshold=0.5),
             "metrics_at_cv_threshold": compute_classification_metrics(y_te, te_prob, threshold=thresh),
+            "subgroup_metrics": compute_subgroup_metrics(holdout_df, te_prob, threshold=thresh),
         }
 
     return holdout_metrics, fitted_models
+
+
+def _classify_sport_pool(n_events: float) -> str:
+    """Bucket sports by pre-Games medal pool size."""
+    if n_events <= 2:
+        return "Small Pool (1-2 events)"
+    if n_events <= 10:
+        return "Medium Pool (3-10 events)"
+    return "Large Pool (>10 events)"
+
+
+def compute_subgroup_metrics(
+    df_eval: pd.DataFrame,
+    probs: np.ndarray | Sequence[float],
+    threshold: float = 0.26,
+) -> dict[str, list[dict[str, Any]]]:
+    """Compute imbalance-aware classification metrics sliced by continent and sport pool size."""
+    y_all = df_eval[TARGET_COLUMN].to_numpy(dtype=int)
+    p_all = np.clip(np.asarray(probs, dtype=float), 1e-7, 1.0 - 1e-7)
+
+    def _slice_table(group_series: pd.Series) -> list[dict[str, Any]]:
+        rows: list[dict[str, Any]] = []
+        for grp_name, idx in group_series.groupby(group_series, sort=True).groups.items():
+            pos_idx = df_eval.index.get_indexer(idx)
+            y_sub = y_all[pos_idx]
+            p_sub = p_all[pos_idx]
+            n_pos = int(y_sub.sum())
+            has_both = 0 < n_pos < len(y_sub)
+            preds = (p_sub >= threshold).astype(int)
+            rows.append(
+                {
+                    "subgroup": str(grp_name),
+                    "n_rows": int(len(y_sub)),
+                    "n_pos": n_pos,
+                    "pos_rate": round(float(y_sub.mean()), 4),
+                    "pr_auc": round(float(average_precision_score(y_sub, p_sub)), 4) if has_both else None,
+                    "roc_auc": round(float(roc_auc_score(y_sub, p_sub)), 4) if has_both else None,
+                    "brier_score": round(float(brier_score_loss(y_sub, p_sub)), 4),
+                    "f1": round(float(f1_score(y_sub, preds, zero_division=0)), 4),
+                }
+            )
+        return sorted(rows, key=lambda r: r["n_rows"], reverse=True)
+
+    work = df_eval.reset_index(drop=True)
+    sport_pool = work["sport_n_events"].apply(_classify_sport_pool) if "sport_n_events" in work.columns else pd.Series(["All"] * len(work))
+    return {
+        "by_continent": _slice_table(work["continent"].astype(str)),
+        "by_sport_pool": _slice_table(sport_pool),
+    }
+
+
+def compute_oof_classification_audit(
+    df: pd.DataFrame,
+    feature_cols: Sequence[str] = PRIMARY_FEATURES,
+    oof_thresholds: dict[str, float] | None = None,
+    cfg: MLConfig = DEFAULT_ML_CONFIG,
+) -> dict[str, Any]:
+    """Generate strict country-grouped OOF probabilities across all 2,059 delegations."""
+    X_all, y_all = prepare_features(df, feature_columns=feature_cols, allow_ablation=False)
+    assert y_all is not None
+    groups = df[cfg.group_column].astype(str)
+    splitter = StratifiedGroupKFold(
+        n_splits=cfg.n_cv_folds, shuffle=True, random_state=cfg.random_state
+    )
+    splits = list(splitter.split(X_all, y_all, groups=groups))
+
+    fold_estimators: dict[str, list[Any]] = {}
+    oof_probs_map: dict[str, np.ndarray] = {}
+    oof_subgroups: dict[str, Any] = {}
+
+    for model_name in ("logistic_regression", "hist_gradient_boosting"):
+        oof_p = np.zeros(len(df), dtype=float)
+        ests: list[Any] = []
+        for tr_idx, va_idx in splits:
+            assert_group_isolation(df.iloc[tr_idx], df.iloc[va_idx], group_col=cfg.group_column)
+            est = fit_model_for_split(
+                model_name=model_name,
+                X_train=X_all.iloc[tr_idx],
+                y_train=y_all.iloc[tr_idx],
+                groups_train=groups.iloc[tr_idx],
+                feature_cols=feature_cols,
+                cfg=cfg,
+                calibrate_hgb=True,
+            )
+            oof_p[va_idx] = est.predict_proba(X_all.iloc[va_idx])[:, 1]
+            ests.append(est)
+        fold_estimators[model_name] = ests
+        oof_probs_map[model_name] = oof_p
+        thr = float((oof_thresholds or {}).get(model_name, 0.26))
+        oof_subgroups[model_name] = compute_subgroup_metrics(df, oof_p, threshold=thr)
+
+    return {
+        "oof_probs": oof_probs_map,
+        "oof_subgroups": oof_subgroups,
+        "fold_estimators": fold_estimators,
+    }
 
 
 def aggregate_encoded_contributions(

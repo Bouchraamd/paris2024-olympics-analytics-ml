@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-27T12:37:40.271152+00:00",
+  "generated_at_utc": "2026-12-27T16:46:24.444943+00:00",
   "config": {
     "problem_name": "paris2024_noc_sport_medal_classification",
     "task_type": "classification",
@@ -1092,6 +1092,102 @@
               0.2379
             ]
           }
+        },
+        "subgroup_metrics": {
+          "by_continent": [
+            {
+              "subgroup": "Europe",
+              "n_rows": 152,
+              "n_pos": 29,
+              "pos_rate": 0.1908,
+              "pr_auc": 0.1908,
+              "roc_auc": 0.5,
+              "brier_score": 0.1566,
+              "f1": 0.0
+            },
+            {
+              "subgroup": "Africa",
+              "n_rows": 84,
+              "n_pos": 8,
+              "pos_rate": 0.0952,
+              "pr_auc": 0.0952,
+              "roc_auc": 0.5,
+              "brier_score": 0.1065,
+              "f1": 0.0
+            },
+            {
+              "subgroup": "North America",
+              "n_rows": 72,
+              "n_pos": 37,
+              "pos_rate": 0.5139,
+              "pr_auc": 0.5139,
+              "roc_auc": 0.5,
+              "brier_score": 0.326,
+              "f1": 0.0
+            },
+            {
+              "subgroup": "Oceania",
+              "n_rows": 50,
+              "n_pos": 20,
+              "pos_rate": 0.4,
+              "pr_auc": 0.4,
+              "roc_auc": 0.5,
+              "brier_score": 0.2663,
+              "f1": 0.0
+            },
+            {
+              "subgroup": "Asia",
+              "n_rows": 23,
+              "n_pos": 2,
+              "pos_rate": 0.087,
+              "pr_auc": 0.087,
+              "roc_auc": 0.5,
+              "brier_score": 0.1022,
+              "f1": 0.0
+            },
+            {
+              "subgroup": "South America",
+              "n_rows": 22,
+              "n_pos": 0,
+              "pos_rate": 0.0,
+              "pr_auc": null,
+              "roc_auc": null,
+              "brier_score": 0.0566,
+              "f1": 0.0
+            }
+          ],
+          "by_sport_pool": [
+            {
+              "subgroup": "Large Pool (>10 events)",
+              "n_rows": 182,
+              "n_pos": 43,
+              "pos_rate": 0.2363,
+              "pr_auc": 0.2363,
+              "roc_auc": 0.5,
+              "brier_score": 0.1804,
+              "f1": 0.0
+            },
+            {
+              "subgroup": "Medium Pool (3-10 events)",
+              "n_rows": 144,
+              "n_pos": 30,
+              "pos_rate": 0.2083,
+              "pr_auc": 0.2083,
+              "roc_auc": 0.5,
+              "brier_score": 0.1658,
+              "f1": 0.0
+            },
+            {
+              "subgroup": "Small Pool (1-2 events)",
+              "n_rows": 77,
+              "n_pos": 23,
+              "pos_rate": 0.2987,
+              "pr_auc": 0.2987,
+              "roc_auc": 0.5,
+              "brier_score": 0.2132,
+              "f1": 0.0
+            }
+          ]
         }
       },
       "logistic_regression": {
@@ -1172,6 +1268,102 @@
               0.7304
             ]
           }
+        },
+        "subgroup_metrics": {
+          "by_continent": [
+            {
+              "subgroup": "Europe",
+              "n_rows": 152,
+              "n_pos": 29,
+              "pos_rate": 0.1908,
+              "pr_auc": 0.5781,
+              "roc_auc": 0.8545,
+              "brier_score": 0.1134,
+              "f1": 0.6
+            },
+            {
+              "subgroup": "Africa",
+              "n_rows": 84,
+              "n_pos": 8,
+              "pos_rate": 0.0952,
+              "pr_auc": 0.4016,
+              "roc_auc": 0.8618,
+              "brier_score": 0.073,
+              "f1": 0.4286
+            },
+            {
+              "subgroup": "North America",
+              "n_rows": 72,
+              "n_pos": 37,
+              "pos_rate": 0.5139,
+              "pr_auc": 0.9431,
+              "roc_auc": 0.9405,
+              "brier_score": 0.1362,
+              "f1": 0.8861
+            },
+            {
+              "subgroup": "Oceania",
+              "n_rows": 50,
+              "n_pos": 20,
+              "pos_rate": 0.4,
+              "pr_auc": 0.747,
+              "roc_auc": 0.8133,
+              "brier_score": 0.1719,
+              "f1": 0.6531
+            },
+            {
+              "subgroup": "Asia",
+              "n_rows": 23,
+              "n_pos": 2,
+              "pos_rate": 0.087,
+              "pr_auc": 0.325,
+              "roc_auc": 0.8571,
+              "brier_score": 0.0713,
+              "f1": 0.0
+            },
+            {
+              "subgroup": "South America",
+              "n_rows": 22,
+              "n_pos": 0,
+              "pos_rate": 0.0,
+              "pr_auc": null,
+              "roc_auc": null,
+              "brier_score": 0.0293,
+              "f1": 0.0
+            }
+          ],
+          "by_sport_pool": [
+            {
+              "subgroup": "Large Pool (>10 events)",
+              "n_rows": 182,
+              "n_pos": 43,
+              "pos_rate": 0.2363,
+              "pr_auc": 0.8199,
+              "roc_auc": 0.9167,
+              "brier_score": 0.0915,
+              "f1": 0.7071
+            },
+            {
+              "subgroup": "Medium Pool (3-10 events)",
+              "n_rows": 144,
+              "n_pos": 30,
+              "pos_rate": 0.2083,
+              "pr_auc": 0.8284,
+              "roc_auc": 0.9488,
+              "brier_score": 0.0881,
+              "f1": 0.7671
+            },
+            {
+              "subgroup": "Small Pool (1-2 events)",
+              "n_rows": 77,
+              "n_pos": 23,
+              "pos_rate": 0.2987,
+              "pr_auc": 0.4728,
+              "roc_auc": 0.7246,
+              "brier_score": 0.1911,
+              "f1": 0.5263
+            }
+          ]
         }
       },
       "hist_gradient_boosting": {
@@ -1252,8 +1444,318 @@
               0.6675
             ]
           }
+        },
+        "subgroup_metrics": {
+          "by_continent": [
+            {
+              "subgroup": "Europe",
+              "n_rows": 152,
+              "n_pos": 29,
+              "pos_rate": 0.1908,
+              "pr_auc": 0.6545,
+              "roc_auc": 0.8612,
+              "brier_score": 0.1078,
+              "f1": 0.5833
+            },
+            {
+              "subgroup": "Africa",
+              "n_rows": 84,
+              "n_pos": 8,
+              "pos_rate": 0.0952,
+              "pr_auc": 0.4399,
+              "roc_auc": 0.8701,
+              "brier_score": 0.0683,
+              "f1": 0.5
+            },
+            {
+              "subgroup": "North America",
+              "n_rows": 72,
+              "n_pos": 37,
+              "pos_rate": 0.5139,
+              "pr_auc": 0.9411,
+              "roc_auc": 0.9398,
+              "brier_score": 0.1318,
+              "f1": 0.8889
+            },
+            {
+              "subgroup": "Oceania",
+              "n_rows": 50,
+              "n_pos": 20,
+              "pos_rate": 0.4,
+              "pr_auc": 0.8624,
+              "roc_auc": 0.89,
+              "brier_score": 0.1436,
+              "f1": 0.717
+            },
+            {
+              "subgroup": "Asia",
+              "n_rows": 23,
+              "n_pos": 2,
+              "pos_rate": 0.087,
+              "pr_auc": 0.45,
+              "roc_auc": 0.9048,
+              "brier_score": 0.0611,
+              "f1": 0.4
+            },
+            {
+              "subgroup": "South America",
+              "n_rows": 22,
+              "n_pos": 0,
+              "pos_rate": 0.0,
+              "pr_auc": null,
+              "roc_auc": null,
+              "brier_score": 0.049,
+              "f1": 0.0
+            }
+          ],
+          "by_sport_pool": [
+            {
+              "subgroup": "Large Pool (>10 events)",
+              "n_rows": 182,
+              "n_pos": 43,
+              "pos_rate": 0.2363,
+              "pr_auc": 0.8246,
+              "roc_auc": 0.9205,
+              "brier_score": 0.0922,
+              "f1": 0.7216
+            },
+            {
+              "subgroup": "Medium Pool (3-10 events)",
+              "n_rows": 144,
+              "n_pos": 30,
+              "pos_rate": 0.2083,
+              "pr_auc": 0.8395,
+              "roc_auc": 0.9491,
+              "brier_score": 0.0831,
+              "f1": 0.7568
+            },
+            {
+              "subgroup": "Small Pool (1-2 events)",
+              "n_rows": 77,
+              "n_pos": 23,
+              "pos_rate": 0.2987,
+              "pr_auc": 0.6269,
+              "roc_auc": 0.7963,
+              "brier_score": 0.1626,
+              "f1": 0.6
+            }
+          ]
         }
       }
+    }
+  },
+  "oof_subgroup_metrics": {
+    "logistic_regression": {
+      "by_continent": [
+        {
+          "subgroup": "Europe",
+          "n_rows": 739,
+          "n_pos": 225,
+          "pos_rate": 0.3045,
+          "pr_auc": 0.65,
+          "roc_auc": 0.813,
+          "brier_score": 0.1598,
+          "f1": 0.6314
+        },
+        {
+          "subgroup": "Asia",
+          "n_rows": 480,
+          "n_pos": 119,
+          "pos_rate": 0.2479,
+          "pr_auc": 0.6987,
+          "roc_auc": 0.888,
+          "brier_score": 0.1167,
+          "f1": 0.6712
+        },
+        {
+          "subgroup": "Africa",
+          "n_rows": 289,
+          "n_pos": 21,
+          "pos_rate": 0.0727,
+          "pr_auc": 0.4897,
+          "roc_auc": 0.8925,
+          "brier_score": 0.0508,
+          "f1": 0.4762
+        },
+        {
+          "subgroup": "North America",
+          "n_rows": 239,
+          "n_pos": 67,
+          "pos_rate": 0.2803,
+          "pr_auc": 0.7118,
+          "roc_auc": 0.8601,
+          "brier_score": 0.1311,
+          "f1": 0.6829
+        },
+        {
+          "subgroup": "South America",
+          "n_rows": 167,
+          "n_pos": 23,
+          "pos_rate": 0.1377,
+          "pr_auc": 0.5766,
+          "roc_auc": 0.8753,
+          "brier_score": 0.0851,
+          "f1": 0.56
+        },
+        {
+          "subgroup": "Oceania",
+          "n_rows": 122,
+          "n_pos": 30,
+          "pos_rate": 0.2459,
+          "pr_auc": 0.7412,
+          "roc_auc": 0.9025,
+          "brier_score": 0.1094,
+          "f1": 0.6571
+        },
+        {
+          "subgroup": "Unmapped",
+          "n_rows": 23,
+          "n_pos": 5,
+          "pos_rate": 0.2174,
+          "pr_auc": 0.2905,
+          "roc_auc": 0.5778,
+          "brier_score": 0.1813,
+          "f1": 0.2
+        }
+      ],
+      "by_sport_pool": [
+        {
+          "subgroup": "Large Pool (>10 events)",
+          "n_rows": 928,
+          "n_pos": 223,
+          "pos_rate": 0.2403,
+          "pr_auc": 0.7627,
+          "roc_auc": 0.9028,
+          "brier_score": 0.1037,
+          "f1": 0.6874
+        },
+        {
+          "subgroup": "Medium Pool (3-10 events)",
+          "n_rows": 707,
+          "n_pos": 162,
+          "pos_rate": 0.2291,
+          "pr_auc": 0.6365,
+          "roc_auc": 0.8853,
+          "brier_score": 0.1174,
+          "f1": 0.6584
+        },
+        {
+          "subgroup": "Small Pool (1-2 events)",
+          "n_rows": 424,
+          "n_pos": 105,
+          "pos_rate": 0.2476,
+          "pr_auc": 0.4163,
+          "roc_auc": 0.7335,
+          "brier_score": 0.1714,
+          "f1": 0.5161
+        }
+      ]
+    },
+    "hist_gradient_boosting": {
+      "by_continent": [
+        {
+          "subgroup": "Europe",
+          "n_rows": 739,
+          "n_pos": 225,
+          "pos_rate": 0.3045,
+          "pr_auc": 0.6112,
+          "roc_auc": 0.8028,
+          "brier_score": 0.1624,
+          "f1": 0.6211
+        },
+        {
+          "subgroup": "Asia",
+          "n_rows": 480,
+          "n_pos": 119,
+          "pos_rate": 0.2479,
+          "pr_auc": 0.7365,
+          "roc_auc": 0.9025,
+          "brier_score": 0.1065,
+          "f1": 0.7174
+        },
+        {
+          "subgroup": "Africa",
+          "n_rows": 289,
+          "n_pos": 21,
+          "pos_rate": 0.0727,
+          "pr_auc": 0.4443,
+          "roc_auc": 0.8953,
+          "brier_score": 0.0513,
+          "f1": 0.4783
+        },
+        {
+          "subgroup": "North America",
+          "n_rows": 239,
+          "n_pos": 67,
+          "pos_rate": 0.2803,
+          "pr_auc": 0.7149,
+          "roc_auc": 0.8674,
+          "brier_score": 0.1258,
+          "f1": 0.7237
+        },
+        {
+          "subgroup": "South America",
+          "n_rows": 167,
+          "n_pos": 23,
+          "pos_rate": 0.1377,
+          "pr_auc": 0.5257,
+          "roc_auc": 0.8508,
+          "brier_score": 0.0936,
+          "f1": 0.5246
+        },
+        {
+          "subgroup": "Oceania",
+          "n_rows": 122,
+          "n_pos": 30,
+          "pos_rate": 0.2459,
+          "pr_auc": 0.8339,
+          "roc_auc": 0.9312,
+          "brier_score": 0.0976,
+          "f1": 0.6923
+        },
+        {
+          "subgroup": "Unmapped",
+          "n_rows": 23,
+          "n_pos": 5,
+          "pos_rate": 0.2174,
+          "pr_auc": 0.2721,
+          "roc_auc": 0.5778,
+          "brier_score": 0.1936,
+          "f1": 0.0
+        }
+      ],
+      "by_sport_pool": [
+        {
+          "subgroup": "Large Pool (>10 events)",
+          "n_rows": 928,
+          "n_pos": 223,
+          "pos_rate": 0.2403,
+          "pr_auc": 0.7415,
+          "roc_auc": 0.8949,
+          "brier_score": 0.1058,
+          "f1": 0.6925
+        },
+        {
+          "subgroup": "Medium Pool (3-10 events)",
+          "n_rows": 707,
+          "n_pos": 162,
+          "pos_rate": 0.2291,
+          "pr_auc": 0.598,
+          "roc_auc": 0.8817,
+          "brier_score": 0.1184,
+          "f1": 0.6513
+        },
+        {
+          "subgroup": "Small Pool (1-2 events)",
+          "n_rows": 424,
+          "n_pos": 105,
+          "pos_rate": 0.2476,
+          "pr_auc": 0.4934,
+          "roc_auc": 0.7639,
+          "brier_score": 0.1559,
+          "f1": 0.5469
+        }
+      ]
     }
   },
   "ablation_n_unique_events_entered": {
@@ -2286,6 +2788,102 @@
                 0.2379
               ]
             }
+          },
+          "subgroup_metrics": {
+            "by_continent": [
+              {
+                "subgroup": "Europe",
+                "n_rows": 152,
+                "n_pos": 29,
+                "pos_rate": 0.1908,
+                "pr_auc": 0.1908,
+                "roc_auc": 0.5,
+                "brier_score": 0.1566,
+                "f1": 0.0
+              },
+              {
+                "subgroup": "Africa",
+                "n_rows": 84,
+                "n_pos": 8,
+                "pos_rate": 0.0952,
+                "pr_auc": 0.0952,
+                "roc_auc": 0.5,
+                "brier_score": 0.1065,
+                "f1": 0.0
+              },
+              {
+                "subgroup": "North America",
+                "n_rows": 72,
+                "n_pos": 37,
+                "pos_rate": 0.5139,
+                "pr_auc": 0.5139,
+                "roc_auc": 0.5,
+                "brier_score": 0.326,
+                "f1": 0.0
+              },
+              {
+                "subgroup": "Oceania",
+                "n_rows": 50,
+                "n_pos": 20,
+                "pos_rate": 0.4,
+                "pr_auc": 0.4,
+                "roc_auc": 0.5,
+                "brier_score": 0.2663,
+                "f1": 0.0
+              },
+              {
+                "subgroup": "Asia",
+                "n_rows": 23,
+                "n_pos": 2,
+                "pos_rate": 0.087,
+                "pr_auc": 0.087,
+                "roc_auc": 0.5,
+                "brier_score": 0.1022,
+                "f1": 0.0
+              },
+              {
+                "subgroup": "South America",
+                "n_rows": 22,
+                "n_pos": 0,
+                "pos_rate": 0.0,
+                "pr_auc": null,
+                "roc_auc": null,
+                "brier_score": 0.0566,
+                "f1": 0.0
+              }
+            ],
+            "by_sport_pool": [
+              {
+                "subgroup": "Large Pool (>10 events)",
+                "n_rows": 182,
+                "n_pos": 43,
+                "pos_rate": 0.2363,
+                "pr_auc": 0.2363,
+                "roc_auc": 0.5,
+                "brier_score": 0.1804,
+                "f1": 0.0
+              },
+              {
+                "subgroup": "Medium Pool (3-10 events)",
+                "n_rows": 144,
+                "n_pos": 30,
+                "pos_rate": 0.2083,
+                "pr_auc": 0.2083,
+                "roc_auc": 0.5,
+                "brier_score": 0.1658,
+                "f1": 0.0
+              },
+              {
+                "subgroup": "Small Pool (1-2 events)",
+                "n_rows": 77,
+                "n_pos": 23,
+                "pos_rate": 0.2987,
+                "pr_auc": 0.2987,
+                "roc_auc": 0.5,
+                "brier_score": 0.2132,
+                "f1": 0.0
+              }
+            ]
           }
         },
         "logistic_regression": {
@@ -2366,6 +2964,102 @@
                 0.7475
               ]
             }
+          },
+          "subgroup_metrics": {
+            "by_continent": [
+              {
+                "subgroup": "Europe",
+                "n_rows": 152,
+                "n_pos": 29,
+                "pos_rate": 0.1908,
+                "pr_auc": 0.6361,
+                "roc_auc": 0.8576,
+                "brier_score": 0.1085,
+                "f1": 0.5823
+              },
+              {
+                "subgroup": "Africa",
+                "n_rows": 84,
+                "n_pos": 8,
+                "pos_rate": 0.0952,
+                "pr_auc": 0.4291,
+                "roc_auc": 0.8832,
+                "brier_score": 0.0719,
+                "f1": 0.5333
+              },
+              {
+                "subgroup": "North America",
+                "n_rows": 72,
+                "n_pos": 37,
+                "pos_rate": 0.5139,
+                "pr_auc": 0.9528,
+                "roc_auc": 0.9506,
+                "brier_score": 0.1343,
+                "f1": 0.8642
+              },
+              {
+                "subgroup": "Oceania",
+                "n_rows": 50,
+                "n_pos": 20,
+                "pos_rate": 0.4,
+                "pr_auc": 0.795,
+                "roc_auc": 0.8367,
+                "brier_score": 0.162,
+                "f1": 0.6809
+              },
+              {
+                "subgroup": "Asia",
+                "n_rows": 23,
+                "n_pos": 2,
+                "pos_rate": 0.087,
+                "pr_auc": 0.4167,
+                "roc_auc": 0.9048,
+                "brier_score": 0.0686,
+                "f1": 0.4
+              },
+              {
+                "subgroup": "South America",
+                "n_rows": 22,
+                "n_pos": 0,
+                "pos_rate": 0.0,
+                "pr_auc": null,
+                "roc_auc": null,
+                "brier_score": 0.0358,
+                "f1": 0.0
+              }
+            ],
+            "by_sport_pool": [
+              {
+                "subgroup": "Large Pool (>10 events)",
+                "n_rows": 182,
+                "n_pos": 43,
+                "pos_rate": 0.2363,
+                "pr_auc": 0.8298,
+                "roc_auc": 0.9247,
+                "brier_score": 0.0883,
+                "f1": 0.7368
+              },
+              {
+                "subgroup": "Medium Pool (3-10 events)",
+                "n_rows": 144,
+                "n_pos": 30,
+                "pos_rate": 0.2083,
+                "pr_auc": 0.7998,
+                "roc_auc": 0.9471,
+                "brier_score": 0.0857,
+                "f1": 0.75
+              },
+              {
+                "subgroup": "Small Pool (1-2 events)",
+                "n_rows": 77,
+                "n_pos": 23,
+                "pos_rate": 0.2987,
+                "pr_auc": 0.4766,
+                "roc_auc": 0.7351,
+                "brier_score": 0.1852,
+                "f1": 0.5397
+              }
+            ]
           }
         },
         "hist_gradient_boosting": {
@@ -2446,6 +3140,102 @@
                 0.6788
               ]
             }
+          },
+          "subgroup_metrics": {
+            "by_continent": [
+              {
+                "subgroup": "Europe",
+                "n_rows": 152,
+                "n_pos": 29,
+                "pos_rate": 0.1908,
+                "pr_auc": 0.65,
+                "roc_auc": 0.8553,
+                "brier_score": 0.1058,
+                "f1": 0.5789
+              },
+              {
+                "subgroup": "Africa",
+                "n_rows": 84,
+                "n_pos": 8,
+                "pos_rate": 0.0952,
+                "pr_auc": 0.5184,
+                "roc_auc": 0.8865,
+                "brier_score": 0.0657,
+                "f1": 0.625
+              },
+              {
+                "subgroup": "North America",
+                "n_rows": 72,
+                "n_pos": 37,
+                "pos_rate": 0.5139,
+                "pr_auc": 0.9484,
+                "roc_auc": 0.9459,
+                "brier_score": 0.1312,
+                "f1": 0.8889
+              },
+              {
+                "subgroup": "Oceania",
+                "n_rows": 50,
+                "n_pos": 20,
+                "pos_rate": 0.4,
+                "pr_auc": 0.8634,
+                "roc_auc": 0.885,
+                "brier_score": 0.1441,
+                "f1": 0.7037
+              },
+              {
+                "subgroup": "Asia",
+                "n_rows": 23,
+                "n_pos": 2,
+                "pos_rate": 0.087,
+                "pr_auc": 0.45,
+                "roc_auc": 0.9048,
+                "brier_score": 0.062,
+                "f1": 0.3333
+              },
+              {
+                "subgroup": "South America",
+                "n_rows": 22,
+                "n_pos": 0,
+                "pos_rate": 0.0,
+                "pr_auc": null,
+                "roc_auc": null,
+                "brier_score": 0.0473,
+                "f1": 0.0
+              }
+            ],
+            "by_sport_pool": [
+              {
+                "subgroup": "Large Pool (>10 events)",
+                "n_rows": 182,
+                "n_pos": 43,
+                "pos_rate": 0.2363,
+                "pr_auc": 0.834,
+                "roc_auc": 0.9264,
+                "brier_score": 0.0889,
+                "f1": 0.7273
+              },
+              {
+                "subgroup": "Medium Pool (3-10 events)",
+                "n_rows": 144,
+                "n_pos": 30,
+                "pos_rate": 0.2083,
+                "pr_auc": 0.8388,
+                "roc_auc": 0.948,
+                "brier_score": 0.0836,
+                "f1": 0.7368
+              },
+              {
+                "subgroup": "Small Pool (1-2 events)",
+                "n_rows": 77,
+                "n_pos": 23,
+                "pos_rate": 0.2987,
+                "pr_auc": 0.641,
+                "roc_auc": 0.8003,
+                "brier_score": 0.1625,
+                "f1": 0.623
+              }
+            ]
           }
         }
       }
@@ -3591,5 +4381,5 @@
   "selected_model_name": "logistic_regression",
   "selected_threshold": 0.26,
   "wandb_mode": "online",
-  "experiment_group": "noc-sport-20261227-123717"
+  "experiment_group": "noc-sport-20261227-164539"
 }

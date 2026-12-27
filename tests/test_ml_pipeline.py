@@ -547,3 +547,64 @@ def test_calibrated_hgb_thresholds_sport_n_events_and_sweep_config() -> None:
     assert "logreg_c" not in HGB_SWEEP_CONFIG["parameters"]
     assert "max_depth" not in LOGREG_SWEEP_CONFIG["parameters"]
     assert SWEEP_CONFIG == HGB_SWEEP_CONFIG
+
+
+def test_ci_offline_guards_and_conformal_math() -> None:
+    """Self-contained CI check requiring zero raw Kaggle CSVs."""
+    from src.ml.config import FORBIDDEN_LEAKAGE_COLUMNS, PRIMARY_FEATURES
+    from src.ml.features import assert_no_leakage_columns
+    from src.ml.regression import (
+        apply_conformal_interval,
+        compute_mondrian_conformal_quantiles,
+    )
+
+    assert len(PRIMARY_FEATURES) == 10
+    for leaked_col in ("country_code", "n_medals", "won_medal", "rank", "result_WLT"):
+        assert leaked_col in FORBIDDEN_LEAKAGE_COLUMNS
+        with pytest.raises(ValueError):
+            assert_no_leakage_columns([*PRIMARY_FEATURES, leaked_col])
+
+    y_true = np.array([0.0] * 30 + [1.0, 2.0, 3.0, 4.0, 5.0])
+    y_pred = np.array([0.05] * 30 + [1.2, 1.8, 2.5, 3.1, 4.0])
+    q_cfg = compute_mondrian_conformal_quantiles(y_true, y_pred, alpha=0.20)
+    lo, hi = apply_conformal_interval(2.0, q_cfg)
+    assert 0.0 <= lo <= 2.0 <= hi
+
+
+def test_subgroup_slices_conformal_intervals_and_sensitivity_ui() -> None:
+    from src.ml.regression import load_regression_bundle, predict_expected_medals
+    from src.tabs import ml_tab
+
+    bundle, _ = load_model_bundle(auto_train_if_missing=False)
+    assert "cv_fold_models" in bundle
+    assert "oof_subgroup_metrics" in bundle["report"]
+
+    reg_bundle, _ = load_regression_bundle(auto_train_if_missing=False)
+    assert "conformal_quantiles" in reg_bundle
+    assert "oof_residual_audit" in reg_bundle["report"]
+
+    payload = {
+        "discipline": "Swimming",
+        "continent": "Europe",
+        "is_host": 1,
+        "n_athletes": 29,
+        "noc_total_athletes": 592,
+        "noc_n_sports": 45,
+        "pct_female": 0.448,
+        "mean_age": 24.9,
+        "std_age": 3.99,
+    }
+    cls_res = predict_with_explanation(payload, auto_train_if_missing=False)
+    reg_res = predict_expected_medals(payload, auto_train_if_missing=False)
+    assert cls_res.prob_low is not None and cls_res.prob_high is not None
+    assert cls_res.prob_low <= cls_res.probability <= cls_res.prob_high
+    assert 0.0 <= reg_res.interval_low <= reg_res.expected_medals <= reg_res.interval_high
+
+    sens_fig = ml_tab._build_sensitivity_chart(payload, model_choice="logistic_regression")
+    assert len(sens_fig.data) == 2
+
+    sub_df = ml_tab._build_subgroup_table(bundle["report"], "logistic_regression")
+    over_df, noc_eff_df = ml_tab._build_residual_tables(reg_bundle["report"])
+    assert not sub_df.empty
+    assert len(over_df) == 10
+    assert len(noc_eff_df) == 10

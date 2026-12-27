@@ -10,13 +10,14 @@ from typing import Any
 import gradio as gr
 import pandas as pd
 import plotly.graph_objects as go
+from plotly.subplots import make_subplots
 
-from src.ml.config import SCOPE_DISCLAIMER
+from src.ml.config import PRIMARY_FEATURES, SCOPE_DISCLAIMER
 from src.ml.features import get_sport_event_counts
-from src.ml.predict import load_model_bundle, predict_with_explanation
+from src.ml.predict import _validate_and_frame_inputs, load_model_bundle, predict_with_explanation
 from src.ml.regression import REGRESSION_MODELS, load_regression_bundle, predict_expected_medals
 from src.monitoring.wandb_logger import WandbInferenceLogger
-from src.tabs.ui_theme import apply_editorial_layout
+from src.tabs.ui_theme import PALETTE, apply_editorial_layout
 from src.tabs.visual_assets import render_flag_svg, render_sport_icon_svg
 
 
@@ -68,7 +69,8 @@ def _build_explanation_chart(
     min_v = min([0.0, *values])
     max_v = max([0.0, *values])
     span = max(max_v - min_v, 0.4)
-    x_pad = 0.24 * span
+    right_pad = 0.24 * span
+    left_pad = max(0.24 * span, 0.34 * span if min_v < 0 else 0.12 * span)
 
     fig = go.Figure(
         go.Bar(
@@ -99,10 +101,142 @@ def _build_explanation_chart(
         fig,
         height=370,
         show_legend=False,
-        margin={"l": 175, "r": 36, "t": 62, "b": 54},
+        margin={"l": 195, "r": 42, "t": 62, "b": 54},
     )
-    fig.update_xaxes(range=[min_v - x_pad, max_v + x_pad])
+    fig.update_xaxes(range=[min_v - left_pad, max_v + right_pad])
     return fig
+
+
+def _build_sensitivity_chart(
+    inputs: dict[str, Any],
+    model_choice: str,
+) -> go.Figure:
+    """Plot how predicted probability and expected count scale across delegation sizes."""
+    bundle, _ = load_model_bundle(auto_train_if_missing=True)
+    reg_bundle, _ = load_regression_bundle(auto_train_if_missing=True)
+
+    chosen = model_choice or bundle.get("selected_model_name", "logistic_regression")
+    if chosen == "hist_gradient_boosting":
+        clf = bundle.get("serving_hgb_calibrated") or bundle["selected_model"]
+    else:
+        clf = bundle.get("serving_logreg") or bundle["selected_model"]
+    reg = reg_bundle["selected_model"]
+
+    cur_n = max(1, int(inputs["n_athletes"]))
+    cur_tot = max(cur_n, int(inputs["noc_total_athletes"]))
+    max_sweep = max(60, min(125, cur_n + 20))
+    grid = sorted({1, 2, 4, 8, 12, 18, 25, 35, 50, max_sweep, cur_n})
+
+    rows = []
+    for n_val in grid:
+        row_in = {
+            **inputs,
+            "n_athletes": n_val,
+            "noc_total_athletes": max(cur_tot, n_val),
+            "std_age": 0.0 if n_val == 1 else float(inputs["std_age"]),
+        }
+        rows.append(_validate_and_frame_inputs(row_in, sport_event_counts=bundle.get("sport_event_counts")))
+    sweep_df = pd.concat(rows, ignore_index=True)[list(PRIMARY_FEATURES)]
+
+    probs_pct = [float(p) * 100.0 for p in clf.predict_proba(sweep_df)[:, 1]]
+    exp_counts = [max(0.0, float(c)) for c in reg.predict(sweep_df)]
+
+    fig = make_subplots(specs=[[{"secondary_y": True}]])
+    fig.add_trace(
+        go.Scatter(
+            x=grid,
+            y=probs_pct,
+            mode="lines+markers",
+            name="Medal Chance (%)",
+            line={"color": PALETTE["teal"], "width": 2.5},
+            marker={"size": 6},
+        ),
+        secondary_y=False,
+    )
+    fig.add_trace(
+        go.Scatter(
+            x=grid,
+            y=exp_counts,
+            mode="lines+markers",
+            name="Expected Medals",
+            line={"color": PALETTE["gold"], "width": 2.2, "dash": "dash"},
+            marker={"size": 6, "symbol": "diamond"},
+        ),
+        secondary_y=True,
+    )
+    fig.add_vline(
+        x=cur_n,
+        line_width=1.5,
+        line_dash="dot",
+        line_color=PALETTE["navy"],
+        annotation_text=f"Current: {cur_n}",
+        annotation_position="bottom left" if cur_n >= max_sweep * 0.55 else "bottom right",
+    )
+    fig.update_layout(
+        title=f"Sensitivity to Sport Delegation Size ({inputs['discipline']})",
+        xaxis_title="Athletes Entered in This Sport (n_athletes)",
+    )
+    fig.update_yaxes(title_text="Medal Chance (%)", range=[0, 105], secondary_y=False)
+    fig.update_yaxes(title_text="Expected Medals", secondary_y=True)
+    return apply_editorial_layout(
+        fig,
+        height=340,
+        legend_position="top",
+        margin={"t": 92, "l": 56, "r": 56, "b": 48},
+    )
+
+
+def _build_subgroup_table(report: dict[str, Any], model_name: str) -> pd.DataFrame:
+    """Format out-of-fold subgroup performance by continent and sport pool size."""
+    subgroups = report.get("oof_subgroup_metrics", {}).get(model_name, {})
+    rows: list[dict[str, Any]] = []
+    for dim_label, key in (("Continent", "by_continent"), ("Sport Pool", "by_sport_pool")):
+        for item in subgroups.get(key, []):
+            rows.append(
+                {
+                    "Slice Dimension": dim_label,
+                    "Subgroup": item.get("subgroup", ""),
+                    "Delegations": item.get("n_rows", 0),
+                    "Medalling": item.get("n_pos", 0),
+                    "Medal Rate": f"{item.get('pos_rate', 0.0):.1%}",
+                    "OOF PR-AUC": item["pr_auc"] if item.get("pr_auc") is not None else "N/A",
+                    "OOF ROC-AUC": item["roc_auc"] if item.get("roc_auc") is not None else "N/A",
+                    "OOF Brier": item.get("brier_score", 0.0),
+                    "OOF F1": item.get("f1", 0.0),
+                }
+            )
+    return pd.DataFrame(rows)
+
+
+def _build_residual_tables(reg_report: dict[str, Any]) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Format country-grouped OOF overperformers and underperformers."""
+    audit = reg_report.get("oof_residual_audit", {})
+    over_rows = [
+        {
+            "NOC": f"{r['country']} ({r['country_code']})",
+            "Sport": r["discipline"],
+            "Athletes": r["n_athletes"],
+            "Actual": r["actual_medals"],
+            "Expected (OOF)": r["oof_expected_medals"],
+            "Residual (+/-)": f"{r['residual']:+.2f}",
+        }
+        for r in audit.get("top_delegation_overperformers", [])
+    ]
+    noc_rows = [
+        {
+            "NOC": f"{r['country']} ({r['country_code']})",
+            "Continent": r["continent"],
+            "Sports": r["n_sports"],
+            "Actual Total": r["actual_medals"],
+            "Expected (OOF)": r["oof_expected_medals"],
+            "Net Residual": f"{r['net_residual']:+.2f}",
+        }
+        for r in (
+            audit.get("top_noc_overperformers", [])[:5]
+            + audit.get("top_noc_underperformers", [])[:5]
+        )
+    ]
+    return pd.DataFrame(over_rows), pd.DataFrame(noc_rows)
 
 
 def _build_comparison_table(report: dict[str, Any]) -> pd.DataFrame:
@@ -295,6 +429,20 @@ def format_prediction_summary_html(
         if discipline
         else ""
     )
+    prob_range_text = ""
+    if getattr(result, "prob_low", None) is not None and getattr(result, "prob_high", None) is not None:
+        prob_range_text = f" <span style='font-size:0.85rem;color:#475569;'>(5-fold range: {result.prob_low:.1%}–{result.prob_high:.1%})</span>"
+
+    interval_text = ""
+    interval_hi = getattr(reg_result, "interval_high", 0.0)
+    interval_lo = getattr(reg_result, "interval_low", 0.0)
+    interval_lvl = getattr(reg_result, "interval_level", 0.80)
+    if interval_hi > 0.0:
+        interval_text = (
+            f" · <strong>{interval_lvl:.0%} conformal interval:</strong> "
+            f"[{interval_lo:.2f}, {interval_hi:.2f}]"
+        )
+
     return (
         f"<div{seq_attr} style='padding:14px;border-radius:10px;background:{badge_bg};"
         f"border:1px solid {badge_border};'>"
@@ -304,14 +452,14 @@ def format_prediction_summary_html(
         f"<div style='font-size:1.35rem;font-weight:700;color:#0f172a;margin:4px 0;'>"
         f"{html.escape(friendly_outcome)}</div>"
         f"<div style='font-size:1rem;color:#1e293b;'>"
-        f"Chance of winning at least one medal: <strong>{result.probability:.1%}</strong>"
+        f"Chance of winning at least one medal: <strong>{result.probability:.1%}</strong>{prob_range_text}"
         f" &nbsp;|&nbsp; "
         f"Estimated medals: <strong>about {rounded_medals}</strong></div>"
         f"</div>"
         f"<span class='prediction-medal-badge' aria-hidden='true'>{neutral_medal_svg}</span>"
         f"</div>"
         f"<div style='font-size:0.84rem;color:#334155;margin-top:6px;'>"
-        f"Model estimate: <strong>{reg_result.expected_medals:.2f}</strong> medals on average. "
+        f"Model estimate: <strong>{reg_result.expected_medals:.2f}</strong> medals on average{interval_text}. "
         f"Actual medal counts are whole numbers; this is an estimate, not a guaranteed tally. "
         f"(<em>\"About {rounded_medals}\"</em> is a rounded presentation of the precise {reg_result.expected_medals:.2f} model output.)</div>"
         f"<div style='font-size:0.82rem;color:#475569;margin-top:4px;'>"
@@ -428,7 +576,7 @@ def build(sport_choices: list[str], noc_choices: list[str]) -> None:
         model_choice: str,
         explain_target: str,
         feedback: str,
-    ) -> tuple[str, float | None, float | None, go.Figure, dict[str, Any], str]:
+    ) -> tuple[str, float | None, float | None, go.Figure, go.Figure, dict[str, Any], str]:
         effective_std_age = 0.0 if int(n_athletes) == 1 else float(std_age)
         inputs = {
             "discipline": discipline,
@@ -452,7 +600,7 @@ def build(sport_choices: list[str], noc_choices: list[str]) -> None:
                 "border:1px solid #ef4444;color:#991b1b;'>"
                 f"<strong>Invalid Scenario Input:</strong> {html.escape(str(exc))}</div>"
             )
-            return err_html, None, None, go.Figure(), {}, f"Validation error: `{exc}`"
+            return err_html, None, None, go.Figure(), go.Figure(), {}, f"Validation error: `{exc}`"
         latency_ms = (time.perf_counter() - t0) * 1000.0
 
         logged_online = _INFERENCE_LOGGER.log_query(
@@ -485,6 +633,7 @@ def build(sport_choices: list[str], noc_choices: list[str]) -> None:
                 result.explanation_unit,
                 f"Medal Chances ({result.probability:.1%})",
             )
+        sens_fig = _build_sensitivity_chart(inputs, model_choice=model_choice)
         std_note = " · `std_age` auto-set to `0.0` (`n_athletes=1`)" if int(n_athletes) == 1 and float(std_age) > 0 else ""
         status_note = (
             f"Probability model: `{result.model_name}` · Count model: `{reg_result.model_name}` · "
@@ -496,6 +645,7 @@ def build(sport_choices: list[str], noc_choices: list[str]) -> None:
             result.probability,
             round(reg_result.expected_medals, 2),
             fig,
+            sens_fig,
             {
                 "probability_drivers": result.explanation,
                 "count_drivers": reg_result.explanation,
@@ -599,6 +749,7 @@ def build(sport_choices: list[str], noc_choices: list[str]) -> None:
                 label="Factor Chart Target",
             )
             expl_plot_out = gr.Plot(label="Key Factors", show_label=False)
+            sens_plot_out = gr.Plot(label="Delegation Size Sensitivity", show_label=False)
             expl_json_out = gr.JSON(label="Feature Breakdown")
             status_out = gr.Markdown()
 
@@ -638,13 +789,34 @@ def build(sport_choices: list[str], noc_choices: list[str]) -> None:
             label="Classifier for Probability Estimate (Technical Comparison)",
         )
         gr.DataFrame(value=_build_comparison_table(report), interactive=False)
+        conf_cov = reg_report.get("conformal_intervals", {}).get("holdout_coverage", {}).get(reg_selected, {})
+        conf_note = (
+            f" · 80% Mondrian conformal holdout coverage: `{conf_cov['empirical_coverage']:.1%}` "
+            f"(avg width `{conf_cov['mean_interval_width']:.2f}` medals)"
+            if conf_cov
+            else ""
+        )
         gr.Markdown(
-            f"**Count Regression Comparison (Target: `n_medals`, Selected on CV: `{reg_selected}`):** "
+            f"**Count Regression Comparison (Target: `n_medals`, Selected on CV: `{reg_selected}`{conf_note}):** "
             f"{reg_report.get('distribution_notes', '')}"
         )
         gr.DataFrame(value=_build_regression_table(reg_report), interactive=False)
         gr.Plot(value=_build_calibration_chart(report), show_label=False)
         gr.Plot(value=_build_global_importance_chart(report), show_label=False)
+        subgroup_df = _build_subgroup_table(report, selected_default)
+        if not subgroup_df.empty:
+            gr.Markdown(f"**Out-of-Fold Subgroup Slice Audit (`{selected_default}` across all 2,059 delegations):**")
+            gr.DataFrame(value=subgroup_df, interactive=False)
+        over_df, noc_eff_df = _build_residual_tables(reg_report)
+        if not over_df.empty:
+            gr.Markdown(
+                "**Out-of-Fold Error Analysis — Structural Overperformers & Underperformers:** "
+                "Positive residuals highlight delegations winning more medals than entry size & demographics predict "
+                "(e.g., national sport specialization, world rankings, or funding not present in `data/raw/`)."
+            )
+            with gr.Row():
+                gr.DataFrame(value=over_df, label="Top 10 Delegation Overperformers (OOF)", interactive=False)
+                gr.DataFrame(value=noc_eff_df, label="Top 5 Over- & Underperforming NOCs (OOF)", interactive=False)
 
     discipline_in.change(
         fn=lambda sp: int(sport_event_counts.get(sp, 1)),
@@ -695,6 +867,7 @@ def build(sport_choices: list[str], noc_choices: list[str]) -> None:
         prob_out,
         expected_medals_out,
         expl_plot_out,
+        sens_plot_out,
         expl_json_out,
         status_out,
     ]

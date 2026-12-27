@@ -730,8 +730,13 @@ PLOTLY_RESIZE_JS = """
     document.addEventListener(
         "click",
         (event) => {
-            if (event.target && event.target.closest && event.target.closest('[role="tab"]')) {
+            if (
+                event.target
+                && event.target.closest
+                && event.target.closest('[role="tab"], .accordion, [aria-expanded], button.label-wrap')
+            ) {
                 schedulePlotResize();
+                setTimeout(schedulePlotResize, 180);
             }
         },
         true
@@ -747,7 +752,7 @@ PLOTLY_RESIZE_JS = """
             }
         });
         const attachObservers = () => {
-            document.querySelectorAll('[role="tabpanel"], .tabitem').forEach((panel) => {
+            document.querySelectorAll('[role="tabpanel"], .tabitem, .accordion').forEach((panel) => {
                 ro.observe(panel);
             });
         };

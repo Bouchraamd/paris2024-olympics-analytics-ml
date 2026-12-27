@@ -227,3 +227,15 @@ def test_results_files_inventory_schemas_and_joins() -> None:
 
     medals_codes = set(load_medals()["code"].astype(str))
     assert medals_codes.issubset(set(all_res["participant_code"].astype(str)))
+
+    from src.data_loader import load_sport_results_summary
+
+    res_summary = load_sport_results_summary()
+    assert len(res_summary) == 45
+    assert int(res_summary["events"].sum()) == 329
+    assert int(res_summary["stage_entries"].sum()) == 21316
+
+    podium_fig, podium_tbl = competition._build_podium_progression_views(["Swimming"])
+    assert len(podium_tbl) == 1
+    assert int(podium_tbl.iloc[0]["Events"]) == 35
+    assert podium_fig is not None

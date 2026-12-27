@@ -41,6 +41,7 @@ from src.ml.config import (
 from src.ml.evaluate import (
     build_uncalibrated_estimator,
     compute_explainability_summary,
+    compute_oof_classification_audit,
     evaluate_holdout,
     fit_model_for_split,
     run_grouped_cv,
@@ -218,6 +219,12 @@ def train_and_evaluate(
 
     noc_meta, pair_defaults = build_ui_lookup_tables(df)
     sport_event_counts = get_sport_event_counts()
+    oof_audit = compute_oof_classification_audit(
+        df,
+        feature_cols=PRIMARY_FEATURES,
+        oof_thresholds=oof_thresholds,
+        cfg=config,
+    )
 
     report_payload: dict[str, Any] = {
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -226,6 +233,7 @@ def train_and_evaluate(
         "dataset_validation": asdict(validation_summary),
         "primary_cv": primary_cv,
         "holdout_evaluation": holdout_eval,
+        "oof_subgroup_metrics": oof_audit["oof_subgroups"],
         "ablation_n_unique_events_entered": {
             "cv": ablation_cv,
             "holdout": ablation_holdout,
@@ -249,6 +257,7 @@ def train_and_evaluate(
             "serving_hgb_calibrated": serving_hgb_calibrated,
             "serving_hgb_for_shap": serving_hgb_for_shap,
             "serving_logreg": serving_logreg,
+            "cv_fold_models": oof_audit["fold_estimators"],
             "holdout_hgb_for_shap": uncal_hgb_holdout,
             "hgb_encoded_feature_names": hgb_encoded_names,
             "threshold": float(oof_thresholds[selected_model_name]),
@@ -273,7 +282,7 @@ def train_and_evaluate(
             config={
                 **asdict(config),
                 "model_name": model_name,
-                "feature_set": "primary_9_features",
+                "feature_set": "primary_10_features",
                 "excluded_features": ["country_code", "n_unique_events_entered"],
             },
             mode=wandb_mode,

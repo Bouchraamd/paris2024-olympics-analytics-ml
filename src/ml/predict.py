@@ -35,6 +35,8 @@ class PredictionResult:
     model_name: str
     model_source: str
     scope_disclaimer: str
+    prob_low: float | None = None
+    prob_high: float | None = None
 
 
 @lru_cache(maxsize=4)
@@ -225,6 +227,15 @@ def predict_with_explanation(
 
     probs = estimator.predict_proba(X_row)[0]
     p_medal = float(probs[1])
+    fold_models = bundle.get("cv_fold_models", {}).get(chosen, [])
+    if fold_models:
+        fold_probs = [float(fm.predict_proba(X_row)[0][1]) for fm in fold_models]
+        prob_low = round(min(fold_probs), 4)
+        prob_high = round(max(fold_probs), 4)
+    else:
+        prob_low = None
+        prob_high = None
+
     thresholds_map = bundle.get("thresholds", {})
     threshold = float(thresholds_map.get(chosen, bundle.get("threshold", 0.26)))
     pred_class = int(p_medal >= threshold)
@@ -242,4 +253,6 @@ def predict_with_explanation(
         model_name=chosen,
         model_source=model_source,
         scope_disclaimer=SCOPE_DISCLAIMER,
+        prob_low=prob_low,
+        prob_high=prob_high,
     )

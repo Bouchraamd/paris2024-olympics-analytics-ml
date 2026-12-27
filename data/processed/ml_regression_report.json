@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-27T12:40:45.159191+00:00",
+  "generated_at_utc": "2026-12-27T16:47:14.506964+00:00",
   "target_column": "n_medals",
   "target_unit": "Awarded event medals in medals.csv per (country_code, discipline) delegation",
   "scope_disclaimer": "Cross-sectional Paris 2024 estimate at the NOC x Sport delegation level (1 = won at least one event medal in medals.csv). Excluded features: country_code and n_unique_events_entered. Not an individual athlete prediction and not a forecast for future Olympic Games.",
@@ -517,7 +517,488 @@
       }
     }
   },
+  "conformal_intervals": {
+    "quantiles_by_model": {
+      "dummy_mean": {
+        "alpha": 0.2,
+        "level": 0.8,
+        "global_q": 0.5109,
+        "bin_quantiles": {
+          "low": 0.5109,
+          "mid": 0.5109,
+          "high": 0.5109
+        },
+        "bin_counts": {
+          "low": 0,
+          "mid": 1656,
+          "high": 0
+        }
+      },
+      "poisson_regressor": {
+        "alpha": 0.2,
+        "level": 0.8,
+        "global_q": 0.6662,
+        "bin_quantiles": {
+          "low": 0.2371,
+          "mid": 0.6788,
+          "high": 3.5414
+        },
+        "bin_counts": {
+          "low": 361,
+          "mid": 1203,
+          "high": 92
+        }
+      },
+      "hist_gradient_boosting_poisson": {
+        "alpha": 0.2,
+        "level": 0.8,
+        "global_q": 0.6955,
+        "bin_quantiles": {
+          "low": 0.1567,
+          "mid": 0.7424,
+          "high": 2.6659
+        },
+        "bin_counts": {
+          "low": 956,
+          "mid": 496,
+          "high": 204
+        }
+      },
+      "hurdle_poisson": {
+        "alpha": 0.2,
+        "level": 0.8,
+        "global_q": 0.6929,
+        "bin_quantiles": {
+          "low": 0.1596,
+          "mid": 0.7257,
+          "high": 2.6259
+        },
+        "bin_counts": {
+          "low": 989,
+          "mid": 462,
+          "high": 205
+        }
+      }
+    },
+    "holdout_coverage": {
+      "dummy_mean": {
+        "target_level": 0.8,
+        "empirical_coverage": 0.7618,
+        "mean_interval_width": 0.99,
+        "n_eval": 403
+      },
+      "poisson_regressor": {
+        "target_level": 0.8,
+        "empirical_coverage": 0.8238,
+        "mean_interval_width": 1.1917,
+        "n_eval": 403
+      },
+      "hist_gradient_boosting_poisson": {
+        "target_level": 0.8,
+        "empirical_coverage": 0.8164,
+        "mean_interval_width": 1.0269,
+        "n_eval": 403
+      },
+      "hurdle_poisson": {
+        "target_level": 0.8,
+        "empirical_coverage": 0.8164,
+        "mean_interval_width": 0.9984,
+        "n_eval": 403
+      }
+    }
+  },
+  "oof_residual_audit": {
+    "model_name": "hist_gradient_boosting_poisson",
+    "top_delegation_overperformers": [
+      {
+        "country_code": "USA",
+        "country": "United States",
+        "discipline": "Athletics",
+        "continent": "North America",
+        "n_athletes": 120,
+        "actual_medals": 34,
+        "oof_expected_medals": 4.97,
+        "residual": 29.03
+      },
+      {
+        "country_code": "USA",
+        "country": "United States",
+        "discipline": "Swimming",
+        "continent": "North America",
+        "n_athletes": 46,
+        "actual_medals": 28,
+        "oof_expected_medals": 5.45,
+        "residual": 22.55
+      },
+      {
+        "country_code": "AUS",
+        "country": "Australia",
+        "discipline": "Swimming",
+        "continent": "Oceania",
+        "n_athletes": 41,
+        "actual_medals": 18,
+        "oof_expected_medals": 5.45,
+        "residual": 12.55
+      },
+      {
+        "country_code": "KEN",
+        "country": "Kenya",
+        "discipline": "Athletics",
+        "continent": "Africa",
+        "n_athletes": 42,
+        "actual_medals": 11,
+        "oof_expected_medals": 2.11,
+        "residual": 8.89
+      },
+      {
+        "country_code": "CHN",
+        "country": "China",
+        "discipline": "Diving",
+        "continent": "Asia",
+        "n_athletes": 10,
+        "actual_medals": 11,
+        "oof_expected_medals": 2.56,
+        "residual": 8.44
+      },
+      {
+        "country_code": "CHN",
+        "country": "China",
+        "discipline": "Swimming",
+        "continent": "Asia",
+        "n_athletes": 31,
+        "actual_medals": 12,
+        "oof_expected_medals": 3.73,
+        "residual": 8.27
+      },
+      {
+        "country_code": "CHN",
+        "country": "China",
+        "discipline": "Shooting",
+        "continent": "Asia",
+        "n_athletes": 21,
+        "actual_medals": 10,
+        "oof_expected_medals": 2.93,
+        "residual": 7.07
+      },
+      {
+        "country_code": "KOR",
+        "country": "Korea",
+        "discipline": "Archery",
+        "continent": "Asia",
+        "n_athletes": 6,
+        "actual_medals": 7,
+        "oof_expected_medals": 0.53,
+        "residual": 6.47
+      },
+      {
+        "country_code": "JPN",
+        "country": "Japan",
+        "discipline": "Wrestling",
+        "continent": "Asia",
+        "n_athletes": 13,
+        "actual_medals": 11,
+        "oof_expected_medals": 4.79,
+        "residual": 6.21
+      },
+      {
+        "country_code": "CHN",
+        "country": "China",
+        "discipline": "Artistic Gymnastics",
+        "continent": "Asia",
+        "n_athletes": 10,
+        "actual_medals": 9,
+        "oof_expected_medals": 3.04,
+        "residual": 5.96
+      }
+    ],
+    "top_delegation_underperformers": [
+      {
+        "country_code": "FRA",
+        "country": "France",
+        "discipline": "Athletics",
+        "continent": "Europe",
+        "n_athletes": 85,
+        "actual_medals": 1,
+        "oof_expected_medals": 9.76,
+        "residual": -8.76
+      },
+      {
+        "country_code": "JPN",
+        "country": "Japan",
+        "discipline": "Athletics",
+        "continent": "Asia",
+        "n_athletes": 54,
+        "actual_medals": 1,
+        "oof_expected_medals": 6.99,
+        "residual": -5.99
+      },
+      {
+        "country_code": "FRA",
+        "country": "France",
+        "discipline": "Cycling Track",
+        "continent": "Europe",
+        "n_athletes": 14,
+        "actual_medals": 1,
+        "oof_expected_medals": 5.49,
+        "residual": -4.49
+      },
+      {
+        "country_code": "ESP",
+        "country": "Spain",
+        "discipline": "Swimming",
+        "continent": "Europe",
+        "n_athletes": 18,
+        "actual_medals": 0,
+        "oof_expected_medals": 4.2,
+        "residual": -4.2
+      },
+      {
+        "country_code": "FRA",
+        "country": "France",
+        "discipline": "Rowing",
+        "continent": "Europe",
+        "n_athletes": 12,
+        "actual_medals": 0,
+        "oof_expected_medals": 4.2,
+        "residual": -4.2
+      },
+      {
+        "country_code": "FRA",
+        "country": "France",
+        "discipline": "Shooting",
+        "continent": "Europe",
+        "n_athletes": 15,
+        "actual_medals": 1,
+        "oof_expected_medals": 4.57,
+        "residual": -3.57
+      },
+      {
+        "country_code": "GER",
+        "country": "Germany",
+        "discipline": "Athletics",
+        "continent": "Europe",
+        "n_athletes": 79,
+        "actual_medals": 4,
+        "oof_expected_medals": 7.56,
+        "residual": -3.56
+      },
+      {
+        "country_code": "CHN",
+        "country": "China",
+        "discipline": "Fencing",
+        "continent": "Asia",
+        "n_athletes": 15,
+        "actual_medals": 0,
+        "oof_expected_medals": 3.55,
+        "residual": -3.55
+      },
+      {
+        "country_code": "POL",
+        "country": "Poland",
+        "discipline": "Swimming",
+        "continent": "Europe",
+        "n_athletes": 20,
+        "actual_medals": 0,
+        "oof_expected_medals": 3.55,
+        "residual": -3.55
+      },
+      {
+        "country_code": "POL",
+        "country": "Poland",
+        "discipline": "Athletics",
+        "continent": "Europe",
+        "n_athletes": 59,
+        "actual_medals": 1,
+        "oof_expected_medals": 4.53,
+        "residual": -3.53
+      }
+    ],
+    "top_noc_overperformers": [
+      {
+        "country_code": "USA",
+        "country": "United States",
+        "continent": "North America",
+        "n_sports": 44,
+        "actual_medals": 126,
+        "oof_expected_medals": 60.95,
+        "net_residual": 65.05
+      },
+      {
+        "country_code": "CHN",
+        "country": "China",
+        "continent": "Asia",
+        "n_sports": 42,
+        "actual_medals": 91,
+        "oof_expected_medals": 50.32,
+        "net_residual": 40.68
+      },
+      {
+        "country_code": "GBR",
+        "country": "Great Britain",
+        "continent": "Europe",
+        "n_sports": 32,
+        "actual_medals": 65,
+        "oof_expected_medals": 34.02,
+        "net_residual": 30.98
+      },
+      {
+        "country_code": "KOR",
+        "country": "Korea",
+        "continent": "Asia",
+        "n_sports": 23,
+        "actual_medals": 32,
+        "oof_expected_medals": 15.76,
+        "net_residual": 16.24
+      },
+      {
+        "country_code": "NED",
+        "country": "Netherlands",
+        "continent": "Europe",
+        "n_sports": 32,
+        "actual_medals": 34,
+        "oof_expected_medals": 21.05,
+        "net_residual": 12.95
+      },
+      {
+        "country_code": "KEN",
+        "country": "Kenya",
+        "continent": "Africa",
+        "n_sports": 6,
+        "actual_medals": 11,
+        "oof_expected_medals": 2.62,
+        "net_residual": 8.38
+      },
+      {
+        "country_code": "ITA",
+        "country": "Italy",
+        "continent": "Europe",
+        "n_sports": 37,
+        "actual_medals": 40,
+        "oof_expected_medals": 31.94,
+        "net_residual": 8.06
+      },
+      {
+        "country_code": "NZL",
+        "country": "New Zealand",
+        "continent": "Oceania",
+        "n_sports": 27,
+        "actual_medals": 20,
+        "oof_expected_medals": 13.04,
+        "net_residual": 6.96
+      },
+      {
+        "country_code": "HUN",
+        "country": "Hungary",
+        "continent": "Europe",
+        "n_sports": 23,
+        "actual_medals": 19,
+        "oof_expected_medals": 13.23,
+        "net_residual": 5.77
+      },
+      {
+        "country_code": "PRK",
+        "country": "DPR Korea",
+        "continent": "Asia",
+        "n_sports": 7,
+        "actual_medals": 6,
+        "oof_expected_medals": 1.56,
+        "net_residual": 4.44
+      }
+    ],
+    "top_noc_underperformers": [
+      {
+        "country_code": "FRA",
+        "country": "France",
+        "continent": "Europe",
+        "n_sports": 45,
+        "actual_medals": 64,
+        "oof_expected_medals": 85.54,
+        "net_residual": -21.54
+      },
+      {
+        "country_code": "ESP",
+        "country": "Spain",
+        "continent": "Europe",
+        "n_sports": 38,
+        "actual_medals": 18,
+        "oof_expected_medals": 35.26,
+        "net_residual": -17.26
+      },
+      {
+        "country_code": "POL",
+        "country": "Poland",
+        "continent": "Europe",
+        "n_sports": 28,
+        "actual_medals": 10,
+        "oof_expected_medals": 24.34,
+        "net_residual": -14.34
+      },
+      {
+        "country_code": "JPN",
+        "country": "Japan",
+        "continent": "Asia",
+        "n_sports": 41,
+        "actual_medals": 45,
+        "oof_expected_medals": 57.84,
+        "net_residual": -12.84
+      },
+      {
+        "country_code": "EGY",
+        "country": "Egypt",
+        "continent": "Africa",
+        "n_sports": 26,
+        "actual_medals": 3,
+        "oof_expected_medals": 14.11,
+        "net_residual": -11.11
+      },
+      {
+        "country_code": "GER",
+        "country": "Germany",
+        "continent": "Europe",
+        "n_sports": 40,
+        "actual_medals": 33,
+        "oof_expected_medals": 40.3,
+        "net_residual": -7.3
+      },
+      {
+        "country_code": "CZE",
+        "country": "Czechia",
+        "continent": "Europe",
+        "n_sports": 27,
+        "actual_medals": 5,
+        "oof_expected_medals": 10.21,
+        "net_residual": -5.21
+      },
+      {
+        "country_code": "MGL",
+        "country": "Mongolia",
+        "continent": "Asia",
+        "n_sports": 9,
+        "actual_medals": 1,
+        "oof_expected_medals": 6.03,
+        "net_residual": -5.03
+      },
+      {
+        "country_code": "BEL",
+        "country": "Belgium",
+        "continent": "Europe",
+        "n_sports": 24,
+        "actual_medals": 10,
+        "oof_expected_medals": 14.94,
+        "net_residual": -4.94
+      },
+      {
+        "country_code": "MEX",
+        "country": "Mexico",
+        "continent": "North America",
+        "n_sports": 29,
+        "actual_medals": 5,
+        "oof_expected_medals": 9.59,
+        "net_residual": -4.59
+      }
+    ]
+  },
   "selected_model_name": "hist_gradient_boosting_poisson",
   "wandb_mode": "online",
-  "experiment_group": "noc-sport-reg-20261227-124040"
+  "experiment_group": "noc-sport-reg-20261227-164701"
 }

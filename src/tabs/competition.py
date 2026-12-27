@@ -13,10 +13,11 @@ from src.data_loader import (
     load_medals,
     load_preliminary_schedules,
     load_schedules,
+    load_sport_results_summary,
     load_venues_with_coordinates,
 )
 from src.filters import GlobalFilters, filter_medals, filter_schedules, normalize_filters
-from src.tabs.ui_theme import MEDAL_COLORS, STATUS_COLORS, apply_editorial_layout, empty_figure
+from src.tabs.ui_theme import MEDAL_COLORS, PALETTE, STATUS_COLORS, apply_editorial_layout, empty_figure
 
 
 MAP_VIEWPORTS: dict[str, tuple[dict[str, float], float]] = {
@@ -329,6 +330,82 @@ def _render_competition_summary(
     )
 
 
+def _build_podium_progression_views(
+    sports: list[str] | None = None,
+) -> tuple[go.Figure, pd.DataFrame]:
+    """Build tournament stage-depth chart and summary table from results/*.csv."""
+    df = load_sport_results_summary()
+    if sports:
+        df = df[df["sport"].isin(sports)].copy()
+    if df.empty:
+        return (
+            _empty_figure("Path to the Podium — Stage Depth", "No sport results match current filters."),
+            pd.DataFrame(
+                columns=[
+                    "Sport",
+                    "Events",
+                    "Multi-Stage Events",
+                    "Participants / Squads",
+                    "Stage Appearances",
+                    "Avg Rounds / Entry",
+                ]
+            ),
+        )
+
+    top_df = df.head(15).copy()
+    fig = px.bar(
+        top_df.iloc[::-1],
+        x="avg_rounds_per_entry",
+        y="sport",
+        orientation="h",
+        color="multi_stage_events",
+        color_continuous_scale=[[0.0, "#C4C6CF"], [0.5, "#006A63"], [1.0, "#001432"]],
+        hover_data=["events", "participants", "stage_entries", "distinct_stages"],
+        title="Path to the Podium — Avg Stage Appearances per Entry (Top 15 Sports)",
+        labels={
+            "avg_rounds_per_entry": "Avg Stage Appearances per Participant / Squad",
+            "sport": "",
+            "multi_stage_events": "Multi-Stage Events",
+        },
+    )
+    fig.update_layout(
+        coloraxis_colorbar={
+            "title": "Multi-Stage Events",
+            "len": 0.78,
+            "y": 0.45,
+            "yanchor": "middle",
+            "thickness": 14,
+        }
+    )
+    apply_editorial_layout(
+        fig,
+        height=430,
+        show_legend=False,
+        margin={"t": 62, "l": 24, "r": 80, "b": 52},
+    )
+
+    tbl = df[
+        [
+            "sport",
+            "events",
+            "multi_stage_events",
+            "participants",
+            "stage_entries",
+            "avg_rounds_per_entry",
+        ]
+    ].rename(
+        columns={
+            "sport": "Sport",
+            "events": "Events",
+            "multi_stage_events": "Multi-Stage Events",
+            "participants": "Participants / Squads",
+            "stage_entries": "Stage Appearances",
+            "avg_rounds_per_entry": "Avg Rounds / Entry",
+        }
+    )
+    return fig, tbl.reset_index(drop=True)
+
+
 def _compute_views(
     filters: GlobalFilters,
     date_start: str,
@@ -483,6 +560,14 @@ def build(
     with gr.Accordion("Preliminary Schedule Sample (UTC)", open=False):
         prelim_table_out = gr.Dataframe(interactive=False, wrap=True)
 
+    with gr.Accordion("Path to the Podium — Tournament Stage Depth (results/*.csv Analytics Only)", open=False):
+        gr.Markdown(
+            "*Computed from all `45` sport-specific `data/raw/results/*.csv` files (`21,316` stage/match rows). "
+            "Kept strictly in Competition analytics and excluded from Tab 5's pre-Games ML pipeline to prevent mid-tournament leakage.*"
+        )
+        podium_plot_out = gr.Plot(label="Path to the Podium", show_label=False)
+        podium_table_out = gr.Dataframe(interactive=False, wrap=True)
+
     local_controls = [
         date_from,
         date_to,
@@ -515,6 +600,17 @@ def build(
                 fn=_on_controls_or_global_change,
                 inputs=all_inputs,
                 outputs=local_outputs,
+            )
+            sport_ctrl = list(filter_inputs)[1]
+            sport_ctrl.change(
+                fn=_build_podium_progression_views,
+                inputs=[sport_ctrl],
+                outputs=[podium_plot_out, podium_table_out],
+            )
+            demo.load(
+                fn=_build_podium_progression_views,
+                inputs=[sport_ctrl],
+                outputs=[podium_plot_out, podium_table_out],
             )
     else:
         for ctrl in local_controls:

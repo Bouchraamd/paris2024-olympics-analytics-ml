@@ -72,6 +72,9 @@ class RegressionPredictionResult:
     model_source: str
     explanation: dict[str, float] = field(default_factory=dict)
     explanation_unit: str = ""
+    interval_low: float = 0.0
+    interval_high: float = 0.0
+    interval_level: float = 0.80
 
 
 class HurdlePoissonRegressor(BaseEstimator, RegressorMixin):
@@ -319,6 +322,171 @@ def evaluate_regression_holdout(
     }
 
 
+def _conformal_stratum(pred: float) -> str:
+    """Bucket predicted count into Mondrian conformal strata."""
+    if pred < 0.25:
+        return "low"
+    if pred < 1.0:
+        return "mid"
+    return "high"
+
+
+def compute_mondrian_conformal_quantiles(
+    y_true: np.ndarray | pd.Series,
+    y_pred: np.ndarray | Sequence[float],
+    alpha: float = 0.20,
+) -> dict[str, Any]:
+    """Compute finite-sample Mondrian split-conformal residual quantiles per count stratum."""
+    y_arr = np.asarray(y_true, dtype=float)
+    p_arr = np.clip(np.asarray(y_pred, dtype=float), 0.0, None)
+    abs_err = np.abs(y_arr - p_arr)
+
+    def _finite_quantile(scores: np.ndarray) -> float:
+        n = len(scores)
+        if n == 0:
+            return 0.0
+        level = min(1.0, float(np.ceil((n + 1) * (1.0 - alpha)) / n))
+        return float(np.quantile(scores, level, method="higher"))
+
+    global_q = _finite_quantile(abs_err)
+    strata = np.array([_conformal_stratum(float(v)) for v in p_arr])
+    bin_quantiles: dict[str, float] = {}
+    bin_counts: dict[str, int] = {}
+    for label in ("low", "mid", "high"):
+        mask = strata == label
+        bin_counts[label] = int(mask.sum())
+        bin_quantiles[label] = round(
+            _finite_quantile(abs_err[mask]) if int(mask.sum()) >= 15 else global_q,
+            4,
+        )
+
+    return {
+        "alpha": float(alpha),
+        "level": float(1.0 - alpha),
+        "global_q": round(global_q, 4),
+        "bin_quantiles": bin_quantiles,
+        "bin_counts": bin_counts,
+    }
+
+
+def apply_conformal_interval(
+    pred: float,
+    conformal_cfg: dict[str, Any] | None,
+) -> tuple[float, float]:
+    """Compute non-negative Mondrian conformal interval [low, high] for a point count."""
+    val = max(0.0, float(pred))
+    if not conformal_cfg:
+        return round(val, 2), round(val, 2)
+    stratum = _conformal_stratum(val)
+    q = float(
+        conformal_cfg.get("bin_quantiles", {}).get(
+            stratum, conformal_cfg.get("global_q", 0.0)
+        )
+    )
+    return round(max(0.0, val - q), 2), round(val + q, 2)
+
+
+def evaluate_conformal_coverage(
+    y_true: np.ndarray | pd.Series,
+    y_pred: np.ndarray | Sequence[float],
+    conformal_cfg: dict[str, Any],
+) -> dict[str, Any]:
+    """Measure empirical holdout coverage and average interval width."""
+    y_arr = np.asarray(y_true, dtype=float)
+    p_arr = np.clip(np.asarray(y_pred, dtype=float), 0.0, None)
+    covered = []
+    widths = []
+    for yt, yp in zip(y_arr, p_arr):
+        lo, hi = apply_conformal_interval(float(yp), conformal_cfg)
+        covered.append(lo <= float(yt) <= hi)
+        widths.append(hi - lo)
+    return {
+        "target_level": float(conformal_cfg.get("level", 0.80)),
+        "empirical_coverage": round(float(np.mean(covered)) if covered else 0.0, 4),
+        "mean_interval_width": round(float(np.mean(widths)) if widths else 0.0, 4),
+        "n_eval": int(len(y_arr)),
+    }
+
+
+def compute_oof_regression_audit(
+    df: pd.DataFrame,
+    model_name: str,
+    feature_cols: Sequence[str] = PRIMARY_FEATURES,
+    cfg: MLConfig = DEFAULT_ML_CONFIG,
+) -> dict[str, Any]:
+    """Compute country-grouped OOF expected counts & residuals across all 2,059 rows."""
+    X_all, _ = prepare_features(df, feature_columns=feature_cols, allow_ablation=False)
+    y_count = df[REGRESSION_TARGET_COLUMN].astype(float)
+    y_strat = df[TARGET_COLUMN].astype(int)
+    groups = df[cfg.group_column].astype(str)
+
+    splitter = StratifiedGroupKFold(
+        n_splits=cfg.n_cv_folds, shuffle=True, random_state=cfg.random_state
+    )
+    oof_pred = np.zeros(len(df), dtype=float)
+    for tr_idx, va_idx in splitter.split(X_all, y_strat, groups=groups):
+        assert_group_isolation(df.iloc[tr_idx], df.iloc[va_idx], group_col=cfg.group_column)
+        est = build_regressor_estimator(model_name, feature_cols, cfg=cfg)
+        est.fit(X_all.iloc[tr_idx], y_count.iloc[tr_idx])
+        oof_pred[va_idx] = np.clip(est.predict(X_all.iloc[va_idx]), 0.0, None)
+
+    audit_df = df[
+        [
+            "country_code",
+            "country",
+            "discipline",
+            "continent",
+            "n_athletes",
+            "sport_n_events",
+            "n_medals",
+        ]
+    ].copy()
+    audit_df["oof_expected_medals"] = np.round(oof_pred, 2)
+    audit_df["residual"] = np.round(audit_df["n_medals"] - audit_df["oof_expected_medals"], 2)
+
+    def _to_records(sub: pd.DataFrame) -> list[dict[str, Any]]:
+        return [
+            {
+                "country_code": str(r.country_code),
+                "country": str(r.country),
+                "discipline": str(r.discipline),
+                "continent": str(r.continent),
+                "n_athletes": int(r.n_athletes),
+                "actual_medals": int(r.n_medals),
+                "oof_expected_medals": float(r.oof_expected_medals),
+                "residual": float(r.residual),
+            }
+            for r in sub.itertuples()
+        ]
+
+    top_over = audit_df.sort_values(["residual", "n_medals"], ascending=[False, False]).head(10)
+    top_under = audit_df.sort_values(["residual", "oof_expected_medals"], ascending=[True, False]).head(10)
+
+    noc_summary = (
+        audit_df.groupby(["country_code", "country", "continent"], as_index=False)
+        .agg(
+            n_sports=("discipline", "nunique"),
+            actual_medals=("n_medals", "sum"),
+            oof_expected_medals=("oof_expected_medals", "sum"),
+            net_residual=("residual", "sum"),
+        )
+        .assign(
+            oof_expected_medals=lambda d: d["oof_expected_medals"].round(2),
+            net_residual=lambda d: d["net_residual"].round(2),
+        )
+    )
+    noc_over = noc_summary.sort_values("net_residual", ascending=False).head(10).to_dict("records")
+    noc_under = noc_summary.sort_values("net_residual", ascending=True).head(10).to_dict("records")
+
+    return {
+        "model_name": model_name,
+        "top_delegation_overperformers": _to_records(top_over),
+        "top_delegation_underperformers": _to_records(top_under),
+        "top_noc_overperformers": noc_over,
+        "top_noc_underperformers": noc_under,
+    }
+
+
 def train_and_evaluate_regression(
     config: MLConfig = DEFAULT_ML_CONFIG,
     offline: bool = False,
@@ -366,6 +534,50 @@ def train_and_evaluate_regression(
     )
     selected_model_name = select_best_regressor(primary_cv)
 
+    # Calibrate 80% Mondrian conformal intervals strictly on 80% train OOF predictions,
+    # then verify empirical coverage on the untouched 20% holdout NOCs.
+    X_tr_ho, _ = prepare_features(train_df, feature_columns=PRIMARY_FEATURES, allow_ablation=False)
+    y_tr_ho = train_df[REGRESSION_TARGET_COLUMN].astype(float)
+    X_te_ho, _ = prepare_features(holdout_df, feature_columns=PRIMARY_FEATURES, allow_ablation=False)
+    y_te_ho = holdout_df[REGRESSION_TARGET_COLUMN].astype(float)
+
+    splitter = StratifiedGroupKFold(
+        n_splits=config.n_cv_folds, shuffle=True, random_state=config.random_state
+    )
+    tr_oof_preds = np.zeros(len(train_df), dtype=float)
+    for tr_i, va_i in splitter.split(
+        X_tr_ho, train_df[TARGET_COLUMN].astype(int), groups=train_df[config.group_column].astype(str)
+    ):
+        est_fold = build_regressor_estimator(selected_model_name, PRIMARY_FEATURES, cfg=config)
+        est_fold.fit(X_tr_ho.iloc[tr_i], y_tr_ho.iloc[tr_i])
+        tr_oof_preds[va_i] = np.clip(est_fold.predict(X_tr_ho.iloc[va_i]), 0.0, None)
+
+    conformal_quantiles: dict[str, dict[str, Any]] = {}
+    conformal_holdout: dict[str, dict[str, Any]] = {}
+    for m_name in REGRESSION_MODELS:
+        if m_name == selected_model_name:
+            oof_arr = tr_oof_preds
+        else:
+            oof_arr = np.zeros(len(train_df), dtype=float)
+            for tr_i, va_i in splitter.split(
+                X_tr_ho,
+                train_df[TARGET_COLUMN].astype(int),
+                groups=train_df[config.group_column].astype(str),
+            ):
+                est_f = build_regressor_estimator(m_name, PRIMARY_FEATURES, cfg=config)
+                est_f.fit(X_tr_ho.iloc[tr_i], y_tr_ho.iloc[tr_i])
+                oof_arr[va_i] = np.clip(est_f.predict(X_tr_ho.iloc[va_i]), 0.0, None)
+        q_cfg = compute_mondrian_conformal_quantiles(y_tr_ho, oof_arr, alpha=0.20)
+        est_ho = build_regressor_estimator(m_name, PRIMARY_FEATURES, cfg=config)
+        est_ho.fit(X_tr_ho, y_tr_ho)
+        ho_preds = np.clip(est_ho.predict(X_te_ho), 0.0, None)
+        conformal_quantiles[m_name] = q_cfg
+        conformal_holdout[m_name] = evaluate_conformal_coverage(y_te_ho, ho_preds, q_cfg)
+
+    oof_residual_audit = compute_oof_regression_audit(
+        df, model_name=selected_model_name, feature_cols=PRIMARY_FEATURES, cfg=config
+    )
+
     X_full, _ = prepare_features(df, feature_columns=PRIMARY_FEATURES, allow_ablation=False)
     y_full = df[REGRESSION_TARGET_COLUMN].astype(float)
     serving_models: dict[str, Any] = {}
@@ -396,6 +608,11 @@ def train_and_evaluate_regression(
         ),
         "primary_cv": primary_cv,
         "holdout_evaluation": holdout_eval,
+        "conformal_intervals": {
+            "quantiles_by_model": conformal_quantiles,
+            "holdout_coverage": conformal_holdout,
+        },
+        "oof_residual_audit": oof_residual_audit,
         "selected_model_name": selected_model_name,
         "wandb_mode": wandb_mode,
         "experiment_group": experiment_group,
@@ -410,6 +627,7 @@ def train_and_evaluate_regression(
             "selected_model_name": selected_model_name,
             "selected_model": serving_models[selected_model_name],
             "serving_models": serving_models,
+            "conformal_quantiles": conformal_quantiles,
             "feature_columns": list(PRIMARY_FEATURES),
             "sport_event_counts": get_sport_event_counts(),
             "report": report_payload,
@@ -585,14 +803,19 @@ def predict_expected_medals(
         sport_event_counts=bundle.get("sport_event_counts"),
     )
     estimator = serving_models[chosen_name]
-    raw_pred = float(estimator.predict(row_df[list(PRIMARY_FEATURES)])[0])
+    raw_pred = max(0.0, float(estimator.predict(row_df[list(PRIMARY_FEATURES)])[0]))
     explanation, expl_unit = _explain_regression_row(estimator, chosen_name, row_df[list(PRIMARY_FEATURES)])
+    conformal_cfg = bundle.get("conformal_quantiles", {}).get(chosen_name)
+    lo, hi = apply_conformal_interval(raw_pred, conformal_cfg)
     return RegressionPredictionResult(
-        expected_medals=max(0.0, raw_pred),
+        expected_medals=raw_pred,
         model_name=chosen_name,
         model_source=source,
         explanation=explanation,
         explanation_unit=expl_unit,
+        interval_low=lo,
+        interval_high=hi,
+        interval_level=float((conformal_cfg or {}).get("level", 0.80)),
     )
 
 

@@ -20,8 +20,8 @@ An end-to-end interactive **Gradio + Plotly** analytics dashboard, **Machine Lea
   - **Overview**: 5 KPIs (`Total Athletes`, `Countries`, `Sports`, `Events`, `Medals` with transparent `INA` note), medal-type donut chart, and Gold-first Top 10 NOCs stacked bar chart.
   - **Global Analysis**: Interactive ISO-3 world choropleth (with metric selector & zero-medal NOCs), Continental grouped bar comparison, Top-12 country side-by-side grouped Gold/Silver/Bronze chart, `Continent → Country → Sport` treemap, Sport × Gender breakdown, and explicit `AIN`/`EOR`/`KOS` unmapped handling.
   - **Athletes**: Name/code search (keyed by unique `code`), gender & alternate-athlete filters, initials-avatar profile card (explicit missing height/weight handling, `current=False` badge, `medallists.csv` records with `is_medallist=False` labeling), age violin+box plot, and gender-by-sport distribution.
-  - **Competition**: Daily sessions & medals timelines, session Gantt (`px.timeline`), date/venue/cancelled/ceremony filters, preliminary UTC schedule view, and verified Paris/France/Tahiti venue map with unmapped fallback.
-- **AI Prediction Tab**: Interactive `NOC × Sport` delegation medal probability classifier (`DummyClassifier`, regularized `LogisticRegression` selected on 5-fold country-grouped CV PR-AUC, calibrated `HistGradientBoostingClassifier`) using `10` leak-free pre-Games features (including `sport_n_events` from `events.csv`), paired with a count regressor (`DummyRegressor`, `PoissonRegressor`, `HistGradientBoostingRegressor(loss="poisson")` selected on 5-fold country-grouped CV Poisson deviance, two-stage `HurdlePoissonRegressor`) estimating expected medal count (`n_medals`), plus local log-odds / TreeSHAP explanation charts for both probability and expected count, calibration curves, and explicit Paris 2024 cross-sectional scope disclaimers.
+  - **Competition**: Daily sessions & medals timelines, session Gantt (`px.timeline`), date/venue/cancelled/ceremony filters, preliminary UTC schedule view, verified Paris/France/Tahiti venue map with unmapped fallback, and **Path to the Podium** tournament stage-depth analytics computed across all `45` sport-specific `data/raw/results/*.csv` files (`21,316` rows, quarantined from pre-Games ML).
+- **AI Prediction Tab**: Interactive `NOC × Sport` delegation medal probability classifier (`DummyClassifier`, regularized `LogisticRegression` selected on 5-fold country-grouped CV PR-AUC, calibrated `HistGradientBoostingClassifier`) using `10` leak-free pre-Games features (including `sport_n_events` from `events.csv`), paired with a count regressor (`DummyRegressor`, `PoissonRegressor`, `HistGradientBoostingRegressor(loss="poisson")` selected on 5-fold country-grouped CV Poisson deviance, two-stage `HurdlePoissonRegressor`) estimating expected medal count (`n_medals`). Outputs include **cross-fold epistemic probability ranges**, **80% Mondrian split-conformal prediction intervals**, **delegation-size (`n_athletes`) sensitivity curves**, local log-odds / TreeSHAP factor charts, **OOF subgroup slice audits** (continent & sport medal pool), and **OOF overperformer/underperformer residual tables**. See [docs/MODEL_CARD.md](docs/MODEL_CARD.md).
 - **MLOps with Weights & Biases**: Reproducible country-grouped experiment tracking and dataset/model artifact logging (`src/ml/train.py`, `src/ml/regression.py`), per-family bounded sweep configs (`src/ml/sweep.py`), and fail-safe live inference logging (`src/monitoring/wandb_logger.py`).
 
 ## Architecture
@@ -63,12 +63,16 @@ paris2024-olympics-ml/
 ├── tests/
 │   ├── test_smoke.py           # Smoke tests for loaders, filters, Overview, logger, app
 │   ├── test_milestone2.py      # Unit tests for reference lookups, results/, and Tabs 2-4
-│   └── test_ml_pipeline.py     # Target, leakage guard, split isolation, offline train & inference tests
+│   └── test_ml_pipeline.py     # Target, leakage guard, split isolation, conformal & offline tests
+├── .github/
+│   └── workflows/ci.yml        # Automated compileall + offline / Kaggle-backed pytest CI
 └── docs/
+    ├── MODEL_CARD.md           # Classification, regression, conformal coverage, subgroup & residual audit card
     ├── data_dictionary.md      # Inspected schemas (13 core + 45 results CSVs) & join keys
     ├── data_quality_report.md  # Full 13-table + 45-file audit & ML preprocessing report
     ├── decisions.md            # Data/KPI/ML decisions and open questions
-    └── ml_feasibility.md       # Milestone 3A/3B ML feasibility, validation & results report
+    ├── ml_feasibility.md       # Milestone 3A/3B ML feasibility, validation & results report
+    └── screenshots/            # Verified desktop captures of the running Gradio dashboard
 ```
 
 ## Setup (Windows PowerShell)
@@ -177,16 +181,23 @@ wandb agent <ENTITY>/<PROJECT>/<SWEEP_ID>
   - **Member 3**: `src/tabs/athletes.py`, `notebooks/` (EDA)
   - **Member 4**: `src/ml/*`, `src/tabs/ml_tab.py`, `src/monitoring/wandb_logger.py`
 
-## Team Members
+## Contributors
 
-- **Member 1** — *Role / GitHub handle (placeholder)*
-- **Member 2** — *Role / GitHub handle (placeholder)*
-- **Member 3** — *Role / GitHub handle (placeholder)*
-- **Member 4** — *Role / GitHub handle (placeholder)*
+Verified from repository Git history:
+
+- **Bouchraamd** (`b.madani@esi-sba.dz`)
+- **Sarah Cheikh** (`s.cheikh@esi-sba.dz`)
 
 ## Screenshots
 
-- *Overview Tab* — `[Placeholder: docs/screenshots/overview.png]`
-- *Global Analysis Tab* — `[Placeholder: docs/screenshots/global_analysis.png]`
-- *Athletes & Competition Tabs* — `[Placeholder: docs/screenshots/athletes_competition.png]`
-- *AI Prediction & W&B Dashboard* — `[Placeholder: docs/screenshots/ml_wandb.png]`
+### Overview Tab
+![Overview Tab](docs/screenshots/overview.png)
+
+### Global Analysis Tab
+![Global Analysis Tab](docs/screenshots/global_analysis.png)
+
+### Competition Tab — Path to the Podium
+![Competition Path to the Podium](docs/screenshots/athletes_competition.png)
+
+### AI Prediction Tab (Uncertainty, Explanations & Sensitivity Curve)
+![AI Prediction Tab](docs/screenshots/ml_wandb.png)
