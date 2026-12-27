@@ -142,7 +142,7 @@ def _build_activity_timeline(sched_df: pd.DataFrame) -> go.Figure:
         fig,
         height=390,
         legend_position="top",
-        margin={"t": 88, "l": 24, "r": 20, "b": 50},
+        margin={"t": 96, "l": 24, "r": 28, "b": 56},
     )
 
 
@@ -180,7 +180,7 @@ def _build_medals_timeline(
         fig,
         height=390,
         legend_position="top",
-        margin={"t": 88, "l": 24, "r": 20, "b": 50},
+        margin={"t": 96, "l": 24, "r": 28, "b": 56},
     )
 
 
@@ -220,7 +220,7 @@ def _build_gantt_chart(sched_df: pd.DataFrame) -> go.Figure:
         fig,
         height=440,
         legend_position="top",
-        margin={"t": 72, "l": 24, "r": 20, "b": 50},
+        margin={"t": 96, "l": 24, "r": 28, "b": 54},
     )
 
 
@@ -258,7 +258,7 @@ def _build_venue_map(
         fig,
         height=440,
         legend_position="top",
-        margin={"l": 12, "r": 12, "t": 55, "b": 12},
+        margin={"l": 12, "r": 12, "t": 98, "b": 12},
     )
 
 

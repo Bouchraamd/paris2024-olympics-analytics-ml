@@ -75,6 +75,7 @@ def apply_editorial_layout(
     """Apply consistent editorial typography, surfaces, gridlines, and hover styling."""
     layout_updates: dict[str, object] = {
         "template": "plotly_white",
+        "autosize": True,
         "height": height,
         "paper_bgcolor": PALETTE["surface"],
         "plot_bgcolor": PALETTE["surface"],
@@ -103,7 +104,7 @@ def apply_editorial_layout(
                 "color": PALETTE["navy"],
             },
         },
-        "margin": margin or {"t": 88, "l": 24, "r": 20, "b": 52},
+        "margin": margin or {"t": 96, "l": 24, "r": 24, "b": 56},
     }
     if show_legend is not None:
         layout_updates["showlegend"] = show_legend
@@ -130,6 +131,7 @@ def apply_editorial_layout(
 
     fig.update_layout(**layout_updates)
     fig.update_xaxes(
+        automargin=True,
         showgrid=True,
         gridcolor=PALETTE["grid"],
         gridwidth=1,
@@ -139,6 +141,7 @@ def apply_editorial_layout(
         title_font={"size": 12, "color": PALETTE["muted"]},
     )
     fig.update_yaxes(
+        automargin=True,
         showgrid=True,
         gridcolor=PALETTE["grid"],
         gridwidth=1,

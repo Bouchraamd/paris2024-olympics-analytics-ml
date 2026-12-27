@@ -210,7 +210,7 @@ def _build_age_violin_plot(athletes_df: pd.DataFrame) -> go.Figure:
         fig,
         height=400,
         show_legend=False,
-        margin={"t": 55, "l": 24, "r": 20, "b": 44},
+        margin={"t": 58, "l": 24, "r": 28, "b": 48},
     )
 
 
@@ -242,7 +242,7 @@ def _build_gender_by_sport_plot(athletes_df: pd.DataFrame) -> go.Figure:
         fig,
         height=400,
         legend_position="top",
-        margin={"t": 72, "l": 24, "r": 20, "b": 70},
+        margin={"t": 96, "l": 24, "r": 28, "b": 84},
     )
 
 

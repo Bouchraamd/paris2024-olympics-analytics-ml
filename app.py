@@ -431,6 +431,14 @@ gradio-app {
     border-radius: 6px !important;
 }
 
+.gradio-container .plot-container,
+.gradio-container .js-plotly-plot,
+.gradio-container .js-plotly-plot .plot-container,
+.gradio-container .js-plotly-plot .svg-container {
+    width: 100% !important;
+    max-width: 100% !important;
+}
+
 .gradio-container .plot-container [data-testid="block-label"],
 .gradio-container .plot-container > label {
     display: none !important;
@@ -698,6 +706,60 @@ gradio-app {
 """
 
 
+PLOTLY_RESIZE_JS = """
+() => {
+    if (window.__beyondPodiumPlotResizeAttached) {
+        return;
+    }
+    window.__beyondPodiumPlotResizeAttached = true;
+
+    let resizeTimer = null;
+    const schedulePlotResize = () => {
+        if (resizeTimer !== null) {
+            clearTimeout(resizeTimer);
+        }
+        requestAnimationFrame(() => {
+            window.dispatchEvent(new Event("resize"));
+            resizeTimer = setTimeout(() => {
+                window.dispatchEvent(new Event("resize"));
+                resizeTimer = null;
+            }, 90);
+        });
+    };
+
+    document.addEventListener(
+        "click",
+        (event) => {
+            if (event.target && event.target.closest && event.target.closest('[role="tab"]')) {
+                schedulePlotResize();
+            }
+        },
+        true
+    );
+
+    if (typeof ResizeObserver !== "undefined") {
+        const ro = new ResizeObserver((entries) => {
+            for (const entry of entries) {
+                if (entry.contentRect && entry.contentRect.width > 0) {
+                    schedulePlotResize();
+                    break;
+                }
+            }
+        });
+        const attachObservers = () => {
+            document.querySelectorAll('[role="tabpanel"], .tabitem').forEach((panel) => {
+                ro.observe(panel);
+            });
+        };
+        attachObservers();
+        setTimeout(attachObservers, 400);
+    }
+
+    schedulePlotResize();
+}
+"""
+
+
 def create_app() -> gr.Blocks:
     """Build and wire the Gradio Blocks application."""
     options = get_filter_options()
@@ -799,6 +861,7 @@ def create_app() -> gr.Blocks:
         title="Paris 2024 — Beyond the Podium",
         theme=theme,
         css=STITCH_CSS + medal_icon_css + dropdown_icon_css,
+        js=PLOTLY_RESIZE_JS,
     ) as demo:
         gr.HTML(
             f'<div class="beyond-podium-hero">'

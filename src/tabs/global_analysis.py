@@ -188,12 +188,21 @@ def _build_choropleth(
         showcoastlines=True,
         projection_type="natural earth",
     )
-    fig.update_layout(coloraxis_colorbar_title=metric_label)
+    fig.update_layout(
+        coloraxis_colorbar={
+            "title": metric_label,
+            "len": 0.76,
+            "y": 0.44,
+            "yanchor": "middle",
+            "thickness": 14,
+            "x": 1.01,
+        }
+    )
     return apply_editorial_layout(
         fig,
         height=440,
         show_legend=False,
-        margin={"l": 10, "r": 50, "t": 55, "b": 10},
+        margin={"l": 10, "r": 80, "t": 58, "b": 10},
     )
 
 def _build_continent_chart(continent_df: pd.DataFrame) -> go.Figure:
@@ -240,7 +249,7 @@ def _build_continent_chart(continent_df: pd.DataFrame) -> go.Figure:
         fig,
         height=420,
         legend_position="top",
-        margin={"t": 92, "l": 20, "r": 20, "b": 60},
+        margin={"t": 96, "l": 24, "r": 28, "b": 64},
     )
 def _build_country_grouped_chart(
     country_table: pd.DataFrame,
@@ -294,7 +303,7 @@ def _build_country_grouped_chart(
         fig,
         height=440,
         legend_position="top",
-        margin={"t": 92, "l": 20, "r": 20, "b": 80},
+        margin={"t": 96, "l": 24, "r": 28, "b": 92},
     )
 
 def _build_hierarchy_chart(hierarchy_df: pd.DataFrame) -> go.Figure:
@@ -386,7 +395,7 @@ def _build_sport_gender_chart(medals_df: pd.DataFrame) -> go.Figure:
         fig,
         height=460,
         legend_position="top",
-        margin={"t": 92, "l": 20, "r": 20, "b": 45},
+        margin={"t": 96, "l": 24, "r": 28, "b": 52},
     )
 def _render_methodology_summary(
     country_table: pd.DataFrame,
