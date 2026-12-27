@@ -12,8 +12,9 @@ import pandas as pd
 import plotly.graph_objects as go
 
 from src.ml.config import SCOPE_DISCLAIMER
+from src.ml.features import get_sport_event_counts
 from src.ml.predict import load_model_bundle, predict_with_explanation
-from src.ml.regression import load_regression_bundle, predict_expected_medals
+from src.ml.regression import REGRESSION_MODELS, load_regression_bundle, predict_expected_medals
 from src.monitoring.wandb_logger import WandbInferenceLogger
 from src.tabs.visual_assets import render_flag_svg, render_sport_icon_svg
 
@@ -42,6 +43,7 @@ _FEATURE_DISPLAY_LABELS: dict[str, str] = {
     "discipline": "Sport / Discipline",
     "continent": "Continent",
     "is_host": "Host Nation (France)",
+    "sport_n_events": "Events in This Sport",
     "n_athletes": "Athletes in This Sport",
     "noc_total_athletes": "Total Country Delegation",
     "noc_n_sports": "Sports Entered by Country",
@@ -51,7 +53,11 @@ _FEATURE_DISPLAY_LABELS: dict[str, str] = {
 }
 
 
-def _build_explanation_chart(explanation: dict[str, float], unit: str, prob: float) -> go.Figure:
+def _build_explanation_chart(
+    explanation: dict[str, float],
+    unit: str,
+    title_metric: str,
+) -> go.Figure:
     """Create a horizontal bar chart of local feature contributions."""
     items = sorted(explanation.items(), key=lambda x: abs(x[1]))
     labels = [_FEATURE_DISPLAY_LABELS.get(k, k) for k, _ in items]
@@ -70,11 +76,11 @@ def _build_explanation_chart(explanation: dict[str, float], unit: str, prob: flo
     )
     fig.add_vline(x=0.0, line_width=1, line_color="#64748b")
     fig.update_layout(
-        title=f"Factors Pushing Medal Chances ({prob:.1%})",
-        xaxis_title="Effect on Medal Chances (+ higher, − lower)",
+        title=f"Factors Pushing {title_metric}",
+        xaxis_title=f"{unit} (+ higher, − lower)" if unit else "Feature effect (+ higher, − lower)",
         yaxis_title="Delegation Factor",
         yaxis={"automargin": True},
-        height=350,
+        height=370,
         margin=dict(l=175, r=40, t=55, b=45),
         template="plotly_white",
     )
@@ -117,7 +123,9 @@ def _build_regression_table(reg_report: dict[str, Any]) -> pd.DataFrame:
     cv_models = reg_report.get("primary_cv", {}).get("models", {})
     ho_models = reg_report.get("holdout_evaluation", {}).get("models", {})
     rows: list[dict[str, Any]] = []
-    for name in ("dummy_mean", "poisson_regressor", "hist_gradient_boosting_poisson"):
+    for name in REGRESSION_MODELS:
+        if name not in cv_models:
+            continue
         cv_sum = cv_models.get(name, {}).get("fold_summary", {})
         ho_m = ho_models.get(name, {}).get("metrics", {})
         rows.append(
@@ -236,6 +244,17 @@ def format_prediction_summary_html(
         else "Unlikely to win a medal"
     )
     rounded_medals = round_expected_medals_half_up(reg_result.expected_medals)
+    divergence_note = ""
+    if result.predicted_class == 0 and rounded_medals >= 1:
+        divergence_note = (
+            " (Note: the probability model is below the medal threshold, while the count model's "
+            "expected value rounds up due to positive skew among larger delegations.)"
+        )
+    elif result.predicted_class == 1 and rounded_medals == 0:
+        divergence_note = (
+            " (Note: the delegation clears the probability threshold for winning >=1 medal, "
+            "though its fractional expected tally rounds below 1.)"
+        )
     outcome_icon = (
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="15" height="15" '
         'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" '
@@ -278,7 +297,7 @@ def format_prediction_summary_html(
         f"Actual medal counts are whole numbers; this is an estimate, not a guaranteed tally. "
         f"(<em>\"About {rounded_medals}\"</em> is a rounded presentation of the precise {reg_result.expected_medals:.2f} model output.)</div>"
         f"<div style='font-size:0.82rem;color:#475569;margin-top:4px;'>"
-        f"Separate from the count, the medal probability answers whether the delegation wins at least one medal.</div>"
+        f"Separate from the count, the medal probability answers whether the delegation wins at least one medal.{html.escape(divergence_note)}</div>"
         f"<div style='font-size:0.78rem;color:#64748b;margin-top:6px;'>"
         f"Probability model: <code>{html.escape(result.model_name)}</code> · "
         f"Count model: <code>{html.escape(reg_result.model_name)}</code></div>"
@@ -309,13 +328,15 @@ def build(sport_choices: list[str], noc_choices: list[str]) -> None:
     ]
     default_noc = "FRA" if "FRA" in noc_choices else (noc_choices[0] if noc_choices else "USA")
     default_sport = "Swimming" if "Swimming" in sport_choices else (sport_choices[0] if sport_choices else "Athletics")
+    sport_event_counts = get_sport_event_counts()
     init_vals = pair_defaults.get(
         (default_noc, default_sport),
         {
             "discipline": default_sport,
             "continent": noc_meta.get(default_noc, {}).get("continent", "Europe"),
             "is_host": 1 if default_noc == "FRA" else 0,
-            "n_athletes": 10,
+            "sport_n_events": sport_event_counts.get(default_sport, 10),
+            "n_athletes": min(10, max(1, int(noc_meta.get(default_noc, {}).get("noc_total_athletes", 50)))),
             "noc_total_athletes": noc_meta.get(default_noc, {}).get("noc_total_athletes", 50),
             "noc_n_sports": noc_meta.get(default_noc, {}).get("noc_n_sports", 10),
             "pct_female": 0.5,
@@ -329,6 +350,7 @@ def build(sport_choices: list[str], noc_choices: list[str]) -> None:
         pair = pair_defaults.get((noc_code, discipline))
         flag_svg = render_flag_svg(noc_code)
         sport_svg = render_sport_icon_svg(discipline, size=15)
+        n_events_val = int(sport_event_counts.get(discipline, 1))
         if pair is not None:
             note = (
                 f"<div style='font-size:13px;color:#334155;'>"
@@ -341,6 +363,7 @@ def build(sport_choices: list[str], noc_choices: list[str]) -> None:
                 discipline,
                 pair["continent"],
                 bool(pair["is_host"]),
+                int(pair.get("sport_n_events", n_events_val)),
                 pair["n_athletes"],
                 pair["noc_total_athletes"],
                 pair["noc_n_sports"],
@@ -349,6 +372,9 @@ def build(sport_choices: list[str], noc_choices: list[str]) -> None:
                 pair["std_age"],
                 note,
             )
+        noc_tot = max(1, int(meta.get("noc_total_athletes", 10)))
+        fallback_n_ath = min(2, noc_tot)
+        fallback_std = 0.0 if fallback_n_ath == 1 else 2.5
         note = (
             f"<div style='font-size:13px;color:#334155;'>"
             f"{flag_svg} <strong>{html.escape(noc_code)}</strong> did not enter "
@@ -360,12 +386,13 @@ def build(sport_choices: list[str], noc_choices: list[str]) -> None:
             discipline,
             meta.get("continent", "Unmapped"),
             bool(meta.get("is_host", 0)),
-            2,
-            meta.get("noc_total_athletes", 10),
+            n_events_val,
+            fallback_n_ath,
+            noc_tot,
             meta.get("noc_n_sports", 3),
             0.5,
             26.0,
-            2.5,
+            fallback_std,
             note,
         )
 
@@ -373,6 +400,7 @@ def build(sport_choices: list[str], noc_choices: list[str]) -> None:
         discipline: str,
         continent: str,
         is_host: bool,
+        sport_n_events: float,
         n_athletes: float,
         noc_total_athletes: float,
         noc_n_sports: float,
@@ -380,18 +408,21 @@ def build(sport_choices: list[str], noc_choices: list[str]) -> None:
         mean_age: float,
         std_age: float,
         model_choice: str,
+        explain_target: str,
         feedback: str,
-    ) -> tuple[str, float | None, float | None, go.Figure, dict[str, float], str]:
+    ) -> tuple[str, float | None, float | None, go.Figure, dict[str, Any], str]:
+        effective_std_age = 0.0 if int(n_athletes) == 1 else float(std_age)
         inputs = {
             "discipline": discipline,
             "continent": continent,
             "is_host": int(bool(is_host)),
+            "sport_n_events": int(sport_n_events) if sport_n_events else sport_event_counts.get(discipline, 1),
             "n_athletes": int(n_athletes),
             "noc_total_athletes": int(noc_total_athletes),
             "noc_n_sports": int(noc_n_sports),
             "pct_female": float(pct_female),
             "mean_age": float(mean_age),
-            "std_age": float(std_age),
+            "std_age": effective_std_age,
         }
         t0 = time.perf_counter()
         try:
@@ -412,6 +443,8 @@ def build(sport_choices: list[str], noc_choices: list[str]) -> None:
             confidence=result.probability,
             latency_ms=latency_ms,
             feedback=feedback,
+            expected_medals=reg_result.expected_medals,
+            regression_model=reg_result.model_name,
         )
 
         summary_html = format_prediction_summary_html(
@@ -420,20 +453,35 @@ def build(sport_choices: list[str], noc_choices: list[str]) -> None:
             discipline=discipline,
             render_seq=int(time.monotonic_ns()),
         )
-        fig = _build_explanation_chart(
-            result.explanation, result.explanation_unit, result.probability
-        )
+        if explain_target == "count" and reg_result.explanation:
+            active_expl = reg_result.explanation
+            fig = _build_explanation_chart(
+                active_expl,
+                reg_result.explanation_unit,
+                f"Expected Count ({reg_result.expected_medals:.2f})",
+            )
+        else:
+            active_expl = result.explanation
+            fig = _build_explanation_chart(
+                active_expl,
+                result.explanation_unit,
+                f"Medal Chances ({result.probability:.1%})",
+            )
+        std_note = " · `std_age` auto-set to `0.0` (`n_athletes=1`)" if int(n_athletes) == 1 and float(std_age) > 0 else ""
         status_note = (
             f"Probability model: `{result.model_name}` · Count model: `{reg_result.model_name}` · "
             f"Response time: `{latency_ms:.1f} ms` · "
-            f"Telemetry: `{'W&B online' if logged_online else 'local fallback'}`"
+            f"Telemetry: `{'W&B online' if logged_online else 'local fallback'}`{std_note}"
         )
         return (
             summary_html,
             result.probability,
             round(reg_result.expected_medals, 2),
             fig,
-            result.explanation,
+            {
+                "probability_drivers": result.explanation,
+                "count_drivers": reg_result.explanation,
+            },
             status_note,
         )
 
@@ -472,6 +520,13 @@ def build(sport_choices: list[str], noc_choices: list[str]) -> None:
             gr.Markdown("#### Step 2 — Review or Adjust Delegation Details")
             discipline_in = gr.Dropdown(
                 choices=sport_choices, value=init_vals["discipline"], label="Sport / Discipline"
+            )
+            sport_events_in = gr.Number(
+                value=int(init_vals.get("sport_n_events", sport_event_counts.get(init_vals["discipline"], 1))),
+                label="Events in This Sport (Pre-Games)",
+                info="Official Paris 2024 medal events in this sport (auto-updated from events.csv).",
+                precision=0,
+                interactive=False,
             )
             continent_in = gr.Dropdown(
                 choices=continent_choices, value=init_vals["continent"], label="Continent"
@@ -517,12 +572,30 @@ def build(sport_choices: list[str], noc_choices: list[str]) -> None:
                     precision=2,
                     interactive=False,
                 )
+            expl_target_in = gr.Radio(
+                choices=[
+                    ("Medal Probability Drivers", "probability"),
+                    ("Expected Medal Count Drivers", "count"),
+                ],
+                value="probability",
+                label="Factor Chart Target",
+            )
             expl_plot_out = gr.Plot(label="Key Factors", show_label=False)
             expl_json_out = gr.JSON(label="Feature Breakdown")
             status_out = gr.Markdown()
 
     with gr.Accordion("Step 5 — Model Validation, Calibration & Technical Details (For Reviewers)", open=False):
         ds_val = report.get("dataset_validation", {})
+        selected_pretty = (
+            "LogisticRegression"
+            if selected_default == "logistic_regression"
+            else "HistGradientBoostingClassifier"
+        )
+        alt_pretty = (
+            "HistGradientBoostingClassifier"
+            if selected_default == "logistic_regression"
+            else "LogisticRegression"
+        )
         gr.Markdown(
             f"- **Classification vs. Regression:** Classification estimates whether a delegation wins at least one medal (`won_medal`), "
             f"while regression estimates the medal count (`n_medals`). {SCOPE_DISCLAIMER}\n"
@@ -530,13 +603,13 @@ def build(sport_choices: list[str], noc_choices: list[str]) -> None:
             f"(`{ds_val.get('n_positive', 490)}` medal-winning = `{ds_val.get('positive_rate', 0.238):.2%}`, "
             f"`{ds_val.get('n_nocs', 206)}` NOCs, `{ds_val.get('n_disciplines', 45)}` sports, "
             f"`{ds_val.get('total_medals_covered', 1044):,}` medals from `medals.csv`).\n"
-            f"- **Active Serving Models:** Probability = `{selected_default}` (`LogisticRegression`, recommended classifier; won 5-fold CV PR-AUC, threshold ≥ `{ctx['threshold']:.2f}`). "
-            f"Alternative comparison = `HistGradientBoostingClassifier` (tree-based gradient boosting, calibrated, with TreeSHAP). "
-            f"Count = `{reg_selected}` (tree-based Poisson regression for `n_medals`).\n"
+            f"- **Active Serving Models:** Probability = `{selected_default}` (`{selected_pretty}`, recommended classifier; won 5-fold CV PR-AUC, threshold ≥ `{ctx['threshold']:.2f}`). "
+            f"Alternative comparison = `{alt_pretty}` (calibrated probability + local explanation). "
+            f"Count = `{reg_selected}` (count regressor for `n_medals`).\n"
             "- **Validation:** 80/20 country-grouped holdout (`167` train NOCs / `39` holdout NOCs, zero overlap) + "
             "5-fold `StratifiedGroupKFold(groups=country_code)` + separate `discipline`-grouped stress test.\n"
-            "- **Feature mapping:** `n_athletes`, `noc_total_athletes`, `noc_n_sports`, `pct_female`, `mean_age`, `std_age`, `is_host`, `discipline`, `continent` "
-            "(first three are collinear; importance reflects associative contribution, not causal effect)."
+            "- **Feature mapping:** `sport_n_events`, `n_athletes`, `noc_total_athletes`, `noc_n_sports`, `pct_female`, `mean_age`, `std_age`, `is_host`, `discipline`, `continent` "
+            "(delegation-size features are collinear; importance reflects associative contribution, not causal effect)."
         )
         model_choice_in = gr.Radio(
             choices=[
@@ -555,6 +628,17 @@ def build(sport_choices: list[str], noc_choices: list[str]) -> None:
         gr.Plot(value=_build_calibration_chart(report), show_label=False)
         gr.Plot(value=_build_global_importance_chart(report), show_label=False)
 
+    discipline_in.change(
+        fn=lambda sp: int(sport_event_counts.get(sp, 1)),
+        inputs=[discipline_in],
+        outputs=[sport_events_in],
+    )
+    n_ath_in.change(
+        fn=lambda n, s: 0.0 if int(n) == 1 else s,
+        inputs=[n_ath_in, std_age_in],
+        outputs=[std_age_in],
+    )
+
     load_preset_btn.click(
         fn=_load_preset,
         inputs=[preset_noc, preset_sport],
@@ -562,6 +646,7 @@ def build(sport_choices: list[str], noc_choices: list[str]) -> None:
             discipline_in,
             continent_in,
             is_host_in,
+            sport_events_in,
             n_ath_in,
             noc_tot_in,
             noc_sports_in,
@@ -572,27 +657,36 @@ def build(sport_choices: list[str], noc_choices: list[str]) -> None:
         ],
     )
 
+    inference_inputs = [
+        discipline_in,
+        continent_in,
+        is_host_in,
+        sport_events_in,
+        n_ath_in,
+        noc_tot_in,
+        noc_sports_in,
+        pct_fem_in,
+        mean_age_in,
+        std_age_in,
+        model_choice_in,
+        expl_target_in,
+        feedback_in,
+    ]
+    inference_outputs = [
+        summary_out,
+        prob_out,
+        expected_medals_out,
+        expl_plot_out,
+        expl_json_out,
+        status_out,
+    ]
     predict_btn.click(
         fn=_run_inference,
-        inputs=[
-            discipline_in,
-            continent_in,
-            is_host_in,
-            n_ath_in,
-            noc_tot_in,
-            noc_sports_in,
-            pct_fem_in,
-            mean_age_in,
-            std_age_in,
-            model_choice_in,
-            feedback_in,
-        ],
-        outputs=[
-            summary_out,
-            prob_out,
-            expected_medals_out,
-            expl_plot_out,
-            expl_json_out,
-            status_out,
-        ],
+        inputs=inference_inputs,
+        outputs=inference_outputs,
+    )
+    expl_target_in.change(
+        fn=_run_inference,
+        inputs=inference_inputs,
+        outputs=inference_outputs,
     )

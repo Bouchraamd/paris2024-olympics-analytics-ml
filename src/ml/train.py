@@ -48,6 +48,7 @@ from src.ml.evaluate import (
 from src.ml.features import (
     build_noc_sport_dataset,
     build_ui_lookup_tables,
+    get_sport_event_counts,
     make_country_grouped_holdout,
     prepare_features,
     validate_participating_delegations,
@@ -184,21 +185,39 @@ def train_and_evaluate(
         cfg=config,
         calibrate_hgb=True,
     )
+    serving_hgb_calibrated = (
+        serving_model
+        if selected_model_name == "hist_gradient_boosting"
+        else fit_model_for_split(
+            model_name="hist_gradient_boosting",
+            X_train=X_full,
+            y_train=y_full,
+            groups_train=g_full,
+            feature_cols=PRIMARY_FEATURES,
+            cfg=config,
+            calibrate_hgb=True,
+        )
+    )
     serving_hgb_for_shap = build_uncalibrated_estimator(
         "hist_gradient_boosting", PRIMARY_FEATURES, cfg=config
     )
     serving_hgb_for_shap.fit(X_full, y_full)
-    serving_logreg = fit_model_for_split(
-        model_name="logistic_regression",
-        X_train=X_full,
-        y_train=y_full,
-        groups_train=g_full,
-        feature_cols=PRIMARY_FEATURES,
-        cfg=config,
-        calibrate_hgb=False,
+    serving_logreg = (
+        serving_model
+        if selected_model_name == "logistic_regression"
+        else fit_model_for_split(
+            model_name="logistic_regression",
+            X_train=X_full,
+            y_train=y_full,
+            groups_train=g_full,
+            feature_cols=PRIMARY_FEATURES,
+            cfg=config,
+            calibrate_hgb=False,
+        )
     )
 
     noc_meta, pair_defaults = build_ui_lookup_tables(df)
+    sport_event_counts = get_sport_event_counts()
 
     report_payload: dict[str, Any] = {
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -227,12 +246,15 @@ def train_and_evaluate(
         bundle = {
             "selected_model_name": selected_model_name,
             "selected_model": serving_model,
+            "serving_hgb_calibrated": serving_hgb_calibrated,
             "serving_hgb_for_shap": serving_hgb_for_shap,
             "serving_logreg": serving_logreg,
             "holdout_hgb_for_shap": uncal_hgb_holdout,
             "hgb_encoded_feature_names": hgb_encoded_names,
             "threshold": float(oof_thresholds[selected_model_name]),
+            "thresholds": {k: float(v) for k, v in oof_thresholds.items()},
             "feature_columns": list(PRIMARY_FEATURES),
+            "sport_event_counts": sport_event_counts,
             "noc_meta": noc_meta,
             "pair_defaults": pair_defaults,
             "report": report_payload,

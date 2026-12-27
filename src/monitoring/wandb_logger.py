@@ -7,6 +7,7 @@ crashing the Gradio application.
 
 from __future__ import annotations
 
+import atexit
 from datetime import datetime, timezone
 import json
 import os
@@ -36,6 +37,16 @@ class WandbInferenceLogger:
         self.job_type = job_type
         self._run: Any = None
         self._wandb_enabled = bool(self.api_key and wandb is not None)
+        atexit.register(self.close)
+
+    def close(self) -> None:
+        """Finish any open W&B run cleanly on process shutdown."""
+        if self._run is not None:
+            try:
+                self._run.finish()
+            except Exception:
+                pass
+            self._run = None
 
     def _ensure_run(self) -> Any:
         """Lazily initialize a W&B run when credentials are configured."""
@@ -64,6 +75,8 @@ class WandbInferenceLogger:
         confidence: float,
         latency_ms: float,
         feedback: str | None = None,
+        expected_medals: float | None = None,
+        regression_model: str | None = None,
     ) -> bool:
         """Log one inference query to W&B (and a local fallback JSONL).
 
@@ -74,6 +87,10 @@ class WandbInferenceLogger:
             "inputs": inputs,
             "prediction": str(prediction),
             "confidence": float(confidence),
+            "expected_medals": round(float(expected_medals), 4)
+            if expected_medals is not None
+            else None,
+            "regression_model": regression_model,
             "latency_ms": round(float(latency_ms), 3),
             "feedback": feedback or "none",
         }
@@ -90,6 +107,8 @@ class WandbInferenceLogger:
                     "inputs",
                     "prediction",
                     "confidence",
+                    "expected_medals",
+                    "regression_model",
                     "latency_ms",
                     "feedback",
                 ],
@@ -99,18 +118,21 @@ class WandbInferenceLogger:
                         json.dumps(inputs, default=str),
                         record["prediction"],
                         record["confidence"],
+                        record["expected_medals"],
+                        record["regression_model"] or "",
                         record["latency_ms"],
                         record["feedback"],
                     ]
                 ],
             )
-            run.log(
-                {
-                    "inference/confidence": record["confidence"],
-                    "inference/latency_ms": record["latency_ms"],
-                    "inference/query_log": table,
-                }
-            )
+            payload: dict[str, Any] = {
+                "inference/confidence": record["confidence"],
+                "inference/latency_ms": record["latency_ms"],
+                "inference/query_log": table,
+            }
+            if record["expected_medals"] is not None:
+                payload["inference/expected_medals"] = record["expected_medals"]
+            run.log(payload)
             return True
         except Exception:
             return False

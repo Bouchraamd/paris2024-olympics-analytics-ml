@@ -33,6 +33,7 @@ ABLATION_EXTRA_FEATURE: str = "n_unique_events_entered"
 PRIMARY_CATEGORICAL_FEATURES: list[str] = ["discipline", "continent"]
 PRIMARY_NUMERIC_FEATURES: list[str] = [
     "is_host",
+    "sport_n_events",
     "n_athletes",
     "noc_total_athletes",
     "noc_n_sports",
@@ -102,6 +103,12 @@ FEATURE_SPECIFICATIONS: dict[str, dict[str, str]] = {
         "dtype": "binary_int",
         "definition": "1 if NOC is host France (FRA), else 0.",
         "provenance": "Derived from country_code == 'FRA' pre-Games",
+        "missingness": "0.00%",
+    },
+    "sport_n_events": {
+        "dtype": "integer",
+        "definition": "Total official Olympic medal events contested in this sport at Paris 2024 (1-48).",
+        "provenance": "events.csv (`sport` event count, pre-Games competition catalog)",
         "missingness": "0.00%",
     },
     "n_athletes": {

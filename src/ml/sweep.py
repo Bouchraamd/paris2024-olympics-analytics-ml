@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 from dataclasses import replace
 import os
 from typing import Any
@@ -14,18 +15,29 @@ from src.ml.evaluate import run_grouped_cv
 from src.ml.features import build_noc_sport_dataset, make_country_grouped_holdout
 
 
-SWEEP_CONFIG: dict[str, Any] = {
+LOGREG_SWEEP_CONFIG: dict[str, Any] = {
     "method": "grid",
     "metric": {"name": "cv/pr_auc_mean", "goal": "maximize"},
     "parameters": {
-        "model_family": {"values": ["hist_gradient_boosting", "logistic_regression"]},
+        "model_family": {"values": ["logistic_regression"]},
+        "logreg_c": {"values": [0.1, 0.25, 0.5, 1.0, 2.0, 5.0]},
+    },
+}
+
+HGB_SWEEP_CONFIG: dict[str, Any] = {
+    "method": "bayes",
+    "metric": {"name": "cv/pr_auc_mean", "goal": "maximize"},
+    "parameters": {
+        "model_family": {"values": ["hist_gradient_boosting"]},
         "max_depth": {"values": [2, 3, 4]},
         "learning_rate": {"values": [0.03, 0.05, 0.1]},
         "min_samples_leaf": {"values": [15, 20, 30]},
         "l2_regularization": {"values": [0.5, 1.0, 2.0]},
-        "logreg_c": {"values": [0.1, 0.5, 1.0, 2.0]},
     },
 }
+
+# Default bounded sweep targets HistGradientBoosting without Cartesian duplicate LR trials
+SWEEP_CONFIG: dict[str, Any] = HGB_SWEEP_CONFIG
 
 
 def run_sweep_trial() -> None:
@@ -83,14 +95,22 @@ def run_sweep_trial() -> None:
         run.finish()
 
 
-def create_sweep() -> str:
-    """Register the bounded sweep on Weights & Biases and return the sweep ID."""
+def create_sweep(model_family: str = "hist_gradient_boosting") -> str:
+    """Register a per-family bounded sweep on Weights & Biases and return the sweep ID."""
     load_dotenv()
     project = os.getenv("WANDB_PROJECT", "paris2024-olympics-ml")
     entity = os.getenv("WANDB_ENTITY") or None
-    return wandb.sweep(sweep=SWEEP_CONFIG, project=project, entity=entity)
+    cfg = LOGREG_SWEEP_CONFIG if model_family == "logistic_regression" else HGB_SWEEP_CONFIG
+    return wandb.sweep(sweep=cfg, project=project, entity=entity)
 
 
 if __name__ == "__main__":
-    sid = create_sweep()
-    print(f"Created W&B sweep: {sid}")
+    parser = argparse.ArgumentParser(description="Create a W&B hyperparameter sweep.")
+    parser.add_argument(
+        "--family",
+        choices=["hist_gradient_boosting", "logistic_regression"],
+        default="hist_gradient_boosting",
+    )
+    args = parser.parse_args()
+    sid = create_sweep(model_family=args.family)
+    print(f"Created W&B sweep ({args.family}): {sid}")

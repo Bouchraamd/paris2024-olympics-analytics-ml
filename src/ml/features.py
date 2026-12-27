@@ -21,6 +21,7 @@ from sklearn.model_selection import StratifiedGroupKFold
 
 from src.data_loader import (
     load_athletes,
+    load_events,
     load_medals,
     load_noc_reference,
     load_nocs,
@@ -54,6 +55,13 @@ class DelegationValidationSummary:
 def _normalize_discipline_name(val: object) -> str:
     """Normalize bracketed discipline artifacts (e.g., '[Athletics]' -> 'Athletics')."""
     return str(val).strip().strip("[]").strip()
+
+
+def get_sport_event_counts() -> dict[str, int]:
+    """Return official pre-Games event count per sport from events.csv."""
+    events_df = load_events()
+    counts = events_df.groupby("sport", sort=True).size().to_dict()
+    return {str(k): int(v) for k, v in counts.items()}
 
 
 def validate_participating_delegations(df: pd.DataFrame | None = None) -> DelegationValidationSummary:
@@ -160,6 +168,14 @@ def build_noc_sport_dataset(validate: bool = True) -> pd.DataFrame:
         .reset_index()
     )
     delegations["is_host"] = (delegations["country_code"] == "FRA").astype(int)
+    sport_event_counts = get_sport_event_counts()
+    delegations["sport_n_events"] = delegations["discipline"].map(sport_event_counts)
+    if delegations["sport_n_events"].isna().any():
+        missing_sports = sorted(
+            delegations.loc[delegations["sport_n_events"].isna(), "discipline"].unique().tolist()
+        )
+        raise ValueError(f"Missing events.csv sport event counts for: {missing_sports}")
+    delegations["sport_n_events"] = delegations["sport_n_events"].astype(int)
 
     delegations = delegations.merge(noc_summary, on="country_code", how="left")
     delegations = delegations.merge(noc_ref, on="country_code", how="left")
@@ -187,6 +203,7 @@ def build_noc_sport_dataset(validate: bool = True) -> pd.DataFrame:
         "discipline",
         "continent",
         "is_host",
+        "sport_n_events",
         "n_athletes",
         "noc_total_athletes",
         "noc_n_sports",
@@ -306,6 +323,7 @@ def build_ui_lookup_tables(df: pd.DataFrame | None = None) -> tuple[dict[str, di
             "discipline": str(row.discipline),
             "continent": str(row.continent),
             "is_host": int(row.is_host),
+            "sport_n_events": int(row.sport_n_events),
             "n_athletes": int(row.n_athletes),
             "noc_total_athletes": int(row.noc_total_athletes),
             "noc_n_sports": int(row.noc_n_sports),

@@ -18,7 +18,7 @@ from src.ml.config import (
     SCOPE_DISCLAIMER,
 )
 from src.ml.evaluate import aggregate_encoded_contributions
-from src.ml.features import assert_no_leakage_columns
+from src.ml.features import assert_no_leakage_columns, get_sport_event_counts
 
 
 @dataclass
@@ -82,10 +82,14 @@ def _parse_optional_number(value: Any, name: str) -> float:
     return num
 
 
-def _validate_and_frame_inputs(inputs: dict[str, Any]) -> pd.DataFrame:
+def _validate_and_frame_inputs(
+    inputs: dict[str, Any],
+    sport_event_counts: dict[str, int] | None = None,
+) -> pd.DataFrame:
     """Validate incoming feature dictionary, enforce leakage guards, and preserve NaNs for pipeline imputation."""
     assert_no_leakage_columns(list(inputs.keys()), allow_ablation=False)
-    missing = [col for col in PRIMARY_FEATURES if col not in inputs]
+    required = [col for col in PRIMARY_FEATURES if col != "sport_n_events"]
+    missing = [col for col in required if col not in inputs]
     if missing:
         raise ValueError(f"Missing required model input features: {missing}")
 
@@ -105,6 +109,17 @@ def _validate_and_frame_inputs(inputs: dict[str, Any]) -> pd.DataFrame:
     is_host_num = _parse_optional_number(inputs["is_host"], "is_host")
     if not np.isnan(is_host_num) and is_host_num not in (0.0, 1.0):
         raise ValueError(f"'is_host' must be 0 or 1, got {inputs['is_host']!r}")
+
+    if "sport_n_events" in inputs:
+        sport_n_events = _parse_optional_number(inputs["sport_n_events"], "sport_n_events")
+    elif isinstance(discipline, str):
+        counts_lookup = sport_event_counts if sport_event_counts is not None else get_sport_event_counts()
+        resolved = counts_lookup.get(discipline)
+        sport_n_events = float(resolved) if resolved is not None else float("nan")
+    else:
+        sport_n_events = float("nan")
+    if not np.isnan(sport_n_events) and not (1 <= sport_n_events <= 100):
+        raise ValueError(f"'sport_n_events' must be in [1, 100], got {sport_n_events}")
 
     n_athletes = _parse_optional_number(inputs["n_athletes"], "n_athletes")
     if not np.isnan(n_athletes) and n_athletes < 1:
@@ -138,6 +153,7 @@ def _validate_and_frame_inputs(inputs: dict[str, Any]) -> pd.DataFrame:
         "discipline": discipline,
         "continent": continent,
         "is_host": is_host_num,
+        "sport_n_events": sport_n_events,
         "n_athletes": n_athletes,
         "noc_total_athletes": noc_total,
         "noc_n_sports": noc_n_sports,
@@ -186,12 +202,17 @@ def predict_with_explanation(
         bundle_path=bundle_path,
         auto_train_if_missing=auto_train_if_missing,
     )
-    X_row = _validate_and_frame_inputs(inputs)
+    X_row = _validate_and_frame_inputs(
+        inputs,
+        sport_event_counts=bundle.get("sport_event_counts"),
+    )
 
     chosen = model_choice or bundle.get("selected_model_name", "logistic_regression")
     if chosen == "hist_gradient_boosting":
-        # Use calibrated selected model if HGB was selected; otherwise explain via TreeSHAP
-        if bundle.get("selected_model_name") == "hist_gradient_boosting":
+        # Always predict with calibrated HGB when available, and explain via TreeSHAP
+        if bundle.get("serving_hgb_calibrated") is not None:
+            estimator = bundle["serving_hgb_calibrated"]
+        elif bundle.get("selected_model_name") == "hist_gradient_boosting":
             estimator = bundle["selected_model"]
         else:
             estimator = bundle["serving_hgb_for_shap"]
@@ -204,7 +225,8 @@ def predict_with_explanation(
 
     probs = estimator.predict_proba(X_row)[0]
     p_medal = float(probs[1])
-    threshold = float(bundle.get("threshold", 0.26))
+    thresholds_map = bundle.get("thresholds", {})
+    threshold = float(thresholds_map.get(chosen, bundle.get("threshold", 0.26)))
     pred_class = int(p_medal >= threshold)
     pred_label = "Medal Likely (>= 1)" if pred_class == 1 else "No Medal Likely (0)"
     confidence = p_medal if pred_class == 1 else (1.0 - p_medal)

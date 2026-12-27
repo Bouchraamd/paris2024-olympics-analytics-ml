@@ -41,7 +41,13 @@ from src.ml.config import (
 )
 from src.ml.features import assert_group_isolation, prepare_features
 
-COUNT_FEATURES = ("n_athletes", "noc_total_athletes", "noc_n_sports", "n_unique_events_entered")
+COUNT_FEATURES = (
+    "sport_n_events",
+    "n_athletes",
+    "noc_total_athletes",
+    "noc_n_sports",
+    "n_unique_events_entered",
+)
 CORRELATED_SIZE_BLOCK = ("n_athletes", "noc_total_athletes", "noc_n_sports")
 
 

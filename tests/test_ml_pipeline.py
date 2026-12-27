@@ -302,7 +302,7 @@ def test_train_links_dataset_and_selected_model_to_wandb_registry(
 
 
 def test_regression_target_integrity_and_group_isolation() -> None:
-    from src.ml.regression import evaluate_regression_holdout, run_grouped_regression_cv
+    from src.ml.regression import REGRESSION_MODELS, evaluate_regression_holdout, run_grouped_regression_cv
 
     df = build_noc_sport_dataset(validate=True)
     assert int(df["n_medals"].sum()) == 1044
@@ -312,11 +312,7 @@ def test_regression_target_integrity_and_group_isolation() -> None:
     assert set(train_df["country_code"]).isdisjoint(set(holdout_df["country_code"]))
 
     cv_res = run_grouped_regression_cv(train_df, n_splits=5)
-    assert set(cv_res["models"].keys()) == {
-        "dummy_mean",
-        "poisson_regressor",
-        "hist_gradient_boosting_poisson",
-    }
+    assert set(cv_res["models"].keys()) == set(REGRESSION_MODELS)
     ho_res = evaluate_regression_holdout(train_df, holdout_df)
     assert ho_res["n_train_groups"] + ho_res["n_holdout_groups"] == 206
 
@@ -333,11 +329,13 @@ def test_regression_training_metrics_selection_and_non_negative_predictions(
     bundle_path = tmp_path / "noc_sport_regressor.joblib"
     report_path = tmp_path / "ml_regression_report.json"
     report = train_and_evaluate_regression(
+        offline=True,
         save_artifacts=True,
         bundle_path=bundle_path,
         report_path=report_path,
     )
 
+    assert report["wandb_mode"] == "disabled"
     assert bundle_path.exists()
     assert report_path.exists()
     assert report["selected_model_name"] == select_best_regressor(report["primary_cv"])
@@ -369,6 +367,32 @@ def test_regression_training_metrics_selection_and_non_negative_predictions(
         auto_train_if_missing=False,
     )
     assert pred_ok.expected_medals >= 0.0
+    assert set(pred_ok.explanation.keys()) == set(PRIMARY_FEATURES)
+
+    pred_hurdle = predict_expected_medals(
+        {
+            "discipline": "Swimming",
+            "continent": "Europe",
+            "is_host": 1,
+            "n_athletes": 25,
+            "noc_total_athletes": 300,
+            "noc_n_sports": 35,
+            "pct_female": 0.5,
+            "mean_age": 24.0,
+            "std_age": 3.0,
+        },
+        model_name="hurdle_poisson",
+        bundle_path=bundle_path,
+        auto_train_if_missing=False,
+    )
+    assert pred_hurdle.expected_medals >= 0.0
+    assert set(pred_hurdle.explanation.keys()) == set(PRIMARY_FEATURES)
+
+    # Saved HurdlePoissonRegressor must pickle under src.ml.regression (never __main__)
+    from src.ml.regression import load_regression_bundle
+
+    saved_reg_bundle, _ = load_regression_bundle(auto_train_if_missing=False)
+    assert type(saved_reg_bundle["serving_models"]["hurdle_poisson"]).__module__ == "src.ml.regression"
 
     pred_partial = predict_expected_medals(
         {
@@ -390,7 +414,7 @@ def test_regression_training_metrics_selection_and_non_negative_predictions(
 
 def test_ml_tab_regression_integration_and_ui_tables() -> None:
     import gradio as gr
-    from src.ml.regression import predict_expected_medals
+    from src.ml.regression import REGRESSION_MODELS, predict_expected_medals
     from src.tabs import ml_tab
 
     ctx = ml_tab._load_ui_context()
@@ -398,12 +422,8 @@ def test_ml_tab_regression_integration_and_ui_tables() -> None:
     assert ctx["reg_selected_model"] == "hist_gradient_boosting_poisson"
 
     reg_tbl = ml_tab._build_regression_table(ctx["reg_report"])
-    assert len(reg_tbl) == 3
-    assert set(reg_tbl["Model"]) == {
-        "dummy_mean",
-        "poisson_regressor",
-        "hist_gradient_boosting_poisson",
-    }
+    assert len(reg_tbl) == len(REGRESSION_MODELS)
+    assert set(reg_tbl["Model"]) == set(REGRESSION_MODELS)
 
     payload = {
         "discipline": "Swimming",
@@ -474,3 +494,56 @@ def test_ml_tab_regression_integration_and_ui_tables() -> None:
     assert "Chance of winning at least one medal" in labels
     assert "Estimated medal count" in labels
     assert "Classifier for Probability Estimate (Technical Comparison)" in labels
+    assert "Events in This Sport (Pre-Games)" in labels
+    assert "Factor Chart Target" in labels
+
+
+def test_calibrated_hgb_thresholds_sport_n_events_and_sweep_config() -> None:
+    from src.ml.sweep import HGB_SWEEP_CONFIG, LOGREG_SWEEP_CONFIG, SWEEP_CONFIG
+
+    bundle, _ = load_model_bundle(auto_train_if_missing=False)
+    assert "serving_hgb_calibrated" in bundle
+    assert "thresholds" in bundle
+    assert set(bundle["thresholds"].keys()) >= {"logistic_regression", "hist_gradient_boosting"}
+    assert "sport_n_events" in PRIMARY_FEATURES
+    assert bundle["sport_event_counts"]["Athletics"] == 48
+
+    # HGB comparison mode uses calibrated HGB & its own OOF threshold
+    hgb_res = predict_with_explanation(
+        {
+            "discipline": "Athletics",
+            "continent": "Europe",
+            "is_host": 0,
+            "n_athletes": 30,
+            "noc_total_athletes": 200,
+            "noc_n_sports": 20,
+            "pct_female": 0.5,
+            "mean_age": 25.0,
+            "std_age": 3.5,
+        },
+        model_choice="hist_gradient_boosting",
+        auto_train_if_missing=False,
+    )
+    assert hgb_res.threshold == pytest.approx(bundle["thresholds"]["hist_gradient_boosting"], abs=1e-3)
+
+    # 1-athlete NOC hypothetical scenario must remain valid when n_athletes <= noc_total_athletes
+    biz_res = predict_with_explanation(
+        {
+            "discipline": "Swimming",
+            "continent": "North America",
+            "is_host": 0,
+            "n_athletes": 1,
+            "noc_total_athletes": 1,
+            "noc_n_sports": 1,
+            "pct_female": 0.5,
+            "mean_age": 26.0,
+            "std_age": 0.0,
+        },
+        auto_train_if_missing=False,
+    )
+    assert 0.0 <= biz_res.probability <= 1.0
+
+    # Sweep configs must never cross logreg_c with tree params
+    assert "logreg_c" not in HGB_SWEEP_CONFIG["parameters"]
+    assert "max_depth" not in LOGREG_SWEEP_CONFIG["parameters"]
+    assert SWEEP_CONFIG == HGB_SWEEP_CONFIG
