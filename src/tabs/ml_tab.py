@@ -665,6 +665,7 @@ def build(sport_choices: list[str], noc_choices: list[str]) -> None:
                 choices=noc_choices,
                 value=default_noc,
                 label="Preset Country (Lookup Only)",
+                elem_classes=["country-flag-dropdown"],
             )
             preset_sport = gr.Dropdown(
                 choices=sport_choices,

@@ -290,10 +290,20 @@ def test_dropdown_option_icon_css_covers_all_nocs_and_sports() -> None:
         assert f'li.item[aria-label="{sport}"]::before' in css
     assert "data:image/svg+xml;base64," in css
 
+    from src.data_loader import load_noc_reference
     from src.tabs.visual_assets import _FLAG_RECIPES, render_flag_svg
 
     assert "ISR" not in _FLAG_RECIPES
     assert "ISR" in render_flag_svg("ISR") and "#F5F3F0" in render_flag_svg("ISR")
+
+    ref = load_noc_reference(represented_only=True)
+    expected_iso3 = {
+        str(r.iso3).strip().upper()
+        for r in ref.itertuples()
+        if str(r.iso3).strip() and str(r.noc_code).strip().upper() != "ISR"
+    }
+    assert expected_iso3.issubset(set(_FLAG_RECIPES.keys()))
+    assert '.country-flag-dropdown ul.options li.item[aria-label="France (FRA)"]::before' in css
 
     from app import create_app
 

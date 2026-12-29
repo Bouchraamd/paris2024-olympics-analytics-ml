@@ -7,6 +7,7 @@ import html
 from functools import lru_cache
 
 from src.data_loader import load_noc_reference
+from src.tabs.flag_recipes import EXTRA_FLAG_RECIPES
 
 
 # Verified geometric national flag recipes keyed by ISO-3 code (20x14 viewBox).
@@ -187,6 +188,7 @@ _FLAG_RECIPES: dict[str, str] = {
     "ARE": '<rect width="5" height="14" x="0" fill="#FF0000"/><rect width="15" height="4.67" x="5" y="0" fill="#00732F"/><rect width="15" height="4.67" x="5" y="4.67" fill="#FFFFFF"/><rect width="15" height="4.67" x="5" y="9.33" fill="#000000"/>',
     "SAU": '<rect width="20" height="14" fill="#006C35"/><path d="M5 10h10" stroke="#FFFFFF" stroke-width="1.2"/>',
 }
+_FLAG_RECIPES.update(EXTRA_FLAG_RECIPES)
 
 
 @lru_cache(maxsize=1)
@@ -356,23 +358,31 @@ def build_filter_dropdown_icon_css(
     sports: list[str],
 ) -> str:
     """Generate CSS ::before rules to show SVG flags/sport icons inside opened Gradio Dropdown options."""
+    noc_ref = load_noc_reference(represented_only=True)
+    noc_to_country = {
+        str(r.noc_code).strip().upper(): str(r.country).strip()
+        for r in noc_ref.itertuples()
+    }
     rules: list[str] = [
         """
 .filter-dropdown-country ul.options,
-.filter-dropdown-sport ul.options {
+.filter-dropdown-sport ul.options,
+.country-flag-dropdown ul.options {
     width: auto !important;
     min-width: 220px !important;
-    max-width: min(320px, 90vw) !important;
+    max-width: min(340px, 90vw) !important;
 }
 .filter-dropdown-country ul.options li.item,
-.filter-dropdown-sport ul.options li.item {
+.filter-dropdown-sport ul.options li.item,
+.country-flag-dropdown ul.options li.item {
     width: 100% !important;
     white-space: nowrap !important;
     display: flex !important;
     align-items: center !important;
     gap: 8px !important;
 }
-.filter-dropdown-country ul.options li.item::before {
+.filter-dropdown-country ul.options li.item::before,
+.country-flag-dropdown ul.options li.item::before {
     content: "";
     display: inline-block;
     width: 20px;
@@ -399,10 +409,17 @@ def build_filter_dropdown_icon_css(
     for code in nocs:
         safe_code = str(code).replace('"', '\\"')
         uri = _svg_data_uri(render_flag_svg(code))
-        rules.append(
-            f'.filter-dropdown-country ul.options li.item[aria-label="{safe_code}"]::before '
-            f'{{ background-image: url("{uri}"); }}'
-        )
+        country_name = noc_to_country.get(str(code).strip().upper(), "")
+        selectors = [
+            f'.filter-dropdown-country ul.options li.item[aria-label="{safe_code}"]::before',
+            f'.country-flag-dropdown ul.options li.item[aria-label="{safe_code}"]::before',
+        ]
+        if country_name:
+            safe_label = f"{country_name} ({code})".replace('"', '\\"')
+            selectors.append(
+                f'.country-flag-dropdown ul.options li.item[aria-label="{safe_label}"]::before'
+            )
+        rules.append(f'{", ".join(selectors)} {{ background-image: url("{uri}"); }}')
 
     by_category: dict[str, list[str]] = {}
     for sport in sports:

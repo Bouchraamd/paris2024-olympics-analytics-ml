@@ -1031,11 +1031,13 @@ def build(
             choices=dna_choices,
             value=default_a,
             label="Delegation A",
+            elem_classes=["country-flag-dropdown"],
         )
         noc_b_dropdown = gr.Dropdown(
             choices=dna_choices,
             value=default_b,
             label="Delegation B",
+            elem_classes=["country-flag-dropdown"],
         )
         surprise_mode_radio = gr.Radio(
             choices=SURPRISE_MODES,
