@@ -27,8 +27,9 @@ An end-to-end interactive **Gradio + Plotly** analytics dashboard, **Machine Lea
 ## Architecture
 
 ```text
-paris2024-olympics-ml/
+paris2024-olympics-analytics-ml/
 ├── app.py                      # Gradio entry point (HF Spaces compatible)
+├── assets/                     # Editorial SVG banner, medal icons, and tab badges
 ├── requirements.txt
 ├── README.md
 ├── .gitignore
@@ -44,10 +45,13 @@ paris2024-olympics-ml/
 │   ├── filters.py              # Global filter state & DataFrame filtering
 │   ├── tabs/
 │   │   ├── overview.py         # 5 KPIs, donut chart, Gold-first Top 10 bar chart
-│   │   ├── global_analysis.py  # Choropleth, continent & country grouped bars, treemap
+│   │   ├── global_analysis.py  # Choropleth, continent/country bars, treemap & Sports DNA comparator
 │   │   ├── athletes.py         # Search, profile card, age violin, gender distribution
-│   │   ├── competition.py      # Timelines, Gantt, prelim sample, Paris/France/Tahiti map
-│   │   └── ml_tab.py           # NOC x Sport calibrated inference, explanations & metrics UI
+│   │   ├── competition.py      # Timelines, Gantt, Path to Podium results, Paris/France/Tahiti map
+│   │   ├── ml_tab.py           # NOC x Sport calibrated inference, conformal intervals & metrics UI
+│   │   ├── ui_theme.py         # Shared editorial light theme tokens, CSS & Plotly layout helpers
+│   │   ├── visual_assets.py    # 202 ISO-3 SVG country flags, 45 sport icons & asset loaders
+│   │   └── flag_recipes.py     # Declarative geometric SVG flag recipes for 133 additional NOCs
 │   ├── ml/
 │   │   ├── config.py           # Approved NOC x Sport problem spec & leakage exclusion lists
 │   │   ├── features.py         # Delegation validation (2,059 rows) & group-split helpers
@@ -67,6 +71,7 @@ paris2024-olympics-ml/
 ├── .github/
 │   └── workflows/ci.yml        # Automated compileall + offline / Kaggle-backed pytest CI
 └── docs/
+    ├── ASSET_ATTRIBUTION.md    # Licensing & provenance for static SVG assets and flag/icon renderers
     ├── MODEL_CARD.md           # Classification, regression, conformal coverage, subgroup & residual audit card
     ├── data_dictionary.md      # Inspected schemas (13 core + 45 results CSVs) & join keys
     ├── data_quality_report.md  # Full 13-table + 45-file audit & ML preprocessing report
@@ -79,8 +84,8 @@ paris2024-olympics-ml/
 
 1. **Clone the repository and enter the project directory:**
    ```powershell
-   git clone <YOUR_GITHUB_REPO_URL>
-   cd paris2024-olympics-ml
+   git clone https://github.com/Bouchraamd/paris2024-olympics-analytics-ml.git
+   cd paris2024-olympics-analytics-ml
    ```
 
 2. **Create and activate the virtual environment:**
@@ -114,9 +119,14 @@ Start the Gradio web application locally:
 python app.py
 ```
 
-Run the smoke test suite:
+Run the full test suite (`38` tests across loaders, tabs, ML pipeline, conformal checks, and SVG visual coverage):
 ```powershell
 pytest -v
+```
+
+Run the offline CI guard suite (when `data/raw/` has not been downloaded yet):
+```powershell
+pytest -v -k "test_ci_offline_guards_and_conformal_math"
 ```
 
 ## Data Exploration & Cleaning Workflow
@@ -167,19 +177,14 @@ wandb agent <ENTITY>/<PROJECT>/<SWEEP_ID>
    git push hf main
    ```
 
-## Contribution Rules & Ownership
+## Contribution Rules
 
 - **Branches**:
-  - `main`: stable, deployable branch (protected; merge only via reviewed PRs).
+  - `main`: stable, deployable branch.
   - `dev`: integration branch for active development.
-  - Feature branches: `feat/<topic>` or `fix/<topic>` branched from `dev`.
+  - Feature/fix branches: `feat/<topic>` or `fix/<topic>`.
 - **Commits**: Use Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`, `test:`). Never commit `.env`, `data/raw/`, `models/`, or `wandb/`.
-- **Pull Requests**: Every PR into `dev` or `main` must pass `pytest` and launch cleanly via `python app.py`.
-- **Module Ownership (Suggested Split)**:
-  - **Member 1**: `src/data_loader.py`, `src/filters.py`, `src/tabs/overview.py`, `app.py`
-  - **Member 2**: `src/tabs/global_analysis.py`, `src/tabs/competition.py`
-  - **Member 3**: `src/tabs/athletes.py`, `notebooks/` (EDA)
-  - **Member 4**: `src/ml/*`, `src/tabs/ml_tab.py`, `src/monitoring/wandb_logger.py`
+- **Validation**: Every change into `dev` or `main` must pass `pytest -v`, pass `python -m compileall -q app.py src tests scripts`, and launch cleanly via `python app.py`.
 
 ## Contributors
 

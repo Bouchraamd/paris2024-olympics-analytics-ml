@@ -1,8 +1,8 @@
 # Milestone 3A — Machine Learning Feasibility Study & Strategy Proposal
 
 **Project:** Paris 2024 Olympics Analytics & ML Platform (SEDS 2026)  
-**Scope:** CRISP-DM Modeling Feasibility Assessment (Pre-Implementation Gate)  
-**Status:** **PROPOSED — AWAITING TEAM & PROFESSOR APPROVAL** (No models trained yet)
+**Scope:** CRISP-DM Modeling Feasibility Assessment & Final Milestone 3B Report  
+**Status:** **APPROVED & IMPLEMENTED ON `main`** (See Section 9 & [`docs/MODEL_CARD.md`](MODEL_CARD.md) for final results)
 
 ---
 
@@ -156,7 +156,7 @@ Before writing any feature engineering, training script, sweep, SHAP, or UI pred
 
 ## 9. Milestone 3B — Authorized Implementation & Empirical Results
 
-**Status:** **IMPLEMENTED & UPDATED ON `fix/ml-logic-hardening` (SYNCED TO W&B)**
+**Status:** **IMPLEMENTED, MERGED ON `main` & SYNCED TO W&B**
 
 ### 9.1 Approved Target & Delegation Validation (`n = 2,059`)
 - `validate_participating_delegations()` (`src/ml/features.py`) verified that all **`2,059`** `(country_code, discipline)` observations across **`206`** NOCs and **`45`** sports originate from actual participating athletes (`function != "Alternate Athlete"`), with **`490`** medal-winning delegations (`23.80%`) and **`1,569`** non-medalling participating delegations (`76.20%`), covering all **`1,044`** medals in `medals.csv` (including `(INA, Badminton) = 1`).

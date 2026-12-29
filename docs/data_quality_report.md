@@ -95,7 +95,7 @@
 | MNAR/leakage columns (`height`, `weight`, `coach`, `current`, `results/*`, `n_unique_events_entered`) | **Excluded with justification** from primary ML feature matrix | `src/ml/config.py`, `src/ml/features.py` | Yes |
 | `INA` `1,044` vs `1,043` medal discrepancy | **Unresolved pending verification** (`1,044` preserved & exposed) | `get_medal_tally_discrepancies()`, `docs/decisions.md` | Yes |
 | `47` `is_medallist=False` team rows | **Unresolved pending verification** (explicitly labeled) | `load_medallists()`, `src/tabs/athletes.py` | Yes |
-| `3` orphan `Person` codes in `results/*.csv` (`1980524`, `1878325`, `1918038`) | **Unresolved pending verification** (`results/` excluded from app/ML) | `docs/data_dictionary.md` | Yes |
+| `3` orphan `Person` codes in `results/*.csv` (`1980524`, `1878325`, `1918038`) | **Quarantined from ML** (`results/` surfaced in Tab 4 *Path to the Podium* only) | `docs/data_dictionary.md`, `docs/decisions.md` | Yes |
 | `21` bio whitespace cells in `athletes.csv` & `2` `stage` whitespace in `results/` | **Preserved intentionally** (free-text display / raw `results/`) | Raw CSVs untouched | Yes |
 
 ---
@@ -128,4 +128,4 @@ Verified end-to-end across training (`src/ml/evaluate.py`, `src/ml/train.py`) an
 
 1. **Unresolved source-feed anomalies:** `INA` Bronze discrepancy (`1,044` vs `1,043`), domain meaning of the `47` `is_medallist=False` team rows, and `3` orphan athlete IDs (`1980524`, `1878325`, `1918038`) in `results/*.csv` remain documented as unverified Kaggle/OBS export artifacts.
 2. **Collinearity (`noc_total_athletes` vs `noc_n_sports` Pearson `r = 0.923`):** All correlations and model explanations (coefficients, TreeSHAP, permutation importance) measure statistical association within Paris 2024 and **must never be interpreted causally**.
-3. **Recommendation:** Proceed to the independent Milestone 3B methodology audit before merging `feat/ml-pipeline` into `dev` or deploying to Hugging Face Spaces.
+3. **Verification status:** End-to-end validation, regression intervals, model card audit (`docs/MODEL_CARD.md`), and full test checks (`pytest -v`, `38` tests) are integrated and passing on `main`.
