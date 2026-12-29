@@ -18,7 +18,7 @@ An end-to-end interactive **Gradio + Plotly** analytics dashboard, **Machine Lea
 - **Global Filtering**: Shared top-bar filters for **NOC (Country Code)**, **Sport / Discipline**, and **Medal Type** propagated across all analytic tabs.
 - **Descriptive Analytics Dashboard (Gradio + Plotly)**:
   - **Overview**: 5 KPIs (`Total Athletes`, `Countries`, `Sports`, `Events`, `Medals` with transparent `INA` note), medal-type donut chart, and Gold-first Top 10 NOCs stacked bar chart.
-  - **Global Analysis**: Interactive ISO-3 world choropleth (with metric selector & zero-medal NOCs), Continental grouped bar comparison, Top-12 country side-by-side grouped Gold/Silver/Bronze chart, `Continent → Country → Sport` treemap, Sport × Gender breakdown, and explicit `AIN`/`EOR`/`KOS` unmapped handling.
+  - **Global Analysis**: Interactive ISO-3 world choropleth (with metric selector & zero-medal NOCs), Continental grouped bar comparison, Top-12 country side-by-side grouped Gold/Silver/Bronze chart, `Continent → Country → Sport` treemap, Sport × Gender breakdown, explicit `AIN`/`EOR`/`KOS` unmapped handling, and the **Head-to-Head NOC "Sports DNA" & Conformal Surprise Index** (5-axis delegation radar, OOF over/under-performer & efficiency leaderboards, and 206-NOC league table).
   - **Athletes**: Name/code search (keyed by unique `code`), gender & alternate-athlete filters, initials-avatar profile card (explicit missing height/weight handling, `current=False` badge, `medallists.csv` records with `is_medallist=False` labeling), age violin+box plot, and gender-by-sport distribution.
   - **Competition**: Daily sessions & medals timelines, session Gantt (`px.timeline`), date/venue/cancelled/ceremony filters, preliminary UTC schedule view, verified Paris/France/Tahiti venue map with unmapped fallback, and **Path to the Podium** tournament stage-depth analytics computed across all `45` sport-specific `data/raw/results/*.csv` files (`21,316` rows, quarantined from pre-Games ML).
 - **AI Prediction Tab**: Interactive `NOC × Sport` delegation medal probability classifier (`DummyClassifier`, regularized `LogisticRegression` selected on 5-fold country-grouped CV PR-AUC, calibrated `HistGradientBoostingClassifier`) using `10` leak-free pre-Games features (including `sport_n_events` from `events.csv`), paired with a count regressor (`DummyRegressor`, `PoissonRegressor`, `HistGradientBoostingRegressor(loss="poisson")` selected on 5-fold country-grouped CV Poisson deviance, two-stage `HurdlePoissonRegressor`) estimating expected medal count (`n_medals`). Outputs include **cross-fold epistemic probability ranges**, **80% Mondrian split-conformal prediction intervals**, **delegation-size (`n_athletes`) sensitivity curves**, local log-odds / TreeSHAP factor charts, **OOF subgroup slice audits** (continent & sport medal pool), and **OOF overperformer/underperformer residual tables**. See [docs/MODEL_CARD.md](docs/MODEL_CARD.md).
@@ -195,6 +195,9 @@ Verified from repository Git history:
 
 ### Global Analysis Tab
 ![Global Analysis Tab](docs/screenshots/global_analysis.png)
+
+### Global Analysis — Head-to-Head NOC "Sports DNA" & Conformal Surprise
+![Head-to-Head NOC Sports DNA](docs/screenshots/sports_dna.png)
 
 ### Competition Tab — Path to the Podium
 ![Competition Path to the Podium](docs/screenshots/athletes_competition.png)

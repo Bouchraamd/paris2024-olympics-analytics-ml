@@ -444,6 +444,17 @@ def compute_oof_regression_audit(
     audit_df["oof_expected_medals"] = np.round(oof_pred, 2)
     audit_df["residual"] = np.round(audit_df["n_medals"] - audit_df["oof_expected_medals"], 2)
 
+    q_oof = compute_mondrian_conformal_quantiles(
+        audit_df["n_medals"].astype(float),
+        audit_df["oof_expected_medals"].astype(float),
+        alpha=0.20,
+    )
+    outside_flags = []
+    for yt, yp in zip(audit_df["n_medals"].astype(float), audit_df["oof_expected_medals"].astype(float)):
+        lo, hi = apply_conformal_interval(float(yp), q_oof)
+        outside_flags.append(bool(float(yt) < lo - 1e-9 or float(yt) > hi + 1e-9))
+    audit_df["outside_80_conformal"] = outside_flags
+
     def _to_records(sub: pd.DataFrame) -> list[dict[str, Any]]:
         return [
             {
@@ -469,12 +480,17 @@ def compute_oof_regression_audit(
             actual_medals=("n_medals", "sum"),
             oof_expected_medals=("oof_expected_medals", "sum"),
             net_residual=("residual", "sum"),
+            surprising_sports=("outside_80_conformal", "sum"),
         )
         .assign(
             oof_expected_medals=lambda d: d["oof_expected_medals"].round(2),
             net_residual=lambda d: d["net_residual"].round(2),
+            surprising_sports=lambda d: d["surprising_sports"].astype(int),
         )
     )
+    all_noc_records = noc_summary.sort_values(
+        ["net_residual", "actual_medals"], ascending=[False, False]
+    ).to_dict("records")
     noc_over = noc_summary.sort_values("net_residual", ascending=False).head(10).to_dict("records")
     noc_under = noc_summary.sort_values("net_residual", ascending=True).head(10).to_dict("records")
 
@@ -484,6 +500,7 @@ def compute_oof_regression_audit(
         "top_delegation_underperformers": _to_records(top_under),
         "top_noc_overperformers": noc_over,
         "top_noc_underperformers": noc_under,
+        "all_noc_residuals": all_noc_records,
     }
 
 

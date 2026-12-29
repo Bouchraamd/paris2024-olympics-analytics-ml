@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-27T16:47:14.506964+00:00",
+  "generated_at_utc": "2026-12-29T15:37:19.809175+00:00",
   "target_column": "n_medals",
   "target_unit": "Awarded event medals in medals.csv per (country_code, discipline) delegation",
   "scope_disclaimer": "Cross-sectional Paris 2024 estimate at the NOC x Sport delegation level (1 = won at least one event medal in medals.csv). Excluded features: country_code and n_unique_events_entered. Not an individual athlete prediction and not a forecast for future Olympic Games.",
@@ -821,7 +821,8 @@
         "n_sports": 44,
         "actual_medals": 126,
         "oof_expected_medals": 60.95,
-        "net_residual": 65.05
+        "net_residual": 65.05,
+        "surprising_sports": 11
       },
       {
         "country_code": "CHN",
@@ -830,7 +831,8 @@
         "n_sports": 42,
         "actual_medals": 91,
         "oof_expected_medals": 50.32,
-        "net_residual": 40.68
+        "net_residual": 40.68,
+        "surprising_sports": 15
       },
       {
         "country_code": "GBR",
@@ -839,7 +841,8 @@
         "n_sports": 32,
         "actual_medals": 65,
         "oof_expected_medals": 34.02,
-        "net_residual": 30.98
+        "net_residual": 30.98,
+        "surprising_sports": 13
       },
       {
         "country_code": "KOR",
@@ -848,7 +851,8 @@
         "n_sports": 23,
         "actual_medals": 32,
         "oof_expected_medals": 15.76,
-        "net_residual": 16.24
+        "net_residual": 16.24,
+        "surprising_sports": 9
       },
       {
         "country_code": "NED",
@@ -857,7 +861,8 @@
         "n_sports": 32,
         "actual_medals": 34,
         "oof_expected_medals": 21.05,
-        "net_residual": 12.95
+        "net_residual": 12.95,
+        "surprising_sports": 10
       },
       {
         "country_code": "KEN",
@@ -866,7 +871,8 @@
         "n_sports": 6,
         "actual_medals": 11,
         "oof_expected_medals": 2.62,
-        "net_residual": 8.38
+        "net_residual": 8.38,
+        "surprising_sports": 2
       },
       {
         "country_code": "ITA",
@@ -875,7 +881,8 @@
         "n_sports": 37,
         "actual_medals": 40,
         "oof_expected_medals": 31.94,
-        "net_residual": 8.06
+        "net_residual": 8.06,
+        "surprising_sports": 6
       },
       {
         "country_code": "NZL",
@@ -884,7 +891,8 @@
         "n_sports": 27,
         "actual_medals": 20,
         "oof_expected_medals": 13.04,
-        "net_residual": 6.96
+        "net_residual": 6.96,
+        "surprising_sports": 7
       },
       {
         "country_code": "HUN",
@@ -893,7 +901,8 @@
         "n_sports": 23,
         "actual_medals": 19,
         "oof_expected_medals": 13.23,
-        "net_residual": 5.77
+        "net_residual": 5.77,
+        "surprising_sports": 6
       },
       {
         "country_code": "PRK",
@@ -902,7 +911,8 @@
         "n_sports": 7,
         "actual_medals": 6,
         "oof_expected_medals": 1.56,
-        "net_residual": 4.44
+        "net_residual": 4.44,
+        "surprising_sports": 3
       }
     ],
     "top_noc_underperformers": [
@@ -913,7 +923,8 @@
         "n_sports": 45,
         "actual_medals": 64,
         "oof_expected_medals": 85.54,
-        "net_residual": -21.54
+        "net_residual": -21.54,
+        "surprising_sports": 16
       },
       {
         "country_code": "ESP",
@@ -922,7 +933,8 @@
         "n_sports": 38,
         "actual_medals": 18,
         "oof_expected_medals": 35.26,
-        "net_residual": -17.26
+        "net_residual": -17.26,
+        "surprising_sports": 9
       },
       {
         "country_code": "POL",
@@ -931,7 +943,8 @@
         "n_sports": 28,
         "actual_medals": 10,
         "oof_expected_medals": 24.34,
-        "net_residual": -14.34
+        "net_residual": -14.34,
+        "surprising_sports": 10
       },
       {
         "country_code": "JPN",
@@ -940,7 +953,8 @@
         "n_sports": 41,
         "actual_medals": 45,
         "oof_expected_medals": 57.84,
-        "net_residual": -12.84
+        "net_residual": -12.84,
+        "surprising_sports": 14
       },
       {
         "country_code": "EGY",
@@ -949,7 +963,8 @@
         "n_sports": 26,
         "actual_medals": 3,
         "oof_expected_medals": 14.11,
-        "net_residual": -11.11
+        "net_residual": -11.11,
+        "surprising_sports": 7
       },
       {
         "country_code": "GER",
@@ -958,7 +973,8 @@
         "n_sports": 40,
         "actual_medals": 33,
         "oof_expected_medals": 40.3,
-        "net_residual": -7.3
+        "net_residual": -7.3,
+        "surprising_sports": 11
       },
       {
         "country_code": "CZE",
@@ -967,7 +983,8 @@
         "n_sports": 27,
         "actual_medals": 5,
         "oof_expected_medals": 10.21,
-        "net_residual": -5.21
+        "net_residual": -5.21,
+        "surprising_sports": 4
       },
       {
         "country_code": "MGL",
@@ -976,7 +993,8 @@
         "n_sports": 9,
         "actual_medals": 1,
         "oof_expected_medals": 6.03,
-        "net_residual": -5.03
+        "net_residual": -5.03,
+        "surprising_sports": 1
       },
       {
         "country_code": "BEL",
@@ -985,7 +1003,8 @@
         "n_sports": 24,
         "actual_medals": 10,
         "oof_expected_medals": 14.94,
-        "net_residual": -4.94
+        "net_residual": -4.94,
+        "surprising_sports": 11
       },
       {
         "country_code": "MEX",
@@ -994,11 +1013,2074 @@
         "n_sports": 29,
         "actual_medals": 5,
         "oof_expected_medals": 9.59,
-        "net_residual": -4.59
+        "net_residual": -4.59,
+        "surprising_sports": 9
+      }
+    ],
+    "all_noc_residuals": [
+      {
+        "country_code": "USA",
+        "country": "United States",
+        "continent": "North America",
+        "n_sports": 44,
+        "actual_medals": 126,
+        "oof_expected_medals": 60.95,
+        "net_residual": 65.05,
+        "surprising_sports": 11
+      },
+      {
+        "country_code": "CHN",
+        "country": "China",
+        "continent": "Asia",
+        "n_sports": 42,
+        "actual_medals": 91,
+        "oof_expected_medals": 50.32,
+        "net_residual": 40.68,
+        "surprising_sports": 15
+      },
+      {
+        "country_code": "GBR",
+        "country": "Great Britain",
+        "continent": "Europe",
+        "n_sports": 32,
+        "actual_medals": 65,
+        "oof_expected_medals": 34.02,
+        "net_residual": 30.98,
+        "surprising_sports": 13
+      },
+      {
+        "country_code": "KOR",
+        "country": "Korea",
+        "continent": "Asia",
+        "n_sports": 23,
+        "actual_medals": 32,
+        "oof_expected_medals": 15.76,
+        "net_residual": 16.24,
+        "surprising_sports": 9
+      },
+      {
+        "country_code": "NED",
+        "country": "Netherlands",
+        "continent": "Europe",
+        "n_sports": 32,
+        "actual_medals": 34,
+        "oof_expected_medals": 21.05,
+        "net_residual": 12.95,
+        "surprising_sports": 10
+      },
+      {
+        "country_code": "KEN",
+        "country": "Kenya",
+        "continent": "Africa",
+        "n_sports": 6,
+        "actual_medals": 11,
+        "oof_expected_medals": 2.62,
+        "net_residual": 8.38,
+        "surprising_sports": 2
+      },
+      {
+        "country_code": "ITA",
+        "country": "Italy",
+        "continent": "Europe",
+        "n_sports": 37,
+        "actual_medals": 40,
+        "oof_expected_medals": 31.94,
+        "net_residual": 8.06,
+        "surprising_sports": 6
+      },
+      {
+        "country_code": "NZL",
+        "country": "New Zealand",
+        "continent": "Oceania",
+        "n_sports": 27,
+        "actual_medals": 20,
+        "oof_expected_medals": 13.04,
+        "net_residual": 6.96,
+        "surprising_sports": 7
+      },
+      {
+        "country_code": "HUN",
+        "country": "Hungary",
+        "continent": "Europe",
+        "n_sports": 23,
+        "actual_medals": 19,
+        "oof_expected_medals": 13.23,
+        "net_residual": 5.77,
+        "surprising_sports": 6
+      },
+      {
+        "country_code": "PRK",
+        "country": "DPR Korea",
+        "continent": "Asia",
+        "n_sports": 7,
+        "actual_medals": 6,
+        "oof_expected_medals": 1.56,
+        "net_residual": 4.44,
+        "surprising_sports": 3
+      },
+      {
+        "country_code": "IRI",
+        "country": "IR Iran",
+        "continent": "Asia",
+        "n_sports": 14,
+        "actual_medals": 12,
+        "oof_expected_medals": 7.67,
+        "net_residual": 4.33,
+        "surprising_sports": 5
+      },
+      {
+        "country_code": "ROU",
+        "country": "Romania",
+        "continent": "Europe",
+        "n_sports": 18,
+        "actual_medals": 9,
+        "oof_expected_medals": 5.32,
+        "net_residual": 3.68,
+        "surprising_sports": 6
+      },
+      {
+        "country_code": "CUB",
+        "country": "Cuba",
+        "continent": "North America",
+        "n_sports": 16,
+        "actual_medals": 9,
+        "oof_expected_medals": 5.44,
+        "net_residual": 3.56,
+        "surprising_sports": 4
+      },
+      {
+        "country_code": "CRO",
+        "country": "Croatia",
+        "continent": "Europe",
+        "n_sports": 16,
+        "actual_medals": 7,
+        "oof_expected_medals": 3.44,
+        "net_residual": 3.56,
+        "surprising_sports": 5
+      },
+      {
+        "country_code": "SWE",
+        "country": "Sweden",
+        "continent": "Europe",
+        "n_sports": 21,
+        "actual_medals": 11,
+        "oof_expected_medals": 7.69,
+        "net_residual": 3.31,
+        "surprising_sports": 7
+      },
+      {
+        "country_code": "BRN",
+        "country": "Bahrain",
+        "continent": "Asia",
+        "n_sports": 5,
+        "actual_medals": 4,
+        "oof_expected_medals": 1.1,
+        "net_residual": 2.9,
+        "surprising_sports": 3
+      },
+      {
+        "country_code": "GRE",
+        "country": "Greece",
+        "continent": "Europe",
+        "n_sports": 17,
+        "actual_medals": 8,
+        "oof_expected_medals": 5.14,
+        "net_residual": 2.86,
+        "surprising_sports": 5
+      },
+      {
+        "country_code": "KGZ",
+        "country": "Kyrgyzstan",
+        "continent": "Asia",
+        "n_sports": 5,
+        "actual_medals": 6,
+        "oof_expected_medals": 3.24,
+        "net_residual": 2.76,
+        "surprising_sports": 1
+      },
+      {
+        "country_code": "BUL",
+        "country": "Bulgaria",
+        "continent": "Europe",
+        "n_sports": 16,
+        "actual_medals": 7,
+        "oof_expected_medals": 4.26,
+        "net_residual": 2.74,
+        "surprising_sports": 5
+      },
+      {
+        "country_code": "GEO",
+        "country": "Georgia",
+        "continent": "Asia",
+        "n_sports": 9,
+        "actual_medals": 7,
+        "oof_expected_medals": 4.43,
+        "net_residual": 2.57,
+        "surprising_sports": 1
+      },
+      {
+        "country_code": "ECU",
+        "country": "Ecuador",
+        "continent": "South America",
+        "n_sports": 14,
+        "actual_medals": 5,
+        "oof_expected_medals": 2.43,
+        "net_residual": 2.57,
+        "surprising_sports": 2
+      },
+      {
+        "country_code": "JAM",
+        "country": "Jamaica",
+        "continent": "North America",
+        "n_sports": 4,
+        "actual_medals": 6,
+        "oof_expected_medals": 3.45,
+        "net_residual": 2.55,
+        "surprising_sports": 1
+      },
+      {
+        "country_code": "AIN",
+        "country": "AIN",
+        "continent": "Unmapped",
+        "n_sports": 10,
+        "actual_medals": 5,
+        "oof_expected_medals": 2.54,
+        "net_residual": 2.46,
+        "surprising_sports": 4
+      },
+      {
+        "country_code": "UZB",
+        "country": "Uzbekistan",
+        "continent": "Asia",
+        "n_sports": 17,
+        "actual_medals": 13,
+        "oof_expected_medals": 10.64,
+        "net_residual": 2.36,
+        "surprising_sports": 3
+      },
+      {
+        "country_code": "UKR",
+        "country": "Ukraine",
+        "continent": "Europe",
+        "n_sports": 25,
+        "actual_medals": 12,
+        "oof_expected_medals": 9.71,
+        "net_residual": 2.29,
+        "surprising_sports": 6
+      },
+      {
+        "country_code": "ARM",
+        "country": "Armenia",
+        "continent": "Asia",
+        "n_sports": 7,
+        "actual_medals": 4,
+        "oof_expected_medals": 1.89,
+        "net_residual": 2.11,
+        "surprising_sports": 1
+      },
+      {
+        "country_code": "LCA",
+        "country": "Saint Lucia",
+        "continent": "North America",
+        "n_sports": 3,
+        "actual_medals": 2,
+        "oof_expected_medals": 0.03,
+        "net_residual": 1.97,
+        "surprising_sports": 1
+      },
+      {
+        "country_code": "GRN",
+        "country": "Grenada",
+        "continent": "North America",
+        "n_sports": 2,
+        "actual_medals": 2,
+        "oof_expected_medals": 0.12,
+        "net_residual": 1.88,
+        "surprising_sports": 1
+      },
+      {
+        "country_code": "ALB",
+        "country": "Albania",
+        "continent": "Europe",
+        "n_sports": 4,
+        "actual_medals": 2,
+        "oof_expected_medals": 0.47,
+        "net_residual": 1.53,
+        "surprising_sports": 1
+      },
+      {
+        "country_code": "MDA",
+        "country": "Republic of Moldova",
+        "continent": "Europe",
+        "n_sports": 10,
+        "actual_medals": 4,
+        "oof_expected_medals": 2.59,
+        "net_residual": 1.41,
+        "surprising_sports": 1
+      },
+      {
+        "country_code": "TUN",
+        "country": "Tunisia",
+        "continent": "Africa",
+        "n_sports": 15,
+        "actual_medals": 3,
+        "oof_expected_medals": 1.6,
+        "net_residual": 1.4,
+        "surprising_sports": 3
+      },
+      {
+        "country_code": "KOS",
+        "country": "Kosovo",
+        "continent": "Europe",
+        "n_sports": 4,
+        "actual_medals": 2,
+        "oof_expected_medals": 0.6,
+        "net_residual": 1.4,
+        "surprising_sports": 1
+      },
+      {
+        "country_code": "RSA",
+        "country": "South Africa",
+        "continent": "Africa",
+        "n_sports": 24,
+        "actual_medals": 6,
+        "oof_expected_medals": 4.61,
+        "net_residual": 1.39,
+        "surprising_sports": 3
+      },
+      {
+        "country_code": "AZE",
+        "country": "Azerbaijan",
+        "continent": "Asia",
+        "n_sports": 15,
+        "actual_medals": 7,
+        "oof_expected_medals": 5.68,
+        "net_residual": 1.32,
+        "surprising_sports": 1
+      },
+      {
+        "country_code": "GUA",
+        "country": "Guatemala",
+        "continent": "North America",
+        "n_sports": 7,
+        "actual_medals": 2,
+        "oof_expected_medals": 0.69,
+        "net_residual": 1.31,
+        "surprising_sports": 2
+      },
+      {
+        "country_code": "PHI",
+        "country": "Philippines",
+        "continent": "Asia",
+        "n_sports": 9,
+        "actual_medals": 4,
+        "oof_expected_medals": 2.7,
+        "net_residual": 1.3,
+        "surprising_sports": 4
+      },
+      {
+        "country_code": "HKG",
+        "country": "Hong Kong, China",
+        "continent": "Asia",
+        "n_sports": 13,
+        "actual_medals": 4,
+        "oof_expected_medals": 2.79,
+        "net_residual": 1.21,
+        "surprising_sports": 2
+      },
+      {
+        "country_code": "BOT",
+        "country": "Botswana",
+        "continent": "Africa",
+        "n_sports": 2,
+        "actual_medals": 2,
+        "oof_expected_medals": 0.81,
+        "net_residual": 1.19,
+        "surprising_sports": 1
+      },
+      {
+        "country_code": "AUS",
+        "country": "Australia",
+        "continent": "Oceania",
+        "n_sports": 42,
+        "actual_medals": 53,
+        "oof_expected_medals": 51.84,
+        "net_residual": 1.16,
+        "surprising_sports": 9
+      },
+      {
+        "country_code": "DEN",
+        "country": "Denmark",
+        "continent": "Europe",
+        "n_sports": 23,
+        "actual_medals": 9,
+        "oof_expected_medals": 7.99,
+        "net_residual": 1.01,
+        "surprising_sports": 7
+      },
+      {
+        "country_code": "DMA",
+        "country": "Dominica",
+        "continent": "North America",
+        "n_sports": 2,
+        "actual_medals": 1,
+        "oof_expected_medals": 0.04,
+        "net_residual": 0.96,
+        "surprising_sports": 1
+      },
+      {
+        "country_code": "ETH",
+        "country": "Ethiopia",
+        "continent": "Africa",
+        "n_sports": 2,
+        "actual_medals": 4,
+        "oof_expected_medals": 3.11,
+        "net_residual": 0.89,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "TJK",
+        "country": "Tajikistan",
+        "continent": "Asia",
+        "n_sports": 6,
+        "actual_medals": 3,
+        "oof_expected_medals": 2.18,
+        "net_residual": 0.82,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "PAK",
+        "country": "Pakistan",
+        "continent": "Asia",
+        "n_sports": 3,
+        "actual_medals": 1,
+        "oof_expected_medals": 0.2,
+        "net_residual": 0.8,
+        "surprising_sports": 2
+      },
+      {
+        "country_code": "CPV",
+        "country": "Cabo Verde",
+        "continent": "Africa",
+        "n_sports": 5,
+        "actual_medals": 1,
+        "oof_expected_medals": 0.25,
+        "net_residual": 0.75,
+        "surprising_sports": 1
+      },
+      {
+        "country_code": "LTU",
+        "country": "Lithuania",
+        "continent": "Europe",
+        "n_sports": 14,
+        "actual_medals": 4,
+        "oof_expected_medals": 3.28,
+        "net_residual": 0.72,
+        "surprising_sports": 2
+      },
+      {
+        "country_code": "PAN",
+        "country": "Panama",
+        "continent": "North America",
+        "n_sports": 6,
+        "actual_medals": 1,
+        "oof_expected_medals": 0.29,
+        "net_residual": 0.71,
+        "surprising_sports": 1
+      },
+      {
+        "country_code": "UGA",
+        "country": "Uganda",
+        "continent": "Africa",
+        "n_sports": 4,
+        "actual_medals": 2,
+        "oof_expected_medals": 1.47,
+        "net_residual": 0.53,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "INA",
+        "country": "Indonesia",
+        "continent": "Asia",
+        "n_sports": 12,
+        "actual_medals": 3,
+        "oof_expected_medals": 2.51,
+        "net_residual": 0.49,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "DOM",
+        "country": "Dominican Republic",
+        "continent": "North America",
+        "n_sports": 13,
+        "actual_medals": 3,
+        "oof_expected_medals": 2.58,
+        "net_residual": 0.42,
+        "surprising_sports": 2
+      },
+      {
+        "country_code": "ZAM",
+        "country": "Zambia",
+        "continent": "Africa",
+        "n_sports": 5,
+        "actual_medals": 1,
+        "oof_expected_medals": 0.76,
+        "net_residual": 0.24,
+        "surprising_sports": 2
+      },
+      {
+        "country_code": "QAT",
+        "country": "Qatar",
+        "continent": "Asia",
+        "n_sports": 5,
+        "actual_medals": 1,
+        "oof_expected_medals": 0.83,
+        "net_residual": 0.17,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "ISR",
+        "country": "Israel",
+        "continent": "Asia",
+        "n_sports": 20,
+        "actual_medals": 7,
+        "oof_expected_medals": 6.84,
+        "net_residual": 0.16,
+        "surprising_sports": 3
+      },
+      {
+        "country_code": "CYP",
+        "country": "Cyprus",
+        "continent": "Europe",
+        "n_sports": 9,
+        "actual_medals": 1,
+        "oof_expected_medals": 0.91,
+        "net_residual": 0.09,
+        "surprising_sports": 1
+      },
+      {
+        "country_code": "NOR",
+        "country": "Norway",
+        "continent": "Europe",
+        "n_sports": 21,
+        "actual_medals": 8,
+        "oof_expected_medals": 7.94,
+        "net_residual": 0.06,
+        "surprising_sports": 5
+      },
+      {
+        "country_code": "FIJ",
+        "country": "Fiji",
+        "continent": "Oceania",
+        "n_sports": 7,
+        "actual_medals": 1,
+        "oof_expected_medals": 0.97,
+        "net_residual": 0.03,
+        "surprising_sports": 1
+      },
+      {
+        "country_code": "MAS",
+        "country": "Malaysia",
+        "continent": "Asia",
+        "n_sports": 11,
+        "actual_medals": 2,
+        "oof_expected_medals": 1.98,
+        "net_residual": 0.02,
+        "surprising_sports": 2
+      },
+      {
+        "country_code": "TPE",
+        "country": "Chinese Taipei",
+        "continent": "Asia",
+        "n_sports": 17,
+        "actual_medals": 7,
+        "oof_expected_medals": 6.99,
+        "net_residual": 0.01,
+        "surprising_sports": 5
+      },
+      {
+        "country_code": "SOM",
+        "country": "Somalia",
+        "continent": "Africa",
+        "n_sports": 1,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.01,
+        "net_residual": -0.01,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "BIZ",
+        "country": "Belize",
+        "continent": "North America",
+        "n_sports": 1,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.02,
+        "net_residual": -0.02,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "COK",
+        "country": "Cook Islands",
+        "continent": "Oceania",
+        "n_sports": 2,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.02,
+        "net_residual": -0.02,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "MTN",
+        "country": "Mauritania",
+        "continent": "Africa",
+        "n_sports": 2,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.02,
+        "net_residual": -0.02,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "NRU",
+        "country": "Nauru",
+        "continent": "Oceania",
+        "n_sports": 1,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.02,
+        "net_residual": -0.02,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "SOL",
+        "country": "Solomon Islands",
+        "continent": "Oceania",
+        "n_sports": 2,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.02,
+        "net_residual": -0.02,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "ASA",
+        "country": "American Samoa",
+        "continent": "Oceania",
+        "n_sports": 2,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.03,
+        "net_residual": -0.03,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "BRU",
+        "country": "Brunei Darussalam",
+        "continent": "Asia",
+        "n_sports": 2,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.03,
+        "net_residual": -0.03,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "CAF",
+        "country": "Centr Afric Rep",
+        "continent": "Africa",
+        "n_sports": 3,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.03,
+        "net_residual": -0.03,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "FSM",
+        "country": "Micronesia",
+        "continent": "Oceania",
+        "n_sports": 2,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.03,
+        "net_residual": -0.03,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "GEQ",
+        "country": "Equatorial Guinea",
+        "continent": "Africa",
+        "n_sports": 2,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.03,
+        "net_residual": -0.03,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "LIE",
+        "country": "Liechtenstein",
+        "continent": "Europe",
+        "n_sports": 1,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.03,
+        "net_residual": -0.03,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "ALG",
+        "country": "Algeria",
+        "continent": "Africa",
+        "n_sports": 15,
+        "actual_medals": 3,
+        "oof_expected_medals": 3.04,
+        "net_residual": -0.04,
+        "surprising_sports": 3
+      },
+      {
+        "country_code": "AND",
+        "country": "Andorra",
+        "continent": "Europe",
+        "n_sports": 2,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.04,
+        "net_residual": -0.04,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "BAR",
+        "country": "Barbados",
+        "continent": "North America",
+        "n_sports": 3,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.04,
+        "net_residual": -0.04,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "CAM",
+        "country": "Cambodia",
+        "continent": "Asia",
+        "n_sports": 2,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.04,
+        "net_residual": -0.04,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "CGO",
+        "country": "Congo",
+        "continent": "Africa",
+        "n_sports": 3,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.04,
+        "net_residual": -0.04,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "MYA",
+        "country": "Myanmar",
+        "continent": "Asia",
+        "n_sports": 2,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.04,
+        "net_residual": -0.04,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "NAM",
+        "country": "Namibia",
+        "continent": "Africa",
+        "n_sports": 4,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.04,
+        "net_residual": -0.04,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "OMA",
+        "country": "Oman",
+        "continent": "Asia",
+        "n_sports": 3,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.04,
+        "net_residual": -0.04,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "CHA",
+        "country": "Chad",
+        "continent": "Africa",
+        "n_sports": 3,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.05,
+        "net_residual": -0.05,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "HON",
+        "country": "Honduras",
+        "continent": "North America",
+        "n_sports": 3,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.05,
+        "net_residual": -0.05,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "STP",
+        "country": "Sao Tome & Principe",
+        "continent": "Africa",
+        "n_sports": 3,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.05,
+        "net_residual": -0.05,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "BHU",
+        "country": "Bhutan",
+        "continent": "Asia",
+        "n_sports": 3,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.06,
+        "net_residual": -0.06,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "LAO",
+        "country": "Lao PDR",
+        "continent": "Asia",
+        "n_sports": 3,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.06,
+        "net_residual": -0.06,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "MAW",
+        "country": "Malawi",
+        "continent": "Africa",
+        "n_sports": 2,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.06,
+        "net_residual": -0.06,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "MDV",
+        "country": "Maldives",
+        "continent": "Asia",
+        "n_sports": 4,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.06,
+        "net_residual": -0.06,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "PLW",
+        "country": "Palau",
+        "continent": "Oceania",
+        "n_sports": 2,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.06,
+        "net_residual": -0.06,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "SWZ",
+        "country": "Eswatini",
+        "continent": "Africa",
+        "n_sports": 2,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.06,
+        "net_residual": -0.06,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "VAN",
+        "country": "Vanuatu",
+        "continent": "Oceania",
+        "n_sports": 5,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.06,
+        "net_residual": -0.06,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "SLE",
+        "country": "Sierra Leone",
+        "continent": "Africa",
+        "n_sports": 3,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.07,
+        "net_residual": -0.07,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "SUD",
+        "country": "Sudan",
+        "continent": "Africa",
+        "n_sports": 3,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.07,
+        "net_residual": -0.07,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "TOG",
+        "country": "Togo",
+        "continent": "Africa",
+        "n_sports": 4,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.07,
+        "net_residual": -0.07,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "AFG",
+        "country": "Afghanistan",
+        "continent": "Asia",
+        "n_sports": 4,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.08,
+        "net_residual": -0.08,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "ARU",
+        "country": "Aruba",
+        "continent": "North America",
+        "n_sports": 4,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.08,
+        "net_residual": -0.08,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "BIH",
+        "country": "Bosnia & Herzegovina",
+        "continent": "Europe",
+        "n_sports": 3,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.08,
+        "net_residual": -0.08,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "CMR",
+        "country": "Cameroon",
+        "continent": "Africa",
+        "n_sports": 4,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.08,
+        "net_residual": -0.08,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "COM",
+        "country": "Comoros",
+        "continent": "Africa",
+        "n_sports": 3,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.08,
+        "net_residual": -0.08,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "KIR",
+        "country": "Kiribati",
+        "continent": "Oceania",
+        "n_sports": 3,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.08,
+        "net_residual": -0.08,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "LBA",
+        "country": "Libya",
+        "continent": "Africa",
+        "n_sports": 5,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.08,
+        "net_residual": -0.08,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "SEY",
+        "country": "Seychelles",
+        "continent": "Africa",
+        "n_sports": 2,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.08,
+        "net_residual": -0.08,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "SKN",
+        "country": "St Kitts and Nevis",
+        "continent": "North America",
+        "n_sports": 2,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.08,
+        "net_residual": -0.08,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "SMR",
+        "country": "San Marino",
+        "continent": "Europe",
+        "n_sports": 5,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.08,
+        "net_residual": -0.08,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "GBS",
+        "country": "Guinea-Bissau",
+        "continent": "Africa",
+        "n_sports": 5,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.09,
+        "net_residual": -0.09,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "SUR",
+        "country": "Suriname",
+        "continent": "South America",
+        "n_sports": 4,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.09,
+        "net_residual": -0.09,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "GAB",
+        "country": "Gabon",
+        "continent": "Africa",
+        "n_sports": 4,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.1,
+        "net_residual": -0.1,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "LES",
+        "country": "Lesotho",
+        "continent": "Africa",
+        "n_sports": 2,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.1,
+        "net_residual": -0.1,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "MHL",
+        "country": "Marshall Islands",
+        "continent": "Oceania",
+        "n_sports": 3,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.1,
+        "net_residual": -0.1,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "TUV",
+        "country": "Tuvalu",
+        "continent": "Oceania",
+        "n_sports": 1,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.1,
+        "net_residual": -0.1,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "TGA",
+        "country": "Tonga",
+        "continent": "Oceania",
+        "n_sports": 3,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.11,
+        "net_residual": -0.11,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "YEM",
+        "country": "Yemen",
+        "continent": "Asia",
+        "n_sports": 4,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.11,
+        "net_residual": -0.11,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "COD",
+        "country": "DR Congo",
+        "continent": "Africa",
+        "n_sports": 4,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.12,
+        "net_residual": -0.12,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "RWA",
+        "country": "Rwanda",
+        "continent": "Africa",
+        "n_sports": 4,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.12,
+        "net_residual": -0.12,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "BOL",
+        "country": "Bolivia",
+        "continent": "South America",
+        "n_sports": 2,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.13,
+        "net_residual": -0.13,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "ISL",
+        "country": "Iceland",
+        "continent": "Europe",
+        "n_sports": 4,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.13,
+        "net_residual": -0.13,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "ISV",
+        "country": "Virgin Islands, US",
+        "continent": "North America",
+        "n_sports": 4,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.13,
+        "net_residual": -0.13,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "MLT",
+        "country": "Malta",
+        "continent": "Europe",
+        "n_sports": 4,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.13,
+        "net_residual": -0.13,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "CAY",
+        "country": "Cayman Islands",
+        "continent": "North America",
+        "n_sports": 3,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.14,
+        "net_residual": -0.14,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "NEP",
+        "country": "Nepal",
+        "continent": "Asia",
+        "n_sports": 6,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.14,
+        "net_residual": -0.14,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "GUY",
+        "country": "Guyana",
+        "continent": "South America",
+        "n_sports": 3,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.15,
+        "net_residual": -0.15,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "SYR",
+        "country": "Syria",
+        "continent": "Asia",
+        "n_sports": 6,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.15,
+        "net_residual": -0.15,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "BEN",
+        "country": "Benin",
+        "continent": "Africa",
+        "n_sports": 3,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.16,
+        "net_residual": -0.16,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "MAD",
+        "country": "Madagascar",
+        "continent": "Africa",
+        "n_sports": 5,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.16,
+        "net_residual": -0.16,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "MON",
+        "country": "Monaco",
+        "continent": "Europe",
+        "n_sports": 6,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.16,
+        "net_residual": -0.16,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "CIV",
+        "country": "C\u00f4te d'Ivoire",
+        "continent": "Africa",
+        "n_sports": 4,
+        "actual_medals": 1,
+        "oof_expected_medals": 1.17,
+        "net_residual": -0.17,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "BAN",
+        "country": "Bangladesh",
+        "continent": "Asia",
+        "n_sports": 4,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.17,
+        "net_residual": -0.17,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "CRC",
+        "country": "Costa Rica",
+        "continent": "North America",
+        "n_sports": 5,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.17,
+        "net_residual": -0.17,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "MOZ",
+        "country": "Mozambique",
+        "continent": "Africa",
+        "n_sports": 5,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.17,
+        "net_residual": -0.17,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "ESA",
+        "country": "El Salvador",
+        "continent": "North America",
+        "n_sports": 7,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.18,
+        "net_residual": -0.18,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "PNG",
+        "country": "Papua New Guinea",
+        "continent": "Oceania",
+        "n_sports": 5,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.18,
+        "net_residual": -0.18,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "MKD",
+        "country": "North Macedonia",
+        "continent": "Europe",
+        "n_sports": 6,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.19,
+        "net_residual": -0.19,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "NCA",
+        "country": "Nicaragua",
+        "continent": "North America",
+        "n_sports": 6,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.19,
+        "net_residual": -0.19,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "TLS",
+        "country": "Timor-Leste",
+        "continent": "Asia",
+        "n_sports": 3,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.19,
+        "net_residual": -0.19,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "VIN",
+        "country": "StVincent&Grenadines",
+        "continent": "North America",
+        "n_sports": 2,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.19,
+        "net_residual": -0.19,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "ANT",
+        "country": "Antigua and Barbuda",
+        "continent": "North America",
+        "n_sports": 3,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.2,
+        "net_residual": -0.2,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "NIG",
+        "country": "Niger",
+        "continent": "Africa",
+        "n_sports": 5,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.2,
+        "net_residual": -0.2,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "TKM",
+        "country": "Turkmenistan",
+        "continent": "Asia",
+        "n_sports": 4,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.21,
+        "net_residual": -0.21,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "KUW",
+        "country": "Kuwait",
+        "continent": "Asia",
+        "n_sports": 6,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.22,
+        "net_residual": -0.22,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "LBN",
+        "country": "Lebanon",
+        "continent": "Asia",
+        "n_sports": 7,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.23,
+        "net_residual": -0.23,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "PER",
+        "country": "Peru",
+        "continent": "South America",
+        "n_sports": 10,
+        "actual_medals": 1,
+        "oof_expected_medals": 1.24,
+        "net_residual": -0.24,
+        "surprising_sports": 2
+      },
+      {
+        "country_code": "DJI",
+        "country": "Djibouti",
+        "continent": "Africa",
+        "n_sports": 3,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.24,
+        "net_residual": -0.24,
+        "surprising_sports": 1
+      },
+      {
+        "country_code": "ZIM",
+        "country": "Zimbabwe",
+        "continent": "Africa",
+        "n_sports": 3,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.24,
+        "net_residual": -0.24,
+        "surprising_sports": 1
+      },
+      {
+        "country_code": "GAM",
+        "country": "Gambia",
+        "continent": "Africa",
+        "n_sports": 4,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.28,
+        "net_residual": -0.28,
+        "surprising_sports": 1
+      },
+      {
+        "country_code": "SRI",
+        "country": "Sri Lanka",
+        "continent": "Asia",
+        "n_sports": 3,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.28,
+        "net_residual": -0.28,
+        "surprising_sports": 1
+      },
+      {
+        "country_code": "TAN",
+        "country": "Tanzania",
+        "continent": "Africa",
+        "n_sports": 3,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.28,
+        "net_residual": -0.28,
+        "surprising_sports": 1
+      },
+      {
+        "country_code": "BUR",
+        "country": "Burkina Faso",
+        "continent": "Africa",
+        "n_sports": 5,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.29,
+        "net_residual": -0.29,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "SSD",
+        "country": "South Sudan",
+        "continent": "Africa",
+        "n_sports": 2,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.3,
+        "net_residual": -0.3,
+        "surprising_sports": 1
+      },
+      {
+        "country_code": "GUM",
+        "country": "Guam",
+        "continent": "Oceania",
+        "n_sports": 6,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.31,
+        "net_residual": -0.31,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "SEN",
+        "country": "Senegal",
+        "continent": "Africa",
+        "n_sports": 8,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.34,
+        "net_residual": -0.34,
+        "surprising_sports": 1
+      },
+      {
+        "country_code": "BDI",
+        "country": "Burundi",
+        "continent": "Africa",
+        "n_sports": 3,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.35,
+        "net_residual": -0.35,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "BER",
+        "country": "Bermuda",
+        "continent": "North America",
+        "n_sports": 5,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.35,
+        "net_residual": -0.35,
+        "surprising_sports": 1
+      },
+      {
+        "country_code": "HAI",
+        "country": "Haiti",
+        "continent": "North America",
+        "n_sports": 5,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.37,
+        "net_residual": -0.37,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "LBR",
+        "country": "Liberia",
+        "continent": "Africa",
+        "n_sports": 1,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.37,
+        "net_residual": -0.37,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "PLE",
+        "country": "Palestine",
+        "continent": "Asia",
+        "n_sports": 6,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.39,
+        "net_residual": -0.39,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "MNE",
+        "country": "Montenegro",
+        "continent": "Europe",
+        "n_sports": 6,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.4,
+        "net_residual": -0.4,
+        "surprising_sports": 1
+      },
+      {
+        "country_code": "MLI",
+        "country": "Mali",
+        "continent": "Africa",
+        "n_sports": 5,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.41,
+        "net_residual": -0.41,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "MRI",
+        "country": "Mauritius",
+        "continent": "Africa",
+        "n_sports": 7,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.41,
+        "net_residual": -0.41,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "IVB",
+        "country": "Virgin Islands, B",
+        "continent": "North America",
+        "n_sports": 2,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.43,
+        "net_residual": -0.43,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "ERI",
+        "country": "Eritrea",
+        "continent": "Africa",
+        "n_sports": 3,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.45,
+        "net_residual": -0.45,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "IRQ",
+        "country": "Iraq",
+        "continent": "Asia",
+        "n_sports": 5,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.46,
+        "net_residual": -0.46,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "GUI",
+        "country": "Guinea",
+        "continent": "Africa",
+        "n_sports": 5,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.47,
+        "net_residual": -0.47,
+        "surprising_sports": 1
+      },
+      {
+        "country_code": "ANG",
+        "country": "Angola",
+        "continent": "Africa",
+        "n_sports": 7,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.5,
+        "net_residual": -0.5,
+        "surprising_sports": 2
+      },
+      {
+        "country_code": "KSA",
+        "country": "Saudi Arabia",
+        "continent": "Asia",
+        "n_sports": 4,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.54,
+        "net_residual": -0.54,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "SGP",
+        "country": "Singapore",
+        "continent": "Asia",
+        "n_sports": 11,
+        "actual_medals": 1,
+        "oof_expected_medals": 1.57,
+        "net_residual": -0.57,
+        "surprising_sports": 1
+      },
+      {
+        "country_code": "GHA",
+        "country": "Ghana",
+        "continent": "Africa",
+        "n_sports": 2,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.6,
+        "net_residual": -0.6,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "PAR",
+        "country": "Paraguay",
+        "continent": "South America",
+        "n_sports": 7,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.6,
+        "net_residual": -0.6,
+        "surprising_sports": 1
+      },
+      {
+        "country_code": "AUT",
+        "country": "Austria",
+        "continent": "Europe",
+        "n_sports": 25,
+        "actual_medals": 5,
+        "oof_expected_medals": 5.65,
+        "net_residual": -0.65,
+        "surprising_sports": 6
+      },
+      {
+        "country_code": "PUR",
+        "country": "Puerto Rico",
+        "continent": "North America",
+        "n_sports": 13,
+        "actual_medals": 2,
+        "oof_expected_medals": 2.68,
+        "net_residual": -0.68,
+        "surprising_sports": 2
+      },
+      {
+        "country_code": "VIE",
+        "country": "Vietnam",
+        "continent": "Asia",
+        "n_sports": 11,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.69,
+        "net_residual": -0.69,
+        "surprising_sports": 1
+      },
+      {
+        "country_code": "LUX",
+        "country": "Luxembourg",
+        "continent": "Europe",
+        "n_sports": 7,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.74,
+        "net_residual": -0.74,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "URU",
+        "country": "Uruguay",
+        "continent": "South America",
+        "n_sports": 9,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.81,
+        "net_residual": -0.81,
+        "surprising_sports": 3
+      },
+      {
+        "country_code": "SAM",
+        "country": "Samoa",
+        "continent": "Oceania",
+        "n_sports": 9,
+        "actual_medals": 0,
+        "oof_expected_medals": 0.83,
+        "net_residual": -0.83,
+        "surprising_sports": 1
+      },
+      {
+        "country_code": "SVK",
+        "country": "Slovakia",
+        "continent": "Europe",
+        "n_sports": 13,
+        "actual_medals": 1,
+        "oof_expected_medals": 2.01,
+        "net_residual": -1.01,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "EST",
+        "country": "Estonia",
+        "continent": "Europe",
+        "n_sports": 14,
+        "actual_medals": 0,
+        "oof_expected_medals": 1.01,
+        "net_residual": -1.01,
+        "surprising_sports": 1
+      },
+      {
+        "country_code": "JOR",
+        "country": "Jordan",
+        "continent": "Asia",
+        "n_sports": 6,
+        "actual_medals": 1,
+        "oof_expected_medals": 2.16,
+        "net_residual": -1.16,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "POR",
+        "country": "Portugal",
+        "continent": "Europe",
+        "n_sports": 19,
+        "actual_medals": 4,
+        "oof_expected_medals": 5.18,
+        "net_residual": -1.18,
+        "surprising_sports": 4
+      },
+      {
+        "country_code": "CHI",
+        "country": "Chile",
+        "continent": "South America",
+        "n_sports": 22,
+        "actual_medals": 2,
+        "oof_expected_medals": 3.2,
+        "net_residual": -1.2,
+        "surprising_sports": 4
+      },
+      {
+        "country_code": "SRB",
+        "country": "Serbia",
+        "continent": "Europe",
+        "n_sports": 16,
+        "actual_medals": 5,
+        "oof_expected_medals": 6.22,
+        "net_residual": -1.22,
+        "surprising_sports": 5
+      },
+      {
+        "country_code": "THA",
+        "country": "Thailand",
+        "continent": "Asia",
+        "n_sports": 18,
+        "actual_medals": 6,
+        "oof_expected_medals": 7.37,
+        "net_residual": -1.37,
+        "surprising_sports": 1
+      },
+      {
+        "country_code": "LAT",
+        "country": "Latvia",
+        "continent": "Europe",
+        "n_sports": 14,
+        "actual_medals": 0,
+        "oof_expected_medals": 1.47,
+        "net_residual": -1.47,
+        "surprising_sports": 1
+      },
+      {
+        "country_code": "SLO",
+        "country": "Slovenia",
+        "continent": "Europe",
+        "n_sports": 17,
+        "actual_medals": 3,
+        "oof_expected_medals": 4.54,
+        "net_residual": -1.54,
+        "surprising_sports": 3
+      },
+      {
+        "country_code": "COL",
+        "country": "Colombia",
+        "continent": "South America",
+        "n_sports": 24,
+        "actual_medals": 4,
+        "oof_expected_medals": 5.61,
+        "net_residual": -1.61,
+        "surprising_sports": 7
+      },
+      {
+        "country_code": "UAE",
+        "country": "UA Emirates",
+        "continent": "Asia",
+        "n_sports": 5,
+        "actual_medals": 0,
+        "oof_expected_medals": 1.97,
+        "net_residual": -1.97,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "BRA",
+        "country": "Brazil",
+        "continent": "South America",
+        "n_sports": 37,
+        "actual_medals": 20,
+        "oof_expected_medals": 21.98,
+        "net_residual": -1.98,
+        "surprising_sports": 5
+      },
+      {
+        "country_code": "SUI",
+        "country": "Switzerland",
+        "continent": "Europe",
+        "n_sports": 22,
+        "actual_medals": 8,
+        "oof_expected_medals": 9.98,
+        "net_residual": -1.98,
+        "surprising_sports": 8
+      },
+      {
+        "country_code": "MAR",
+        "country": "Morocco",
+        "continent": "Africa",
+        "n_sports": 21,
+        "actual_medals": 2,
+        "oof_expected_medals": 4.0,
+        "net_residual": -2.0,
+        "surprising_sports": 2
+      },
+      {
+        "country_code": "ARG",
+        "country": "Argentina",
+        "continent": "South America",
+        "n_sports": 25,
+        "actual_medals": 3,
+        "oof_expected_medals": 5.13,
+        "net_residual": -2.13,
+        "surprising_sports": 4
+      },
+      {
+        "country_code": "CAN",
+        "country": "Canada",
+        "continent": "North America",
+        "n_sports": 40,
+        "actual_medals": 27,
+        "oof_expected_medals": 29.18,
+        "net_residual": -2.18,
+        "surprising_sports": 7
+      },
+      {
+        "country_code": "EOR",
+        "country": "EOR",
+        "continent": "Unmapped",
+        "n_sports": 13,
+        "actual_medals": 1,
+        "oof_expected_medals": 3.41,
+        "net_residual": -2.41,
+        "surprising_sports": 2
+      },
+      {
+        "country_code": "IRL",
+        "country": "Ireland",
+        "continent": "Europe",
+        "n_sports": 17,
+        "actual_medals": 7,
+        "oof_expected_medals": 9.42,
+        "net_residual": -2.42,
+        "surprising_sports": 3
+      },
+      {
+        "country_code": "BAH",
+        "country": "Bahamas",
+        "continent": "North America",
+        "n_sports": 2,
+        "actual_medals": 0,
+        "oof_expected_medals": 2.43,
+        "net_residual": -2.43,
+        "surprising_sports": 0
+      },
+      {
+        "country_code": "TTO",
+        "country": "Trinidad and Tobago",
+        "continent": "North America",
+        "n_sports": 3,
+        "actual_medals": 0,
+        "oof_expected_medals": 2.58,
+        "net_residual": -2.58,
+        "surprising_sports": 1
+      },
+      {
+        "country_code": "IND",
+        "country": "India",
+        "continent": "Asia",
+        "n_sports": 16,
+        "actual_medals": 6,
+        "oof_expected_medals": 8.67,
+        "net_residual": -2.67,
+        "surprising_sports": 2
+      },
+      {
+        "country_code": "VEN",
+        "country": "Venezuela",
+        "continent": "South America",
+        "n_sports": 10,
+        "actual_medals": 0,
+        "oof_expected_medals": 3.37,
+        "net_residual": -3.37,
+        "surprising_sports": 3
+      },
+      {
+        "country_code": "FIN",
+        "country": "Finland",
+        "continent": "Europe",
+        "n_sports": 14,
+        "actual_medals": 0,
+        "oof_expected_medals": 3.39,
+        "net_residual": -3.39,
+        "surprising_sports": 1
+      },
+      {
+        "country_code": "KAZ",
+        "country": "Kazakhstan",
+        "continent": "Asia",
+        "n_sports": 23,
+        "actual_medals": 7,
+        "oof_expected_medals": 10.82,
+        "net_residual": -3.82,
+        "surprising_sports": 2
+      },
+      {
+        "country_code": "NGR",
+        "country": "Nigeria",
+        "continent": "Africa",
+        "n_sports": 13,
+        "actual_medals": 0,
+        "oof_expected_medals": 4.4,
+        "net_residual": -4.4,
+        "surprising_sports": 4
+      },
+      {
+        "country_code": "TUR",
+        "country": "T\u00fcrkiye",
+        "continent": "Asia",
+        "n_sports": 19,
+        "actual_medals": 8,
+        "oof_expected_medals": 12.42,
+        "net_residual": -4.42,
+        "surprising_sports": 2
+      },
+      {
+        "country_code": "MEX",
+        "country": "Mexico",
+        "continent": "North America",
+        "n_sports": 29,
+        "actual_medals": 5,
+        "oof_expected_medals": 9.59,
+        "net_residual": -4.59,
+        "surprising_sports": 9
+      },
+      {
+        "country_code": "BEL",
+        "country": "Belgium",
+        "continent": "Europe",
+        "n_sports": 24,
+        "actual_medals": 10,
+        "oof_expected_medals": 14.94,
+        "net_residual": -4.94,
+        "surprising_sports": 11
+      },
+      {
+        "country_code": "MGL",
+        "country": "Mongolia",
+        "continent": "Asia",
+        "n_sports": 9,
+        "actual_medals": 1,
+        "oof_expected_medals": 6.03,
+        "net_residual": -5.03,
+        "surprising_sports": 1
+      },
+      {
+        "country_code": "CZE",
+        "country": "Czechia",
+        "continent": "Europe",
+        "n_sports": 27,
+        "actual_medals": 5,
+        "oof_expected_medals": 10.21,
+        "net_residual": -5.21,
+        "surprising_sports": 4
+      },
+      {
+        "country_code": "GER",
+        "country": "Germany",
+        "continent": "Europe",
+        "n_sports": 40,
+        "actual_medals": 33,
+        "oof_expected_medals": 40.3,
+        "net_residual": -7.3,
+        "surprising_sports": 11
+      },
+      {
+        "country_code": "EGY",
+        "country": "Egypt",
+        "continent": "Africa",
+        "n_sports": 26,
+        "actual_medals": 3,
+        "oof_expected_medals": 14.11,
+        "net_residual": -11.11,
+        "surprising_sports": 7
+      },
+      {
+        "country_code": "JPN",
+        "country": "Japan",
+        "continent": "Asia",
+        "n_sports": 41,
+        "actual_medals": 45,
+        "oof_expected_medals": 57.84,
+        "net_residual": -12.84,
+        "surprising_sports": 14
+      },
+      {
+        "country_code": "POL",
+        "country": "Poland",
+        "continent": "Europe",
+        "n_sports": 28,
+        "actual_medals": 10,
+        "oof_expected_medals": 24.34,
+        "net_residual": -14.34,
+        "surprising_sports": 10
+      },
+      {
+        "country_code": "ESP",
+        "country": "Spain",
+        "continent": "Europe",
+        "n_sports": 38,
+        "actual_medals": 18,
+        "oof_expected_medals": 35.26,
+        "net_residual": -17.26,
+        "surprising_sports": 9
+      },
+      {
+        "country_code": "FRA",
+        "country": "France",
+        "continent": "Europe",
+        "n_sports": 45,
+        "actual_medals": 64,
+        "oof_expected_medals": 85.54,
+        "net_residual": -21.54,
+        "surprising_sports": 16
       }
     ]
   },
   "selected_model_name": "hist_gradient_boosting_poisson",
   "wandb_mode": "online",
-  "experiment_group": "noc-sport-reg-20261227-164701"
+  "experiment_group": "noc-sport-reg-20261229-153702"
 }

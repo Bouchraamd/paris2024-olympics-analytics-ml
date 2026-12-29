@@ -239,3 +239,41 @@ def test_results_files_inventory_schemas_and_joins() -> None:
     assert len(podium_tbl) == 1
     assert int(podium_tbl.iloc[0]["Events"]) == 35
     assert podium_fig is not None
+
+
+def test_noc_sports_dna_and_surprise_comparator() -> None:
+    global_analysis.build_noc_sports_dna_table.cache_clear()
+    dna_df = global_analysis.build_noc_sports_dna_table()
+    assert len(dna_df) == 206
+    assert int(dna_df["Total"].sum()) == 1044
+
+    for score_col in (
+        "scale_score",
+        "breadth_score",
+        "gender_parity_score",
+        "efficiency_score",
+        "surprise_score",
+    ):
+        assert float(dna_df[score_col].min()) >= 0.0
+        assert float(dna_df[score_col].max()) <= 100.0
+
+    fra_row = dna_df[dna_df["noc_code"] == "FRA"].iloc[0]
+    ken_row = dna_df[dna_df["noc_code"] == "KEN"].iloc[0]
+    assert int(fra_row["n_athletes"]) == 592
+    assert float(ken_row["oof_surprise"]) > 0.0
+    assert float(fra_row["oof_surprise"]) < 0.0
+
+    radar_fig = global_analysis.build_head_to_head_radar("FRA", "KEN", dna_df=dna_df)
+    assert len(radar_fig.data) == 2
+    same_fig = global_analysis.build_head_to_head_radar("FRA", "FRA", dna_df=dna_df)
+    assert len(same_fig.data) == 2
+
+    for mode in global_analysis.SURPRISE_MODES:
+        bar_fig = global_analysis.build_surprise_leaderboard_chart(mode=mode, dna_df=dna_df)
+        assert len(bar_fig.data) == 1
+        assert len(bar_fig.data[0].x) == 12
+
+    card_html = global_analysis.render_head_to_head_card_html("FRA", "KEN", dna_df=dna_df)
+    assert "France" in card_html and "Kenya" in card_html
+    assert "<svg" in card_html
+    assert "OOF Surprise" in card_html

@@ -2,17 +2,29 @@
 
 from __future__ import annotations
 
+from functools import lru_cache
+import html
+import json
 from typing import Any, Callable
 
 import gradio as gr
+import numpy as np
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 
-from src.data_loader import load_medals, load_noc_reference
+from src.data_loader import load_athletes, load_medals, load_noc_reference
 from src.filters import GlobalFilters, filter_medals, normalize_filters
+from src.ml.config import DEFAULT_REGRESSION_REPORT_PATH
 from src.tabs.ui_theme import GENDER_COLORS, MEDAL_COLORS, PALETTE, apply_editorial_layout, empty_figure
 from src.tabs.visual_assets import render_country_with_flag_html
+
+
+SURPRISE_MODES: list[str] = [
+    "Top Overperformers (+)",
+    "Top Underperformers (-)",
+    "Highest Efficiency (Medals / 100 Athletes)",
+]
 
 
 CHOROPLETH_METRICS: dict[str, str] = {
@@ -183,26 +195,37 @@ def _build_choropleth(
         },
     )
 
-    fig.update_geos(
-        showframe=False,
-        showcoastlines=True,
-        projection_type="natural earth",
-    )
+    if len(mapped) <= 10:
+        fig.update_geos(
+            showframe=False,
+            showcoastlines=True,
+            projection_type="natural earth",
+            fitbounds="locations",
+        )
+    else:
+        fig.update_geos(
+            showframe=False,
+            showcoastlines=True,
+            projection_type="natural earth",
+            lataxis_range=[-56, 82],
+            lonaxis_range=[-170, 180],
+        )
     fig.update_layout(
+        geo={"domain": {"x": [0.0, 0.93], "y": [0.0, 1.0]}},
         coloraxis_colorbar={
             "title": metric_label,
             "len": 0.76,
             "y": 0.44,
             "yanchor": "middle",
             "thickness": 14,
-            "x": 1.01,
-        }
+            "x": 0.96,
+        },
     )
     return apply_editorial_layout(
         fig,
         height=440,
         show_legend=False,
-        margin={"l": 10, "r": 80, "t": 58, "b": 10},
+        margin={"l": 6, "r": 56, "t": 56, "b": 6},
     )
 
 def _build_continent_chart(continent_df: pd.DataFrame) -> go.Figure:
@@ -495,6 +518,354 @@ def _render_methodology_summary(
         "Next, open **Athletes** to inspect the individual competitors and medallists behind these totals."
     )
 
+def _load_oof_noc_residuals() -> dict[str, dict[str, Any]]:
+    """Load cached out-of-fold per-NOC residual stats from regression evaluation report."""
+    if not DEFAULT_REGRESSION_REPORT_PATH.exists():
+        return {}
+    try:
+        report = json.loads(DEFAULT_REGRESSION_REPORT_PATH.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+    audit = report.get("oof_residual_audit", {})
+    rows = audit.get("all_noc_residuals") or (
+        audit.get("top_noc_overperformers", []) + audit.get("top_noc_underperformers", [])
+    )
+    return {str(r["country_code"]): dict(r) for r in rows if r.get("country_code")}
+
+
+@lru_cache(maxsize=1)
+def build_noc_sports_dna_table() -> pd.DataFrame:
+    """Build per-NOC Sports DNA & out-of-fold Conformal Surprise metrics across all 206 NOCs."""
+    noc_ref = load_noc_reference(represented_only=True).copy()
+    athletes = load_athletes(include_alternates=False).copy()
+    medals = load_medals().copy()
+    oof_map = _load_oof_noc_residuals()
+
+    if noc_ref.empty:
+        return pd.DataFrame()
+
+    if not athletes.empty:
+        ath_summary = (
+            athletes.groupby("country_code", sort=True)
+            .agg(
+                n_athletes=("code", "nunique"),
+                n_sports=("disciplines_list", lambda s: len({str(d).strip() for lst in s for d in lst if str(d).strip()})),
+                pct_female=("gender", lambda s: float((s == "Female").mean()) if len(s) else 0.0),
+            )
+            .reset_index()
+            .rename(columns={"country_code": "noc_code"})
+        )
+    else:
+        ath_summary = pd.DataFrame(columns=["noc_code", "n_athletes", "n_sports", "pct_female"])
+
+    medal_table = prepare_country_medal_table(medals, noc_ref, GlobalFilters())
+    merged = medal_table.merge(ath_summary, on="noc_code", how="left")
+    merged["n_athletes"] = merged["n_athletes"].fillna(0).astype(int)
+    merged["n_sports"] = merged["n_sports"].fillna(0).astype(int)
+    merged["pct_female"] = merged["pct_female"].fillna(0.0).astype(float)
+
+    merged["medals_per_100_athletes"] = [
+        round(float(tot) / max(int(na), 1) * 100.0, 2) if int(na) > 0 else 0.0
+        for tot, na in zip(merged["Total"], merged["n_athletes"])
+    ]
+    merged["oof_expected_medals"] = [
+        round(float(oof_map.get(str(code), {}).get("oof_expected_medals", float(tot))), 2)
+        for code, tot in zip(merged["noc_code"], merged["Total"])
+    ]
+    merged["oof_surprise"] = [
+        round(float(oof_map[str(code)]["net_residual"]), 2)
+        if str(code) in oof_map
+        else round(float(tot) - float(exp), 2)
+        for code, tot, exp in zip(merged["noc_code"], merged["Total"], merged["oof_expected_medals"])
+    ]
+    merged["surprising_sports"] = [
+        int(oof_map.get(str(code), {}).get("surprising_sports", 0))
+        for code in merged["noc_code"]
+    ]
+
+    max_ath = max(int(merged["n_athletes"].max()), 1)
+    max_sports = max(int(merged["n_sports"].max()), 1)
+    max_eff = max(float(merged["medals_per_100_athletes"].max()), 1.0)
+
+    merged["scale_score"] = np.round(np.log1p(merged["n_athletes"]) / np.log1p(max_ath) * 100.0, 1)
+    merged["breadth_score"] = np.round(merged["n_sports"] / float(max_sports) * 100.0, 1)
+    merged["gender_parity_score"] = np.round(
+        np.clip((1.0 - 2.0 * np.abs(merged["pct_female"] - 0.5)) * 100.0, 0.0, 100.0), 1
+    )
+    merged["efficiency_score"] = np.round(
+        np.log1p(merged["medals_per_100_athletes"]) / np.log1p(max_eff) * 100.0, 1
+    )
+    merged["surprise_score"] = np.round(
+        50.0 + 50.0 * np.tanh(merged["oof_surprise"].to_numpy(dtype=float) / 15.0), 1
+    )
+
+    return merged.sort_values(
+        by=["oof_surprise", "Total", "Gold Medal", "country"],
+        ascending=[False, False, False, True],
+    ).reset_index(drop=True)
+
+
+def build_head_to_head_radar(
+    noc_a: str,
+    noc_b: str,
+    dna_df: pd.DataFrame | None = None,
+) -> go.Figure:
+    """Build a 5-axis normalized Sports DNA radar comparing two NOCs."""
+    df = dna_df if dna_df is not None else build_noc_sports_dna_table()
+    if df.empty:
+        return _empty_figure("Head-to-Head NOC Sports DNA")
+
+    axes = [
+        "Delegation Scale",
+        "Sport Breadth",
+        "Gender Balance",
+        "Medal Efficiency",
+        "Model Surprise",
+    ]
+    closed_axes = axes + [axes[0]]
+
+    fig = go.Figure()
+    selections = [
+        (noc_a, PALETTE["teal"], "rgba(0, 106, 99, 0.22)"),
+        (noc_b, PALETTE["gold"], "rgba(181, 133, 22, 0.22)"),
+    ]
+    for idx, (code, color, fill_rgba) in enumerate(selections):
+        match = df[df["noc_code"] == code]
+        if match.empty:
+            continue
+        row = match.iloc[0]
+        vals = [
+            float(row["scale_score"]),
+            float(row["breadth_score"]),
+            float(row["gender_parity_score"]),
+            float(row["efficiency_score"]),
+            float(row["surprise_score"]),
+        ]
+        hover_labels = [
+            f"Athletes: {int(row['n_athletes']):,} (Score {vals[0]:.1f}/100)",
+            f"Sports Entered: {int(row['n_sports'])} (Score {vals[1]:.1f}/100)",
+            f"Female Share: {row['pct_female']:.1%} (Parity {vals[2]:.1f}/100)",
+            f"Medals / 100 Athletes: {row['medals_per_100_athletes']:.2f} (Score {vals[3]:.1f}/100)",
+            f"OOF Surprise: {row['oof_surprise']:+.2f} medals (Score {vals[4]:.1f}/100)",
+        ]
+        suffix = " (B)" if idx == 1 and noc_a == noc_b else ""
+        fig.add_trace(
+            go.Scatterpolar(
+                r=vals + [vals[0]],
+                theta=closed_axes,
+                fill="toself",
+                fillcolor=fill_rgba,
+                line={"color": color, "width": 2.4},
+                name=f"{row['country']} ({row['noc_code']}){suffix}",
+                text=hover_labels + [hover_labels[0]],
+                hovertemplate="<b>%{fullData.name}</b><br>%{theta}: %{text}<extra></extra>",
+            )
+        )
+
+    if not fig.data:
+        return _empty_figure("Head-to-Head NOC Sports DNA", "Select valid countries to compare.")
+
+    fig.update_layout(
+        title="Head-to-Head Sports DNA Fingerprint (0–100 Normalized)",
+        polar={
+            "bgcolor": PALETTE["surface"],
+            "radialaxis": {
+                "visible": True,
+                "range": [0, 108],
+                "tickvals": [25, 50, 75, 100],
+                "angle": 36,
+                "tickangle": 36,
+                "gridcolor": PALETTE["grid"],
+                "tickfont": {"size": 10, "color": PALETTE["muted"]},
+            },
+            "angularaxis": {
+                "gridcolor": PALETTE["grid"],
+                "tickfont": {"size": 11, "color": PALETTE["navy"]},
+            },
+        },
+    )
+    return apply_editorial_layout(
+        fig,
+        height=430,
+        legend_position="top",
+        margin={"t": 92, "l": 56, "r": 56, "b": 40},
+    )
+
+
+def build_surprise_leaderboard_chart(
+    mode: str = "Top Overperformers (+)",
+    dna_df: pd.DataFrame | None = None,
+) -> go.Figure:
+    """Plot the top overperforming, underperforming, or highest-efficiency NOCs."""
+    df = dna_df if dna_df is not None else build_noc_sports_dna_table()
+    if df.empty:
+        return _empty_figure("NOC Conformal Surprise Index")
+
+    if mode == "Top Underperformers (-)":
+        sub = df.sort_values(["oof_surprise", "oof_expected_medals"], ascending=[True, False]).head(12)
+        x_col = "oof_surprise"
+        bar_color = PALETTE["error"]
+        title = "Top 12 OOF Underperformers (Actual − Model Expected)"
+        x_title = "Net OOF Medal Residual"
+        text_vals = [f"{v:+.2f}" for v in sub[x_col]]
+    elif mode == "Highest Efficiency (Medals / 100 Athletes)":
+        sub = (
+            df[df["Total"] > 0]
+            .sort_values(["medals_per_100_athletes", "Total"], ascending=[False, False])
+            .head(12)
+        )
+        x_col = "medals_per_100_athletes"
+        bar_color = PALETTE["gold"]
+        title = "Top 12 Delegations by Medal Efficiency (Medals / 100 Athletes)"
+        x_title = "Medals per 100 Athletes"
+        text_vals = [f"{v:.1f} ({int(t)}/{int(a)})" for v, t, a in zip(sub[x_col], sub["Total"], sub["n_athletes"])]
+    else:
+        sub = df.sort_values(["oof_surprise", "Total"], ascending=[False, False]).head(12)
+        x_col = "oof_surprise"
+        bar_color = PALETTE["teal"]
+        title = "Top 12 OOF Overperformers (Actual − Model Expected)"
+        x_title = "Net OOF Medal Residual"
+        text_vals = [f"{v:+.2f}" for v in sub[x_col]]
+
+    if sub.empty:
+        return _empty_figure(title)
+
+    sub_rev = sub.iloc[::-1].copy()
+    text_rev = list(reversed(text_vals))
+    labels = [f"{r.country} ({r.noc_code})" for r in sub_rev.itertuples()]
+
+    fig = go.Figure(
+        go.Bar(
+            x=sub_rev[x_col],
+            y=labels,
+            orientation="h",
+            marker_color=bar_color,
+            text=text_rev,
+            textposition="outside",
+            cliponaxis=False,
+            customdata=np.column_stack(
+                [
+                    sub_rev["Total"],
+                    sub_rev["oof_expected_medals"],
+                    sub_rev["n_athletes"],
+                    sub_rev["medals_per_100_athletes"],
+                    sub_rev["surprising_sports"],
+                ]
+            ),
+            hovertemplate=(
+                "<b>%{y}</b><br>"
+                "Actual Medals: %{customdata[0]}<br>"
+                "OOF Expected: %{customdata[1]:.2f}<br>"
+                "Athletes: %{customdata[2]} (%{customdata[3]:.2f} medals/100)<br>"
+                "Sports Outside 80% CI: %{customdata[4]}<extra></extra>"
+            ),
+        )
+    )
+    if x_col == "oof_surprise":
+        fig.add_vline(x=0.0, line_width=1, line_color=PALETTE["subtle"])
+    fig.update_layout(title=title, xaxis_title=x_title, yaxis_title="")
+
+    x_vals = [float(v) for v in sub_rev[x_col]]
+    span = max(max([0.0, *x_vals]) - min([0.0, *x_vals]), 5.0)
+    min_x = min([0.0, *x_vals]) - (0.28 * span if min(x_vals) < 0 else 0.04 * span)
+    max_x = max([0.0, *x_vals]) + (0.28 * span if max(x_vals) > 0 else 0.04 * span)
+    fig.update_xaxes(range=[min_x, max_x])
+    return apply_editorial_layout(
+        fig,
+        height=430,
+        show_legend=False,
+        margin={"t": 72, "l": 24, "r": 54, "b": 52},
+    )
+
+
+def render_head_to_head_card_html(
+    noc_a: str,
+    noc_b: str,
+    dna_df: pd.DataFrame | None = None,
+) -> str:
+    """Render side-by-side HTML comparison cards for two selected NOCs."""
+    df = dna_df if dna_df is not None else build_noc_sports_dna_table()
+    if df.empty:
+        return "<p>No NOC Sports DNA records available.</p>"
+
+    cards: list[str] = []
+    for role_label, code, accent in (
+        ("Delegation A", noc_a, PALETTE["teal"]),
+        ("Delegation B", noc_b, PALETTE["gold"]),
+    ):
+        match = df[df["noc_code"] == code]
+        if match.empty:
+            cards.append(
+                f'<div style="flex:1;min-width:260px;padding:14px 16px;background:#FFFFFF;'
+                f'border:1px solid #C4C6CF;border-radius:8px;">No data for {html.escape(str(code))}</div>'
+            )
+            continue
+        r = match.iloc[0]
+        header = render_country_with_flag_html(str(r["country"]), str(r["noc_code"]), str(r["iso3"]))
+        surprise = float(r["oof_surprise"])
+        surp_color = "#166534" if surprise >= 0 else "#BA1A1A"
+        cards.append(
+            f'<div style="flex:1;min-width:280px;padding:14px 16px;background:#FFFFFF;'
+            f'border:1px solid #C4C6CF;border-top:4px solid {accent};border-radius:8px;">'
+            f'<div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;'
+            f'color:{accent};margin-bottom:4px;">{role_label} · {html.escape(str(r["continent"]))}</div>'
+            f'<div style="font-size:16px;font-weight:700;color:#001432;margin-bottom:8px;">{header}</div>'
+            f'<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-size:12.5px;color:#1B1C1A;">'
+            f'<div><span style="color:#44474E;">Athletes</span><br><strong>{int(r["n_athletes"]):,}</strong></div>'
+            f'<div><span style="color:#44474E;">Sports</span><br><strong>{int(r["n_sports"])}</strong></div>'
+            f'<div><span style="color:#44474E;">Female %</span><br><strong>{float(r["pct_female"]):.1%}</strong></div>'
+            f'<div><span style="color:#44474E;">Actual Medals</span><br><strong>{int(r["Total"])}</strong> '
+            f'<span style="color:#44474E;">({int(r["Gold Medal"])}G/{int(r["Silver Medal"])}S/{int(r["Bronze Medal"])}B)</span></div>'
+            f'<div><span style="color:#44474E;">Medals / 100 Ath</span><br><strong>{float(r["medals_per_100_athletes"]):.2f}</strong></div>'
+            f'<div><span style="color:#44474E;">OOF Surprise</span><br>'
+            f'<strong style="color:{surp_color};">{surprise:+.2f}</strong> '
+            f'<span style="color:#44474E;">(exp {float(r["oof_expected_medals"]):.1f})</span></div>'
+            f'</div>'
+            f'<div style="margin-top:8px;font-size:11.5px;color:#44474E;">'
+            f'Sports outside 80% Mondrian conformal interval: <strong>{int(r["surprising_sports"])}</strong> of {int(r["n_sports"])}'
+            f'</div></div>'
+        )
+
+    return f'<div style="display:flex;flex-wrap:wrap;gap:14px;margin:4px 0 8px 0;">{"".join(cards)}</div>'
+
+
+def _format_dna_league_table(dna_df: pd.DataFrame) -> pd.DataFrame:
+    """Format the 206-NOC Sports DNA & Conformal Surprise league table."""
+    if dna_df.empty:
+        return pd.DataFrame()
+    return pd.DataFrame(
+        {
+            "NOC": [f"{r.country} ({r.noc_code})" for r in dna_df.itertuples()],
+            "Continent": dna_df["continent"],
+            "Athletes": dna_df["n_athletes"],
+            "Sports": dna_df["n_sports"],
+            "Female %": [f"{v:.1%}" for v in dna_df["pct_female"]],
+            "Gold": dna_df["Gold Medal"],
+            "Total Medals": dna_df["Total"],
+            "Medals / 100 Ath": dna_df["medals_per_100_athletes"],
+            "OOF Expected": dna_df["oof_expected_medals"],
+            "OOF Surprise (+/-)": [f"{v:+.2f}" for v in dna_df["oof_surprise"]],
+            "Sports Outside 80% CI": dna_df["surprising_sports"],
+        }
+    )
+
+
+def _update_sports_dna_views(
+    noc_a: str,
+    noc_b: str,
+    surprise_mode: str,
+) -> tuple[str, go.Figure, go.Figure, pd.DataFrame]:
+    """Refresh Head-to-Head Sports DNA card, radar, surprise leaderboard, and table."""
+    dna_df = build_noc_sports_dna_table()
+    return (
+        render_head_to_head_card_html(noc_a, noc_b, dna_df=dna_df),
+        build_head_to_head_radar(noc_a, noc_b, dna_df=dna_df),
+        build_surprise_leaderboard_chart(mode=surprise_mode, dna_df=dna_df),
+        _format_dna_league_table(dna_df),
+    )
+
+
 def _compute_views(
     filters: GlobalFilters,
     metric_label: str,
@@ -639,6 +1010,77 @@ def build(
             wrap=True,
             datatype=["html", "str", "number", "number", "number", "number"],
         )
+
+    dna_df = build_noc_sports_dna_table()
+    dna_choices = [
+        (f"{r.country} ({r.noc_code})", str(r.noc_code))
+        for r in dna_df.sort_values("country").itertuples()
+        if str(r.noc_code) != "ISR"
+    ]
+    default_a = "FRA" if any(c == "FRA" for _, c in dna_choices) else (dna_choices[0][1] if dna_choices else "")
+    default_b = "KEN" if any(c == "KEN" for _, c in dna_choices) else (dna_choices[min(1, len(dna_choices) - 1)][1] if dna_choices else "")
+
+    gr.Markdown(
+        "### Head-to-Head NOC \"Sports DNA\" & Conformal Surprise Index\n"
+        "*Compare any two delegations across 5 structural dimensions—Scale, Sport Breadth, Gender Balance, "
+        "Efficiency (medals per 100 athletes), and out-of-fold **Model Surprise** (`actual − OOF expected`) "
+        "from our leak-free count regressor (`Surprise Score 50 = matches model expectation`).*"
+    )
+    with gr.Row():
+        noc_a_dropdown = gr.Dropdown(
+            choices=dna_choices,
+            value=default_a,
+            label="Delegation A",
+        )
+        noc_b_dropdown = gr.Dropdown(
+            choices=dna_choices,
+            value=default_b,
+            label="Delegation B",
+        )
+        surprise_mode_radio = gr.Radio(
+            choices=SURPRISE_MODES,
+            value=SURPRISE_MODES[0],
+            label="Surprise Leaderboard Lens",
+        )
+
+    h2h_card_out = gr.HTML(value=render_head_to_head_card_html(default_a, default_b, dna_df=dna_df))
+    with gr.Row():
+        dna_radar_plot = gr.Plot(
+            value=build_head_to_head_radar(default_a, default_b, dna_df=dna_df),
+            label="Head-to-Head Sports DNA Radar",
+            show_label=False,
+        )
+        surprise_bar_plot = gr.Plot(
+            value=build_surprise_leaderboard_chart(SURPRISE_MODES[0], dna_df=dna_df),
+            label="Conformal Surprise Leaderboard",
+            show_label=False,
+        )
+    with gr.Accordion("Full 206-NOC Sports DNA & Conformal Surprise League Table", open=False):
+        dna_table_out = gr.Dataframe(
+            value=_format_dna_league_table(dna_df),
+            interactive=False,
+            wrap=False,
+            column_widths=[
+                "190px",
+                "115px",
+                "75px",
+                "65px",
+                "80px",
+                "60px",
+                "95px",
+                "120px",
+                "105px",
+                "120px",
+                "145px",
+            ],
+        )
+
+    dna_inputs = [noc_a_dropdown, noc_b_dropdown, surprise_mode_radio]
+    dna_outputs = [h2h_card_out, dna_radar_plot, surprise_bar_plot, dna_table_out]
+    for dna_ctrl in dna_inputs:
+        dna_ctrl.change(fn=_update_sports_dna_views, inputs=dna_inputs, outputs=dna_outputs)
+    if demo is not None:
+        demo.load(fn=_update_sports_dna_views, inputs=dna_inputs, outputs=dna_outputs)
 
     local_controls = [metric_radio, continent_dropdown]
     local_outputs = [
