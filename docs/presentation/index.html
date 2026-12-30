@@ -1,0 +1,1665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Beyond the Podium — Paris 2024 Olympics Analytics &amp; ML (SEDS 2026)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Commissioner:wght@400;500;600;700;800&family=Spline+Sans+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FBF9F6;
+      --surface: #FFFFFF;
+      --surface-low: #F5F3F0;
+      --grid: #EAE8E5;
+      --border: #C4C6CF;
+      --border-subtle: #E1E2EB;
+      --navy: #001432;
+      --navy-soft: #13294B;
+      --teal: #006A63;
+      --teal-tint: #E6F4F2;
+      --gold: #B58516;
+      --gold-bright: #D6A428;
+      --gold-tint: #FDF7E6;
+      --silver: #5B6573;
+      --bronze: #9B5A2E;
+      --text: #1B1C1A;
+      --muted: #44474E;
+      --subtle: #74777F;
+      --success: #166534;
+      --success-tint: #ECFDF5;
+      --error: #BA1A1A;
+      --error-tint: #FEF2F2;
+      --font-sans: 'Commissioner', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-display: 'Atkinson Hyperlegible', 'Commissioner', system-ui, sans-serif;
+      --font-mono: 'Spline Sans Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+      --scale: 1;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #081122;
+      color: var(--text);
+      font-family: var(--font-sans);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .stage {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #122342 0%, #070E1C 100%);
+    }
+
+    .deck-viewport {
+      width: 1600px;
+      height: 900px;
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%) scale(var(--scale));
+      transform-origin: center center;
+      box-shadow: 0 32px 96px rgba(0, 0, 0, 0.55);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: 1600px;
+      height: 900px;
+      background: var(--bg);
+      color: var(--text);
+      padding: 54px 72px 66px 72px;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(28px);
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0);
+      z-index: 2;
+    }
+
+    .slide.dark {
+      background: linear-gradient(135deg, #001432 0%, #091E3E 58%, #0E2B4B 100%);
+      color: #FFFFFF;
+    }
+
+    /* Editorial Top Hairline + Header */
+    .slide-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .slide.dark .slide-top {
+      border-bottom-color: rgba(255, 255, 255, 0.14);
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--teal);
+    }
+
+    .slide.dark .kicker {
+      color: #6CE5D8;
+    }
+
+    .kicker-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--gold);
+      display: inline-block;
+    }
+
+    .slide-badge {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--navy);
+      letter-spacing: 0.04em;
+    }
+
+    .slide.dark .slide-badge {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.2);
+      color: #E2E8F0;
+    }
+
+    .slide-badge.demo {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #FFFFFF;
+    }
+
+    h1, h2 {
+      font-family: var(--font-display);
+      letter-spacing: -0.02em;
+      line-height: 1.12;
+      color: var(--navy);
+    }
+
+    .slide.dark h1, .slide.dark h2 {
+      color: #FFFFFF;
+    }
+
+    h2 {
+      font-size: 40px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .lead {
+      font-size: 19px;
+      line-height: 1.45;
+      color: var(--muted);
+      margin-bottom: 24px;
+      max-width: 1240px;
+    }
+
+    .slide.dark .lead {
+      color: #CBD5E1;
+    }
+
+    /* Footer */
+    .slide-footer {
+      position: absolute;
+      left: 72px;
+      right: 72px;
+      bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--subtle);
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 10px;
+    }
+
+    .slide.dark .slide-footer {
+      color: rgba(226, 232, 240, 0.65);
+      border-top-color: rgba(255, 255, 255, 0.12);
+    }
+
+    /* Reusable Card & Grid Primitives */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .grid-asymmetric {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 26px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .grid-wide-right {
+      display: grid;
+      grid-template-columns: 0.78fr 1.22fr;
+      gap: 26px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 24px 26px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 2px 10px rgba(0, 20, 50, 0.03);
+    }
+
+    .card.accent-navy { border-top: 4px solid var(--navy); }
+    .card.accent-teal { border-top: 4px solid var(--teal); }
+    .card.accent-gold { border-top: 4px solid var(--gold); }
+    .card.accent-error { border-top: 4px solid var(--error); }
+
+    .card-title {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .pill.teal { background: var(--teal-tint); color: var(--teal); }
+    .pill.gold { background: var(--gold-tint); color: #8A6208; }
+    .pill.navy { background: #E9EEF6; color: var(--navy); }
+    .pill.error { background: var(--error-tint); color: var(--error); }
+    .pill.success { background: var(--success-tint); color: var(--success); }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+
+    .kpi-box {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 12px;
+      padding: 18px 22px;
+    }
+
+    .kpi-box .val {
+      font-family: var(--font-mono);
+      font-size: 38px;
+      font-weight: 700;
+      color: #FFFFFF;
+      line-height: 1.05;
+    }
+
+    .kpi-box .lbl {
+      font-size: 13px;
+      color: #B9C7DC;
+      margin-top: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 600;
+    }
+
+    ul.clean {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    ul.clean li {
+      position: relative;
+      padding-left: 20px;
+      font-size: 16.5px;
+      line-height: 1.44;
+      color: var(--text);
+    }
+
+    ul.clean li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 9px;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      background: var(--teal);
+    }
+
+    ul.clean.compact li {
+      font-size: 15px;
+      line-height: 1.38;
+    }
+
+    strong.navy { color: var(--navy); }
+    strong.teal { color: var(--teal); }
+    strong.gold { color: #946A0A; }
+    code.inline {
+      font-family: var(--font-mono);
+      font-size: 0.9em;
+      background: var(--surface-low);
+      border: 1px solid var(--border-subtle);
+      padding: 1px 6px;
+      border-radius: 5px;
+      color: var(--navy);
+    }
+
+    /* Tables */
+    table.editorial {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14.5px;
+    }
+
+    table.editorial th {
+      text-align: left;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      padding: 10px 12px;
+      background: var(--surface-low);
+      border-bottom: 2px solid var(--border);
+    }
+
+    table.editorial td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      color: var(--text);
+      vertical-align: top;
+      line-height: 1.35;
+    }
+
+    table.editorial tr.winner td {
+      background: var(--teal-tint);
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    table.editorial td.num, table.editorial th.num {
+      text-align: right;
+      font-family: var(--font-mono);
+    }
+
+    /* Callout Strip */
+    .callout {
+      margin-top: auto;
+      background: var(--surface-low);
+      border-left: 5px solid var(--teal);
+      border-radius: 0 10px 10px 0;
+      padding: 14px 20px;
+      font-size: 15.5px;
+      line-height: 1.42;
+      color: var(--navy);
+    }
+
+    .callout.gold {
+      background: var(--gold-tint);
+      border-left-color: var(--gold);
+    }
+
+    .callout.navy {
+      background: #EDF2FA;
+      border-left-color: var(--navy);
+    }
+
+    /* Screenshot Frames */
+    .shot-frame {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      box-shadow: 0 12px 30px rgba(0, 20, 50, 0.08);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .shot-bar {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 2px 6px 8px 6px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 8px;
+    }
+
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: #CBD5E1; }
+    .dot.r { background: #EF4444; }
+    .dot.y { background: #F59E0B; }
+    .dot.g { background: #10B981; }
+    .shot-url {
+      margin-left: 8px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--subtle);
+    }
+
+    .shot-img {
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      object-fit: contain;
+      object-position: top center;
+      background: #FBF9F6;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* Slide 1 Specific Hero */
+    .hero-wrap {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 40px;
+      align-items: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-glow {
+      position: absolute;
+      right: -120px;
+      top: -120px;
+      width: 680px;
+      height: 680px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0, 106, 99, 0.28) 0%, rgba(181, 133, 22, 0.08) 45%, transparent 72%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .hero-logo-row {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    .hero-title {
+      font-size: 62px;
+      font-weight: 700;
+      line-height: 1.05;
+      margin-bottom: 18px;
+      letter-spacing: -0.025em;
+    }
+
+    .hero-accent {
+      color: #6CE5D8;
+    }
+
+    .hero-sub {
+      font-size: 21px;
+      line-height: 1.48;
+      color: #D5DFEE;
+      margin-bottom: 30px;
+      max-width: 760px;
+    }
+
+    .hero-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-top: 22px;
+    }
+
+    .hero-meta-item {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 13px 16px;
+    }
+
+    .hero-meta-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #93C5FD;
+      margin-bottom: 4px;
+    }
+
+    .hero-meta-val {
+      font-size: 15.5px;
+      font-weight: 600;
+      color: #FFFFFF;
+    }
+
+    /* Flow Diagram */
+    .pipeline-row {
+      display: grid;
+      grid-template-columns: 1fr 44px 1fr 44px 1.25fr 44px 1.05fr;
+      align-items: stretch;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+
+    .pipe-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--teal);
+      font-size: 26px;
+      font-weight: 700;
+    }
+
+    .pipe-node {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .pipe-step {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--teal);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+    }
+
+    .pipe-title {
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 8px;
+    }
+
+    /* Progress Bar & Controls */
+    .progress-track {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.12);
+      z-index: 40;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 9%;
+      background: linear-gradient(90deg, var(--teal), var(--gold-bright));
+      transition: width 0.25s ease;
+    }
+
+    .hud-controls {
+      position: fixed;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 50;
+      background: rgba(0, 20, 50, 0.92);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 6px 12px;
+      border-radius: 999px;
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .hud-controls:hover, body.show-notes .hud-controls {
+      opacity: 1;
+    }
+
+    .hud-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 999px;
+      padding: 5px 11px;
+      cursor: pointer;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .hud-btn:hover {
+      background: var(--teal);
+    }
+
+    /* Presenter Notes Drawer (hidden by default; toggle with N) */
+    .notes-drawer {
+      position: fixed;
+      left: 24px;
+      bottom: 16px;
+      max-width: 780px;
+      background: rgba(0, 20, 50, 0.94);
+      color: #E2E8F0;
+      border: 1px solid rgba(108, 229, 216, 0.35);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      z-index: 49;
+      display: none;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+    }
+
+    body.show-notes .notes-drawer {
+      display: block;
+    }
+
+    .notes-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #6CE5D8;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 4px;
+    }
+
+    /* Bar Visualizations */
+    .bar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .bar-item {
+      display: grid;
+      grid-template-columns: 165px 1fr 78px;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+    }
+
+    .bar-track {
+      height: 14px;
+      background: var(--surface-low);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--teal);
+    }
+
+    .bar-fill.navy { background: var(--navy); }
+    .bar-fill.gold { background: var(--gold); }
+    .bar-fill.muted { background: #94A3B8; }
+    .bar-fill.warn { background: var(--bronze); }
+
+    @media print {
+      @page { size: 1600px 900px; margin: 0; }
+      html, body { overflow: visible; background: #FFFFFF; }
+      .stage { position: static; display: block; background: none; }
+      .deck-viewport { transform: none !important; width: auto; height: auto; box-shadow: none; }
+      .slide {
+        position: relative;
+        opacity: 1 !important;
+        pointer-events: auto;
+        transform: none !important;
+        page-break-after: always;
+        break-after: page;
+      }
+      .hud-controls, .progress-track, .notes-drawer { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="stage">
+  <div class="deck-viewport" id="deck">
+
+    <!-- SLIDE 1: COVER -->
+    <section class="slide dark active" data-note="Speaker 1 (~0:25): Welcome! Today we present 'Beyond the Podium' — our end-to-end Paris 2024 Olympics Analytics & ML Platform built for SEDS 2026. Rather than stopping at static notebooks, we built an audit-driven data pipeline, a leak-free ML & Conformal Prediction engine tracked in W&B, and a live 5-tab Gradio application.">
+      <div class="hero-glow"></div>
+      <div class="slide-top">
+        <span class="kicker"><span class="kicker-dot"></span> SEDS 2026 · DATA SCIENCE &amp; MLOPS CAPSTONE</span>
+        <span class="slide-badge">Paris 2024 Olympic Summer Games</span>
+      </div>
+
+      <div class="hero-wrap">
+        <div>
+          <div class="hero-logo-row">
+            <img src="../../assets/beyond_podium_logo.svg" alt="Beyond the Podium Logo" style="height: 54px; width: auto; background: rgba(255,255,255,0.95); padding: 7px 14px; border-radius: 10px;" />
+            <div style="display:flex; gap:8px; align-items:center;">
+              <img src="../../assets/medal_gold.svg" alt="" style="height:32px;" />
+              <img src="../../assets/medal_silver.svg" alt="" style="height:32px;" />
+              <img src="../../assets/medal_bronze.svg" alt="" style="height:32px;" />
+            </div>
+          </div>
+
+          <h1 class="hero-title">Beyond the Podium:<br /><span class="hero-accent">Paris 2024 Analytics &amp; ML</span></h1>
+          <p class="hero-sub">
+            From raw multi-table audit to a leak-free <strong>NOC &times; Sport</strong> medal classifier,
+            <strong>80% Mondrian conformal intervals</strong>, W&amp;B MLOps, and a live 5-tab interactive dashboard.
+          </p>
+
+          <div class="kpi-row">
+            <div class="kpi-box">
+              <div class="val">10,924</div>
+              <div class="lbl">Actual Athletes</div>
+            </div>
+            <div class="kpi-box">
+              <div class="val">206</div>
+              <div class="lbl">Olympic NOCs</div>
+            </div>
+            <div class="kpi-box">
+              <div class="val">45</div>
+              <div class="lbl">Disciplines &amp; Results</div>
+            </div>
+            <div class="kpi-box">
+              <div class="val">2,059</div>
+              <div class="lbl">NOC &times; Sport ML Rows</div>
+            </div>
+          </div>
+
+          <div class="hero-meta-grid">
+            <div class="hero-meta-item">
+              <div class="hero-meta-label">Authors · ESI Sidi Bel Abbès</div>
+              <div class="hero-meta-val">Bouchraamd &amp; Sarah Cheikh</div>
+            </div>
+            <div class="hero-meta-item">
+              <div class="hero-meta-label">Production &amp; Validation</div>
+              <div class="hero-meta-val">Gradio 5 · Plotly · scikit-learn · W&amp;B · 38 Pytest / CI</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="shot-frame" style="background: rgba(255,255,255,0.97); padding: 12px; height: 470px;">
+          <div class="shot-bar">
+            <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+            <span class="shot-url">paris2024-olympics-analytics-ml · Live Overview</span>
+          </div>
+          <img src="../screenshots/overview.png" class="shot-img" alt="Overview Dashboard Preview" />
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>github.com/Bouchraamd/paris2024-olympics-analytics-ml</span>
+        <span>01 / 11</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: PROBLEM FRAMING & ARCHITECTURE -->
+    <section class="slide" data-note="Speaker 1 (~0:45): Our goal had two pillars: interactive descriptive analytics across all 58 CSV tables, and an honest pre-Games ML pipeline. Notice the clean boundary in our architecture: post-outcome competition results power Tab 4 (Path to the Podium) but are strictly quarantined from the ML training and inference path.">
+      <div class="slide-top">
+        <span class="kicker"><span class="kicker-dot"></span> 01 · System Vision &amp; Engineering Architecture</span>
+        <span class="slide-badge">CRISP-DM End-to-End</span>
+      </div>
+      <h2>One Clean Data Layer Feeding Two Disciplined Tracks</h2>
+      <p class="lead">
+        Rather than isolated notebooks, a single immutable data loader powers both the 5-tab descriptive explorer and a strictly leak-free ML &amp; W&amp;B pipeline.
+      </p>
+
+      <div class="pipeline-row">
+        <div class="pipe-node" style="border-top: 4px solid var(--navy);">
+          <div>
+            <div class="pipe-step">Layer 1 · Raw + Reference</div>
+            <div class="pipe-title">58 CSV Sources</div>
+            <ul class="clean compact">
+              <li><strong>13 core tables</strong> (athletes, medals, events, schedules, venues)</li>
+              <li><strong>45</strong> <code class="inline">results/*.csv</code> feeds (<code class="inline">21,316</code> rows)</li>
+              <li><strong>2 static reference maps</strong>: NOC&rarr;ISO3 &amp; 35/35 venues</li>
+            </ul>
+          </div>
+          <span class="pill navy" style="margin-top:12px;">Raw CSVs Immutable</span>
+        </div>
+
+        <div class="pipe-arrow">&rarr;</div>
+
+        <div class="pipe-node" style="border-top: 4px solid var(--teal);">
+          <div>
+            <div class="pipe-step">Layer 2 · Canonical Views</div>
+            <div class="pipe-title">src/data_loader.py</div>
+            <ul class="clean compact">
+              <li>LRU-cached, normalized schemas &amp; deduplication</li>
+              <li>Sentinel <code class="inline">0.0 &rarr; NaN</code> height/weight handling</li>
+              <li>Strict <code class="inline">results/*</code> quarantine boundary</li>
+            </ul>
+          </div>
+          <span class="pill teal" style="margin-top:12px;">Zero Raw Mutation</span>
+        </div>
+
+        <div class="pipe-arrow">&rarr;</div>
+
+        <div class="pipe-node" style="border-top: 4px solid var(--gold);">
+          <div>
+            <div class="pipe-step">Layer 3 · Dual Execution</div>
+            <div class="pipe-title">Analytics + ML Engine</div>
+            <ul class="clean compact">
+              <li><strong>Tabs 1&ndash;4:</strong> Overview, Global &amp; Sports DNA, Athletes, Competition + Path to Podium</li>
+              <li><strong>ML Track:</strong> <code class="inline">2,059 NOC &times; Sport</code> rows, LogReg + HGB Poisson, 80% Conformal Intervals</li>
+            </ul>
+          </div>
+          <span class="pill gold" style="margin-top:12px;">10 Pre-Games Features</span>
+        </div>
+
+        <div class="pipe-arrow">&rarr;</div>
+
+        <div class="pipe-node" style="border-top: 4px solid var(--navy-soft);">
+          <div>
+            <div class="pipe-step">Layer 4 · MLOps &amp; QA</div>
+            <div class="pipe-title">Delivery &amp; Governance</div>
+            <ul class="clean compact">
+              <li><strong>W&amp;B:</strong> Datasets, sweeps, models &amp; inference telemetry</li>
+              <li><strong>Gradio 5 UI:</strong> 202 ISO-3 SVG flags, 45 sport icons</li>
+              <li><strong>CI:</strong> <code class="inline">38</code> pytest gates + <code class="inline">MODEL_CARD.md</code></li>
+            </ul>
+          </div>
+          <span class="pill success" style="margin-top:12px;">HF Spaces Ready</span>
+        </div>
+      </div>
+
+      <div class="grid-3" style="flex:0 0 auto;">
+        <div class="card">
+          <div class="card-title">Why Offline-Resilient? <span class="pill teal">Zero Fragility</span></div>
+          <p style="font-size:15px; color:var(--muted); line-height:1.45;">
+            Static reference tables, 202 SVG country flags, 45 sport icons, and offline W&amp;B fallback ensure the app and CI guard suite run without live external API dependencies.
+          </p>
+        </div>
+        <div class="card">
+          <div class="card-title">Reproducible Notebooks <span class="pill navy">01 &rarr; 06</span></div>
+          <p style="font-size:15px; color:var(--muted); line-height:1.45;">
+            Six executed CRISP-DM notebooks (overview, quality, relational ER keys, EDA, cleaning assertions, and ML preprocessing validation) mirror <code class="inline">src/</code> helpers directly.
+          </p>
+        </div>
+        <div class="card">
+          <div class="card-title">Anti-Leakage Wall <span class="pill gold">Core Rule</span></div>
+          <p style="font-size:15px; color:var(--muted); line-height:1.45;">
+            Post-event <code class="inline">results/*.csv</code>, rankings, and country IDs are programmatically barred inside <code class="inline">assert_no_leakage_columns()</code> during both training and inference.
+          </p>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>Architecture &amp; CRISP-DM Data Flow</span>
+        <span>02 / 11</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: DATA AUDIT & CLEANING RIGOR -->
+    <section class="slide" data-note="Speaker 1 (~0:55): Auditing all 13 core tables and 45 results CSVs uncovered subtle traps that naive cleaning would break: height and weight use 0.0 as a missing sentinel with strong MNAR federation bias, 3 athletes have unparsed brackets like [Athletics], schedules had duplicate exports, and medals.csv has 1,044 medals vs 1,043 in medals_total.csv due to Indonesia's Badminton Bronze.">
+      <div class="slide-top">
+        <span class="kicker"><span class="kicker-dot"></span> 02 · Data Understanding &amp; Quality Audit</span>
+        <span class="slide-badge">Notebooks 01&ndash;05 · Verified Facts</span>
+      </div>
+      <h2>Real Olympic Data Traps Caught &amp; Cleaned Without Distortion</h2>
+      <p class="lead">
+        Empirical inspection of all 13 core CSVs + 45 sport results CSVs separated true sporting extremes from export artifacts and MNAR bias.
+      </p>
+
+      <div class="grid-asymmetric">
+        <div class="card accent-teal">
+          <div class="card-title">Critical Anomalies Found <span class="pill teal">Empirical Audit</span></div>
+          <ul class="clean">
+            <li><strong class="navy">Sentinel zeros (MNAR):</strong> <code class="inline">height == 0.0</code> in <strong>54.28%</strong> (<code class="inline">6,032</code> rows) &amp; <code class="inline">weight == 0.0</code> in <strong>97.11%</strong> (<code class="inline">10,792</code> rows; almost only Rugby Sevens non-zero). Coach present = <code class="inline">20.59%</code> medal rate vs <code class="inline">11.82%</code> missing.</li>
+            <li><strong class="navy">Formatting &amp; alias bugs:</strong> <code class="inline">3</code> rows stored <code class="inline">[Athletics]</code> / <code class="inline">[Equestrian]</code> inflating sports from <code class="inline">45 &rarr; 47</code>; <code class="inline">72</code> preliminary rows used <code class="inline">Basketball 3x3</code> / <code class="inline">Trampoline</code> aliases; <code class="inline">CAF</code> shortened country label.</li>
+            <li><strong class="navy">Alternates &amp; Officials:</strong> Separated <code class="inline">189</code> Alternate Athletes from <code class="inline">10,924</code> actual competitors; proved <code class="inline">474 / 1,021</code> technical officials link to <code class="inline">14</code> International Federations (<code class="inline">FIBA</code>, <code class="inline">FIJ</code>, etc.) rather than NOCs.</li>
+            <li><strong class="navy">Official Tally Discrepancy:</strong> Preserved &amp; surfaced <code class="inline">1,044</code> event medals in <code class="inline">medals.csv</code> vs <code class="inline">1,043</code> in <code class="inline">medals_total.csv</code> (Indonesia's Badminton Bronze with <code class="inline">medal_code=NaN</code>) and labeled <code class="inline">47 is_medallist=False</code> team entries.</li>
+          </ul>
+        </div>
+
+        <div class="card accent-navy">
+          <div class="card-title">Before &rarr; After Verification <span class="pill navy">docs/data_quality_report.md</span></div>
+          <table class="editorial">
+            <thead>
+              <tr>
+                <th>Dataset Stage</th>
+                <th>Before (Raw)</th>
+                <th>After (<code class="inline">src/data_loader.py</code>)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Actual Athletes</strong><br/><span style="font-size:12px;color:var(--subtle);">exclude alternates</span></td>
+                <td><code class="inline">11,113</code> mixed rows;<br/>0.0 height/weight; 47 sports</td>
+                <td><strong class="teal">10,924</strong> athletes; <code class="inline">NaN</code> sentinels; <strong class="teal">45</strong> canonical sports; <code class="inline">CAF</code> fixed</td>
+              </tr>
+              <tr>
+                <td><strong>Schedules</strong><br/><span style="font-size:12px;color:var(--subtle);">venues &amp; ceremonies</span></td>
+                <td><code class="inline">3,895</code> rows; 8 Sailing dups; 17 unmapped sub-venues</td>
+                <td><strong class="teal">3,887</strong> unique sessions; <strong class="teal">35 / 35</strong> venues geocoded cleanly</td>
+              </tr>
+              <tr>
+                <td><strong>Prelim Schedules</strong><br/><span style="font-size:12px;color:var(--subtle);">sport normalization</span></td>
+                <td><code class="inline">2,298</code> rows; 77 padded + 72 alias mismatches</td>
+                <td><strong class="teal">2,006</strong> unique rows; <strong class="teal">0</strong> whitespace &amp; alias mismatches</td>
+              </tr>
+              <tr class="winner">
+                <td><strong>ML Delegation Table</strong><br/><span style="font-size:12px;color:var(--subtle);">NOC &times; Sport</span></td>
+                <td><code class="inline">2,062</code> noisy pairs if uncleaned</td>
+                <td><strong>2,059</strong> clean pairs (<strong>0.00%</strong> missing; 1,044/1,044 medals)</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="callout gold" style="margin-top: 16px;">
+            <strong>Preserved Real Extremes:</strong> Youngest athlete <em>ZHENG Haohao</em> (<code class="inline">12.0 yrs</code>, CHN), oldest <em>JIMENEZ COBO</em> (<code class="inline">65.2 yrs</code>, ESP), tallest <em>WEMBANYAMA Victor</em> (<code class="inline">222 cm</code>, FRA) — intentionally kept, never clipped as outliers.
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>Data Quality &amp; Deterministic Cleaning Pipeline</span>
+        <span>03 / 11</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: CANDIDATE FRAMING & ANTI-LEAKAGE BOUNDARY -->
+    <section class="slide" data-note="Speaker 1 (~0:55): Why did we model NOC × Sport delegations instead of individual athletes or match outcomes? Because 71.3% of athlete medallists win inside 281 team squads — random splits leak teammates across folds — and team rows with current=False have 0% medals (pure administrative leakage). Candidate 4 gives 2,059 zero-missingness rows covering all 206 NOCs, 45 sports, and 1,044 medals.">
+      <div class="slide-top">
+        <span class="kicker"><span class="kicker-dot"></span> 03 · Problem Formulation &amp; Anti-Leakage Design</span>
+        <span class="slide-badge">Milestone 3A Feasibility Gate</span>
+      </div>
+      <h2>Why We Chose <span style="color:var(--teal);">NOC &times; Sport</span> Over Four Flawed Alternatives</h2>
+      <p class="lead">
+        We empirically audited five candidate ML formulations before writing modeling code to eliminate teammate clustering and target leakage.
+      </p>
+
+      <div class="card accent-navy" style="padding: 18px 22px; margin-bottom: 18px;">
+        <table class="editorial">
+          <thead>
+            <tr>
+              <th>Candidate Formulation</th>
+              <th class="num">Rows (N)</th>
+              <th>Coverage</th>
+              <th>Critical Methodological Flaw / Empirical Evidence</th>
+              <th>Verdict</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. Athlete-Level</strong></td>
+              <td class="num">10,924</td>
+              <td>100% athletes</td>
+              <td><strong>71.3%</strong> of medallists win in <strong>281</strong> shared team/pair squads + 54–97% MNAR bio bias</td>
+              <td><span class="pill gold">Secondary Only</span></td>
+            </tr>
+            <tr>
+              <td><strong>2. Team-Level</strong> (<code class="inline">teams.csv</code>)</td>
+              <td class="num">1,698</td>
+              <td>28 / 45 sports</td>
+              <td>Administrative leakage: <code class="inline">current=False</code> (<code class="inline">356</code>) &amp; <code class="inline">events=NaN</code> (<code class="inline">321</code>) = <strong>0.0% medals</strong></td>
+              <td><span class="pill error">Rejected</span></td>
+            </tr>
+            <tr>
+              <td><strong>3A. Match W/L</strong> (<code class="inline">results/*.csv</code>)</td>
+              <td class="num">2,935 pairs</td>
+              <td>21 / 45 sports</td>
+              <td>Symmetric 50/50 split with <strong>zero pre-match seeds, rankings, or Elo</strong> features</td>
+              <td><span class="pill error">Infeasible</span></td>
+            </tr>
+            <tr>
+              <td><strong>3B. Stage Advancement</strong></td>
+              <td class="num">4,876</td>
+              <td>284 / 329 events</td>
+              <td>Mid-tournament data (not pre-Games) + 16+ incompatible units &rarr; <strong>Tab 4 only</strong></td>
+              <td><span class="pill error">Quarantined</span></td>
+            </tr>
+            <tr class="winner">
+              <td><strong>4. NOC &times; Sport Delegation</strong></td>
+              <td class="num">2,059</td>
+              <td><strong>206 NOCs · 45 sports · 1,044 medals</strong></td>
+              <td><strong>490</strong> positives (<strong>23.80%</strong>), <strong>0</strong> alternate-only rows, clean <code class="inline">GroupKFold(country_code)</code></td>
+              <td><span class="pill success">Primary ML Task</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid-2">
+        <div class="card accent-teal">
+          <div class="card-title">10 Strictly Pre-Games Features (0.00% Missing) <span class="pill teal">Safe Schema</span></div>
+          <ul class="clean compact">
+            <li><strong class="navy">Sport &amp; Macro Context (4):</strong> <code class="inline">discipline</code> (45 sports), <code class="inline">continent</code> (6 + Unmapped), <code class="inline">is_host</code> (<code class="inline">FRA=1</code>), <code class="inline">sport_n_events</code> (medal pool from <code class="inline">events.csv</code>).</li>
+            <li><strong class="navy">Delegation Structure (6):</strong> <code class="inline">n_athletes</code>, <code class="inline">noc_total_athletes</code>, <code class="inline">noc_n_sports</code> (<code class="inline">log1p</code> + scaled in Linear pipeline), <code class="inline">pct_female</code>, <code class="inline">mean_age</code>, <code class="inline">std_age</code>.</li>
+            <li><strong class="navy">Ablation Only:</strong> <code class="inline">n_unique_events_entered</code> held out as an ablation (<code class="inline">+0.0176</code> PR-AUC) because 12 Triathlon relay medallists lack relay entries in <code class="inline">athletes.events</code>.</li>
+          </ul>
+        </div>
+        <div class="card accent-error">
+          <div class="card-title">Explicit Exclusions &amp; Honest Scope <span class="pill error">Zero Leakage</span></div>
+          <ul class="clean compact">
+            <li><strong class="navy">No Country Memorization:</strong> Raw <code class="inline">country_code</code> is strictly dropped from <code class="inline">X</code> so models generalize to completely unseen countries across CV folds.</li>
+            <li><strong class="navy">No Post-Outcome Fields:</strong> <code class="inline">results/*.csv</code> ranks/times/WLT, <code class="inline">medals*</code>, and <code class="inline">current</code> flags are banned via automated <code class="inline">pytest</code> leakage assertions.</li>
+            <li><strong class="navy">Scope Honesty:</strong> Paris 2024 is a single Olympic edition — models capture <em>cross-sectional structural signals</em>, not LA 2028 forecasts.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>Problem Framing &amp; Feature Leakage Guards</span>
+        <span>04 / 11</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: VALIDATION & MODEL BENCHMARK -->
+    <section class="slide" data-note="Speaker 2 (~1:00): Switching to modeling and validation. Every model is evaluated with zero country overlap: 80% dev NOCs (167 countries) with 5-fold StratifiedGroupKFold, and a locked 20% holdout (39 unseen countries, 403 rows), plus an unseen-sport stress test. Logistic Regression was selected for classification on primary CV PR-AUC (0.6499), while HGB Poisson won medal-count regression (0.8262 CV deviance, 0.5412 holdout MAE).">
+      <div class="slide-top">
+        <span class="kicker"><span class="kicker-dot"></span> 04 · Country-Grouped Validation &amp; Model Benchmark</span>
+        <span class="slide-badge">Dual Classification + Count Regression</span>
+      </div>
+      <h2>Leak-Free Evaluation Across Unseen Countries &amp; Unseen Sports</h2>
+      <p class="lead">
+        Zero NOC overlap between training and test folds prevents country memorization; model selection uses 5-fold Dev CV PR-AUC / Poisson deviance before touching the locked holdout.
+      </p>
+
+      <!-- Split Banner -->
+      <div class="card" style="padding: 14px 20px; margin-bottom: 18px; flex-direction: row; align-items: center; justify-content: space-between; background: var(--surface-low);">
+        <div style="display:flex; align-items:center; gap:14px;">
+          <span class="pill navy">2,059 Total Rows (206 NOCs)</span>
+          <span style="color:var(--subtle); font-weight:700;">&rarr;</span>
+          <span class="pill teal">80% Dev: 1,656 rows (167 NOCs · 5-Fold Country CV)</span>
+          <span style="color:var(--subtle); font-weight:700;">+</span>
+          <span class="pill gold">20% Locked Holdout: 403 rows (39 Unseen NOCs · 23.82% pos)</span>
+        </div>
+        <span class="pill navy">+ GroupKFold(discipline) Stress Test</span>
+      </div>
+
+      <div class="grid-2">
+        <!-- Classification Card -->
+        <div class="card accent-teal">
+          <div class="card-title"><span>Task 1 · Medal Probability (<code class="inline">won_medal</code>)</span> <span class="pill teal">PR-AUC Primary</span></div>
+          <table class="editorial" style="margin-bottom: 14px;">
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th class="num">CV PR-AUC</th>
+                <th class="num">Hold PR-AUC</th>
+                <th class="num">Hold ROC</th>
+                <th class="num">Brier</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code class="inline">dummy_prior</code></td>
+                <td class="num">0.2379</td>
+                <td class="num">0.2382</td>
+                <td class="num">0.5000</td>
+                <td class="num">0.1815</td>
+              </tr>
+              <tr class="winner">
+                <td><strong>logistic_regression</strong> (thr 0.26)</td>
+                <td class="num"><strong>0.6499 &plusmn; .04</strong></td>
+                <td class="num">0.7326</td>
+                <td class="num">0.8945</td>
+                <td class="num">0.1093</td>
+              </tr>
+              <tr>
+                <td><code class="inline">hist_gradient_boosting</code> (Platt)</td>
+                <td class="num">0.6487 &plusmn; .05</td>
+                <td class="num"><strong>0.7844</strong></td>
+                <td class="num"><strong>0.9112</strong></td>
+                <td class="num"><strong>0.1024</strong></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="bar-list" style="margin-top:auto;">
+            <div style="font-family:var(--font-mono); font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em;">5-Fold CV PR-AUC &amp; Unseen-Sport Stress Test</div>
+            <div class="bar-item">
+              <span>Dummy Prior</span>
+              <div class="bar-track"><div class="bar-fill muted" style="width: 24%;"></div></div>
+              <span style="font-family:var(--font-mono); text-align:right;">0.238</span>
+            </div>
+            <div class="bar-item">
+              <span><strong>LogReg (Country CV)</strong></span>
+              <div class="bar-track"><div class="bar-fill" style="width: 65%;"></div></div>
+              <span style="font-family:var(--font-mono); text-align:right;"><strong>0.650</strong></span>
+            </div>
+            <div class="bar-item">
+              <span>Cal. HGB (Country CV)</span>
+              <div class="bar-track"><div class="bar-fill navy" style="width: 64.9%;"></div></div>
+              <span style="font-family:var(--font-mono); text-align:right;">0.649</span>
+            </div>
+            <div class="bar-item">
+              <span>HGB (Unseen Sport)</span>
+              <div class="bar-track"><div class="bar-fill gold" style="width: 64.9%;"></div></div>
+              <span style="font-family:var(--font-mono); text-align:right;">0.649</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Regression Card -->
+        <div class="card accent-gold">
+          <div class="card-title"><span>Task 2 · Expected Medal Count (<code class="inline">total_medals</code>)</span> <span class="pill gold">Poisson Deviance</span></div>
+          <table class="editorial" style="margin-bottom: 14px;">
+            <thead>
+              <tr>
+                <th>Regressor</th>
+                <th class="num">CV Deviance</th>
+                <th class="num">Hold Dev.</th>
+                <th class="num">Hold MAE</th>
+                <th class="num">Spearman &rho;</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code class="inline">dummy_mean</code></td>
+                <td class="num">1.6707</td>
+                <td class="num">2.6867</td>
+                <td class="num">0.8779</td>
+                <td class="num">0.0000</td>
+              </tr>
+              <tr>
+                <td><code class="inline">poisson_regressor</code></td>
+                <td class="num">1.1999</td>
+                <td class="num">1.5957</td>
+                <td class="num">0.7137</td>
+                <td class="num">0.5866</td>
+              </tr>
+              <tr>
+                <td><code class="inline">hurdle_poisson</code></td>
+                <td class="num">0.8292</td>
+                <td class="num">0.9221</td>
+                <td class="num">0.5558</td>
+                <td class="num">0.6062</td>
+              </tr>
+              <tr class="winner">
+                <td><strong>hgb_poisson</strong> (Selected)</td>
+                <td class="num"><strong>0.8262</strong></td>
+                <td class="num"><strong>0.8976</strong></td>
+                <td class="num"><strong>0.5412</strong></td>
+                <td class="num"><strong>0.6305</strong></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="callout navy" style="margin-top: auto;">
+            <strong>Key Insight:</strong> On zero-medal delegations, <code class="inline">hgb_poisson</code> cuts Holdout MAE to <strong>0.1834</strong> (vs <code class="inline">0.4777</code> baseline) because tree splits capture non-linear sport caps (e.g., 12 athletes in Basketball = 1 medal ceiling vs 12 in Swimming = 30+ medal events).
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>Model Selection by CV Metric — Zero Holdout Peeking</span>
+        <span>05 / 11</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: UNCERTAINTY, TREESHAP & SUBGROUP SLICES -->
+    <section class="slide" data-note="Speaker 2 (~1:00): Going beyond point estimates: every prediction pairs a 5-fold epistemic probability range with an 80% Mondrian split-conformal prediction interval calibrated across low, mid, and high magnitude bins — achieving 81.64% empirical coverage on the locked holdout. We also surface collinearity via grouped permutation and honestly report where the model weakens: 1–2 event bracket sports drop to 0.4163 PR-AUC.">
+      <div class="slide-top">
+        <span class="kicker"><span class="kicker-dot"></span> 05 · Uncertainty, Explainability &amp; Subgroup Error Audit</span>
+        <span class="slide-badge">docs/MODEL_CARD.md</span>
+      </div>
+      <h2>Honest Intervals, Collinearity-Aware SHAP &amp; Failure Modes</h2>
+      <p class="lead">
+        Instead of showing bare probabilities, we quantify prediction uncertainty, explain collinear size signals, and audit where performance degrades.
+      </p>
+
+      <div class="grid-3">
+        <!-- Card 1: Conformal & Epistemic -->
+        <div class="card accent-teal">
+          <div class="card-title">1. Conformal Uncertainty <span class="pill teal">80% Target</span></div>
+          <ul class="clean compact" style="margin-bottom: 14px;">
+            <li><strong class="navy">Cross-Fold Epistemic Range:</strong> Min&ndash;max <code class="inline">[prob_low, prob_high]</code> across all 5 NOC folds shows model stability on unseen countries.</li>
+            <li><strong class="navy">Mondrian Split-Conformal Intervals:</strong> Stratified OOF <code class="inline">|y - y&#770;|</code> quantiles across 3 count bins (<code class="inline">low=0.157</code>, <code class="inline">mid=0.742</code>, <code class="inline">high=2.666</code>).</li>
+          </ul>
+          <div style="background: var(--teal-tint); border-radius: 10px; padding: 16px; margin-top: auto; border: 1px solid #B6E0DB;">
+            <div style="font-family:var(--font-mono); font-size:12px; color:var(--teal); font-weight:700; text-transform:uppercase;">Locked Holdout Coverage (n = 403)</div>
+            <div style="font-family:var(--font-mono); font-size:36px; font-weight:700; color:var(--navy); margin:4px 0;">81.64%</div>
+            <div style="font-size:13.5px; color:var(--muted);">Mean interval width: <strong>1.0269 medals</strong> (vs 76.18% dummy baseline)</div>
+          </div>
+        </div>
+
+        <!-- Card 2: Explainability & Collinearity -->
+        <div class="card accent-navy">
+          <div class="card-title">2. TreeSHAP &amp; Block Permutation <span class="pill navy">n = 403</span></div>
+          <div class="bar-list" style="margin-bottom: 14px;">
+            <div style="font-family:var(--font-mono); font-size:11.5px; color:var(--subtle); text-transform:uppercase;">Holdout Mean |SHAP| Top Drivers</div>
+            <div class="bar-item" style="grid-template-columns: 140px 1fr 56px;">
+              <span>n_athletes</span>
+              <div class="bar-track"><div class="bar-fill navy" style="width: 97%;"></div></div>
+              <span style="font-family:var(--font-mono); text-align:right;">0.970</span>
+            </div>
+            <div class="bar-item" style="grid-template-columns: 140px 1fr 56px;">
+              <span>std_age</span>
+              <div class="bar-track"><div class="bar-fill navy" style="width: 53%;"></div></div>
+              <span style="font-family:var(--font-mono); text-align:right;">0.533</span>
+            </div>
+            <div class="bar-item" style="grid-template-columns: 140px 1fr 56px;">
+              <span>noc_total_ath</span>
+              <div class="bar-track"><div class="bar-fill" style="width: 28%;"></div></div>
+              <span style="font-family:var(--font-mono); text-align:right;">0.280</span>
+            </div>
+            <div class="bar-item" style="grid-template-columns: 140px 1fr 56px;">
+              <span>sport_n_events</span>
+              <div class="bar-track"><div class="bar-fill" style="width: 23%;"></div></div>
+              <span style="font-family:var(--font-mono); text-align:right;">0.226</span>
+            </div>
+            <div class="bar-item" style="grid-template-columns: 140px 1fr 56px;">
+              <span>discipline / cont.</span>
+              <div class="bar-track"><div class="bar-fill gold" style="width: 22%;"></div></div>
+              <span style="font-family:var(--font-mono); text-align:right;">0.217</span>
+            </div>
+          </div>
+          <div class="callout navy" style="font-size:14px; padding:12px 14px;">
+            <strong>Collinearity Guard (<code class="inline">r=0.923</code>):</strong> Joint block permutation of delegation-size features drops Holdout PR-AUC by <strong>0.4483</strong> &mdash; never interpreted causally.
+          </div>
+        </div>
+
+        <!-- Card 3: Subgroup Slices -->
+        <div class="card accent-gold">
+          <div class="card-title">3. OOF Subgroup Slices <span class="pill gold">2,059 Rows</span></div>
+          <div class="bar-list" style="margin-bottom: 14px;">
+            <div style="font-family:var(--font-mono); font-size:11.5px; color:var(--subtle); text-transform:uppercase;">PR-AUC by Sport Medal-Pool Size</div>
+            <div class="bar-item" style="grid-template-columns: 145px 1fr 56px;">
+              <span><strong>Large (&gt;10)</strong></span>
+              <div class="bar-track"><div class="bar-fill" style="width: 76%;"></div></div>
+              <span style="font-family:var(--font-mono); text-align:right;"><strong>0.763</strong></span>
+            </div>
+            <div class="bar-item" style="grid-template-columns: 145px 1fr 56px;">
+              <span>Medium (3&ndash;10)</span>
+              <div class="bar-track"><div class="bar-fill navy" style="width: 64%;"></div></div>
+              <span style="font-family:var(--font-mono); text-align:right;">0.637</span>
+            </div>
+            <div class="bar-item" style="grid-template-columns: 145px 1fr 56px;">
+              <span>Small (1&ndash;2)</span>
+              <div class="bar-track"><div class="bar-fill warn" style="width: 42%;"></div></div>
+              <span style="font-family:var(--font-mono); text-align:right;">0.416</span>
+            </div>
+            <div style="font-family:var(--font-mono); font-size:11.5px; color:var(--subtle); text-transform:uppercase; margin-top:6px;">PR-AUC by Region</div>
+            <div class="bar-item" style="grid-template-columns: 145px 1fr 56px;">
+              <span>Oceania / N.Am</span>
+              <div class="bar-track"><div class="bar-fill" style="width: 73%;"></div></div>
+              <span style="font-family:var(--font-mono); text-align:right;">0.74 / .71</span>
+            </div>
+            <div class="bar-item" style="grid-template-columns: 145px 1fr 56px;">
+              <span>Africa / Unmapped</span>
+              <div class="bar-track"><div class="bar-fill warn" style="width: 39%;"></div></div>
+              <span style="font-family:var(--font-mono); text-align:right;">0.49 / .29</span>
+            </div>
+          </div>
+          <div class="callout gold" style="font-size:14px; padding:12px 14px;">
+            <strong>Where it weakens:</strong> 1&ndash;2 event bracket tournaments &amp; small <code class="inline">AIN/EOR</code> rosters are governed by single-elimination draws, not delegation headcount.
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>Uncertainty Quantification, SHAP &amp; Fairness Slice Audits</span>
+        <span>06 / 11</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: OOF RESIDUALS & SPORTS DNA -->
+    <section class="slide" data-note="Speaker 1 (~0:45 — transitions into Demo 1): Looking at out-of-fold regression residuals across all 206 NOCs turned model error analysis into an Olympic insight engine. USA, China, Great Britain, and Kenya dramatically outperform headcount expectations through elite star conversion, while host nation France appears negative (-21.54) precisely because host universality entries place large squads in non-medal disciplines.">
+      <div class="slide-top">
+        <span class="kicker"><span class="kicker-dot"></span> 06 · Turning Model Residuals Into Domain Discovery</span>
+        <span class="slide-badge">All 206 NOCs · OOF Surprise Index</span>
+      </div>
+      <h2>Who Beat the Delegation Model? Over- &amp; Under-Performers</h2>
+      <p class="lead">
+        Comparing <strong>Actual Medals</strong> vs. <strong>OOF Expected Medals</strong> (<code class="inline">hgb_poisson</code>) exposes the model's exact inductive bias across 206 nations.
+      </p>
+
+      <div class="grid-2">
+        <div class="card accent-teal">
+          <div class="card-title">Top Outperformers (Actual &gt; Expected) <span class="pill success">Conversion Efficiency</span></div>
+          <svg viewBox="0 0 640 310" width="100%" height="310" aria-label="Overperformers Residual Chart">
+            <rect x="0" y="0" width="640" height="310" fill="#FFFFFF" />
+            <!-- USA -->
+            <text x="12" y="42" font-family="Spline Sans Mono, monospace" font-size="14" font-weight="700" fill="#001432">USA (126 vs 60.95)</text>
+            <rect x="200" y="23" width="320" height="26" rx="6" fill="#006A63" />
+            <text x="530" y="42" font-family="Spline Sans Mono, monospace" font-size="15" font-weight="700" fill="#006A63">+65.05</text>
+            <text x="200" y="65" font-family="Commissioner, sans-serif" font-size="12.5" fill="#44474E">Athletics (+29.03) &amp; Swimming (+22.55) star concentration</text>
+
+            <!-- CHN -->
+            <text x="12" y="114" font-family="Spline Sans Mono, monospace" font-size="14" font-weight="700" fill="#001432">CHN (91 vs 50.32)</text>
+            <rect x="200" y="95" width="200" height="26" rx="6" fill="#006A63" opacity="0.88" />
+            <text x="412" y="114" font-family="Spline Sans Mono, monospace" font-size="15" font-weight="700" fill="#006A63">+40.68</text>
+            <text x="200" y="137" font-family="Commissioner, sans-serif" font-size="12.5" fill="#44474E">Diving (+8.44), Swimming (+8.27), Shooting (+7.07)</text>
+
+            <!-- GBR -->
+            <text x="12" y="186" font-family="Spline Sans Mono, monospace" font-size="14" font-weight="700" fill="#001432">GBR (65 vs 34.02)</text>
+            <rect x="200" y="167" width="152" height="26" rx="6" fill="#13294B" opacity="0.85" />
+            <text x="364" y="186" font-family="Spline Sans Mono, monospace" font-size="15" font-weight="700" fill="#13294B">+30.98</text>
+            <text x="200" y="209" font-family="Commissioner, sans-serif" font-size="12.5" fill="#44474E">High podium conversion across Cycling, Rowing, Swimming</text>
+
+            <!-- KEN -->
+            <text x="12" y="258" font-family="Spline Sans Mono, monospace" font-size="14" font-weight="700" fill="#001432">KEN (11 vs 2.62)</text>
+            <rect x="200" y="239" width="44" height="26" rx="6" fill="#B58516" />
+            <text x="256" y="258" font-family="Spline Sans Mono, monospace" font-size="15" font-weight="700" fill="#946A0A">+8.38</text>
+            <text x="200" y="281" font-family="Commissioner, sans-serif" font-size="12.5" fill="#44474E">Hyper-specialization: 11/11 medals in Athletics (+8.89)</text>
+          </svg>
+          <div class="callout" style="font-size:14.5px;">
+            <strong>Why positive?</strong> Headcount caps mask world-champion depth — 1 star swimming or distance-running squad wins multiple golds.
+          </div>
+        </div>
+
+        <div class="card accent-gold">
+          <div class="card-title">Scale vs. Reality (Actual &lt; Expected) <span class="pill gold">Host &amp; Breadth Bias</span></div>
+          <svg viewBox="0 0 640 310" width="100%" height="310" aria-label="Underperformers Residual Chart">
+            <rect x="0" y="0" width="640" height="310" fill="#FFFFFF" />
+            <!-- FRA -->
+            <text x="12" y="42" font-family="Spline Sans Mono, monospace" font-size="14" font-weight="700" fill="#001432">FRA (64 vs 85.54)</text>
+            <rect x="200" y="23" width="260" height="26" rx="6" fill="#9B5A2E" />
+            <text x="472" y="42" font-family="Spline Sans Mono, monospace" font-size="15" font-weight="700" fill="#9B5A2E">-21.54</text>
+            <text x="200" y="65" font-family="Commissioner, sans-serif" font-size="12.5" fill="#44474E">Host universality places squads in all 45 sports (Athletics -8.76)</text>
+
+            <!-- ESP -->
+            <text x="12" y="114" font-family="Spline Sans Mono, monospace" font-size="14" font-weight="700" fill="#001432">ESP (vs expected)</text>
+            <rect x="200" y="95" width="208" height="26" rx="6" fill="#9B5A2E" opacity="0.82" />
+            <text x="420" y="114" font-family="Spline Sans Mono, monospace" font-size="15" font-weight="700" fill="#9B5A2E">-17.26</text>
+            <text x="200" y="137" font-family="Commissioner, sans-serif" font-size="12.5" fill="#44474E">Large team-sport participation with fewer podium finishes</text>
+
+            <!-- POL / JPN -->
+            <text x="12" y="186" font-family="Spline Sans Mono, monospace" font-size="14" font-weight="700" fill="#001432">POL / JPN</text>
+            <rect x="200" y="167" width="172" height="26" rx="6" fill="#5B6573" />
+            <text x="384" y="186" font-family="Spline Sans Mono, monospace" font-size="15" font-weight="700" fill="#5B6573">-14.34 / -12.84</text>
+            <text x="200" y="209" font-family="Commissioner, sans-serif" font-size="12.5" fill="#44474E">Broad European/Asian multi-sport delegations vs OOF expectation</text>
+
+            <!-- EGY -->
+            <text x="12" y="258" font-family="Spline Sans Mono, monospace" font-size="14" font-weight="700" fill="#001432">EGY (3 vs 14.11)</text>
+            <rect x="200" y="239" width="134" height="26" rx="6" fill="#BA1A1A" opacity="0.82" />
+            <text x="346" y="258" font-family="Spline Sans Mono, monospace" font-size="15" font-weight="700" fill="#BA1A1A">-11.11</text>
+            <text x="200" y="281" font-family="Commissioner, sans-serif" font-size="12.5" fill="#44474E">High continental quota breadth across non-podium disciplines</text>
+          </svg>
+          <div class="callout gold" style="font-size:14.5px;">
+            <strong>Feature Inspired by Residuals:</strong> We built the <strong>Head-to-Head NOC "Sports DNA" &amp; Conformal Surprise</strong> tab directly on top of these OOF scores!
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>OOF Residual Analysis &rarr; Product Differentiation</span>
+        <span>07 / 11</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: LIVE DEMO PART 1 (ANALYTICS + SPORTS DNA) -->
+    <section class="slide" data-note="LIVE DEMO PART 1 (~1:20): Pause slides and switch to http://127.0.0.1:7860/. Show Global Filters updating Overview KPIs, scroll Global Analysis (202 SVG flags + world choropleth) down to Head-to-Head NOC 'Sports DNA' comparing FRA vs KEN, then quickly inspect Athletes profile card & Competition -> Path to the Podium.">
+      <div class="slide-top">
+        <span class="kicker"><span class="kicker-dot"></span> 07 · Live Product Tour (Part 1 — Descriptive Analytics)</span>
+        <span class="slide-badge demo">LIVE DEMO CUE &rarr; localhost:7860</span>
+      </div>
+      <h2>Five Interactive Tabs, 202 Offline Flags &amp; Sports DNA Radar</h2>
+      <p class="lead">
+        Custom light-editorial Gradio theme (<code class="inline">src/tabs/ui_theme.py</code>) with synchronized NOC/Sport/Medal filters and offline SVG visual assets.
+      </p>
+
+      <div class="grid-2" style="gap: 20px;">
+        <div class="shot-frame" style="height: 505px;">
+          <div class="shot-bar">
+            <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+            <span class="shot-url">Tab 2 · Global Analysis &mdash; Head-to-Head NOC "Sports DNA" Radar</span>
+          </div>
+          <img src="../screenshots/sports_dna.png" class="shot-img" alt="Sports DNA Comparator" />
+          <div style="padding: 10px 6px 2px 6px; display:flex; flex-wrap:wrap; gap:8px;">
+            <span class="pill teal">5-Axis Delegation Fingerprint</span>
+            <span class="pill gold">206-NOC Conformal Surprise Table</span>
+            <span class="pill navy">202 ISO-3 SVG Flags + Neutral AIN/EOR/KOS</span>
+          </div>
+        </div>
+
+        <div class="shot-frame" style="height: 505px;">
+          <div class="shot-bar">
+            <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+            <span class="shot-url">Tab 4 · Competition &mdash; Venue Map &amp; Path to the Podium (results/*.csv)</span>
+          </div>
+          <img src="../screenshots/athletes_competition.png" class="shot-img" alt="Competition Path to Podium" />
+          <div style="padding: 10px 6px 2px 6px; display:flex; flex-wrap:wrap; gap:8px;">
+            <span class="pill navy">35 / 35 Verified Paris / France / Tahiti Venues</span>
+            <span class="pill teal">45 Sport Stage-Depth Funnels</span>
+            <span class="pill gold">45 Sport Stroke SVG Icons</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout navy" style="margin-top: 16px; display:flex; justify-content:space-between; align-items:center;">
+        <span><strong>Demo Flow (75s):</strong> Filter Gold Medals &rarr; Global Map &amp; 202 Flags &rarr; Compare <strong>FRA vs KEN</strong> in Sports DNA &rarr; Athlete Profile Card &rarr; Path to the Podium.</span>
+        <span class="pill teal">http://127.0.0.1:7860/</span>
+      </div>
+
+      <div class="slide-footer">
+        <span>Live Analytics Dashboard &amp; Bespoke Visual Assets</span>
+        <span>08 / 11</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: LIVE DEMO PART 2 (AI PREDICTION TAB) -->
+    <section class="slide" data-note="LIVE DEMO PART 2 (~1:00): Switch back to Tab 5 (AI Prediction) in Gradio. Load USA × Swimming (remember: country_code is strictly excluded from model inputs!), run inference, highlight P(>=1 Medal) + 5-fold range + 80% Conformal interval + SHAP/log-odds bars, then increase/decrease n_athletes to demonstrate the sensitivity curve & counterfactual response.">
+      <div class="slide-top">
+        <span class="kicker"><span class="kicker-dot"></span> 08 · Live Product Tour (Part 2 — AI Prediction Studio)</span>
+        <span class="slide-badge demo">LIVE DEMO CUE &rarr; AI Prediction Tab</span>
+      </div>
+      <h2>Interactive Counterfactuals, Uncertainty &amp; Local Explanations</h2>
+      <p class="lead">
+        Pre-Games preset loader (<code class="inline">country_code</code> dropped from estimator inputs) + live sensitivity exploration + Model Card diagnostics inside one tab.
+      </p>
+
+      <div class="grid-wide-right" style="align-items: stretch;">
+        <div style="display:flex; flex-direction:column; gap:14px;">
+          <div class="card accent-teal" style="padding:18px 20px;">
+            <div class="card-title" style="font-size:17px;">1. Zero-Leakage Inputs <span class="pill teal">10 Features</span></div>
+            <p style="font-size:14.5px; color:var(--muted); line-height:1.4;">Load any real <code class="inline">NOC &times; Sport</code> preset or build hypothetical rosters. Out-of-range inputs raise clean validation banners.</p>
+          </div>
+          <div class="card accent-navy" style="padding:18px 20px;">
+            <div class="card-title" style="font-size:17px;">2. Paired Point + Uncertainty <span class="pill navy">Dual Head</span></div>
+            <p style="font-size:14.5px; color:var(--muted); line-height:1.4;">Outputs <strong>Calibrated <code class="inline">P(&ge;1 Medal)</code></strong> + 5-fold epistemic spread AND <strong>Expected Medals</strong> + 80% Mondrian conformal band.</p>
+          </div>
+          <div class="card accent-gold" style="padding:18px 20px;">
+            <div class="card-title" style="font-size:17px;">3. Live Sensitivity &amp; Diagnostics <span class="pill gold">SHAP + Slices</span></div>
+            <p style="font-size:14.5px; color:var(--muted); line-height:1.4;">Plots counterfactual response across <code class="inline">n_athletes</code>, local Log-Odds / TreeSHAP factors, plus embedded OOF slices &amp; residuals.</p>
+          </div>
+          <div class="callout" style="font-size:14px;">
+            <strong>Demo Cue:</strong> Preset <code class="inline">USA &times; Swimming</code> &rarr; Predict &rarr; Vary <code class="inline">n_athletes</code> (<code class="inline">2 &rarr; 25</code>) &rarr; Expand Diagnostics Accordion.
+          </div>
+        </div>
+
+        <div class="shot-frame" style="height: 550px;">
+          <div class="shot-bar">
+            <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+            <span class="shot-url">Tab 5 · AI Prediction &mdash; Conformal Bands, Local SHAP &amp; Sensitivity Curve</span>
+          </div>
+          <img src="../screenshots/ml_wandb.png" class="shot-img" alt="AI Prediction Tab Screenshot" />
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>Live Inference Engine &amp; Model Transparency UI</span>
+        <span>09 / 11</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 10: MLOPS, W&B & ENGINEERING PROOF -->
+    <section class="slide" data-note="Speaker 2 (~0:45 — Live Demo Part 3): Finally, reproducibility and engineering proof. Every training run, 12-trial bounded sweep, dataset snapshot, and model artifact is tracked in Weights & Biases (with automatic offline fallback). In GitHub, we maintain MODEL_CARD.md, ASSET_ATTRIBUTION.md, GitHub Actions CI, and 38 passing pytest tests.">
+      <div class="slide-top">
+        <span class="kicker"><span class="kicker-dot"></span> 09 · MLOps, Testing &amp; Engineering Quality</span>
+        <span class="slide-badge demo">LIVE DEMO CUE &rarr; W&amp;B + pytest -v</span>
+      </div>
+      <h2>Reproducible W&amp;B Lineage, Formal Model Card &amp; 38 CI Tests</h2>
+      <p class="lead">
+        Built like production ML software: versioned artifacts, bounded hyperparameter sweeps, fail-safe inference logging, and automated CI validation.
+      </p>
+
+      <div class="grid-2">
+        <div class="card accent-teal">
+          <div class="card-title"><span>Weights &amp; Biases MLOps (<code class="inline">paris2024-olympics-ml</code>)</span> <span class="pill teal">Lineage</span></div>
+          <ul class="clean">
+            <li><strong class="navy">Versioned Dataset &amp; Model Registry:</strong> Logs <code class="inline">paris2024-noc-sport-dataset</code> (<code class="inline">.parquet</code>), <code class="inline">paris2024-noc-sport-model</code> (classifier), and <code class="inline">paris2024-noc-sport-regressor</code> (<code class="inline">hgb_poisson</code>).</li>
+            <li><strong class="navy">Per-Family Bounded Sweeps (<code class="inline">src/ml/sweep.py</code>):</strong> Optimizes Dev 5-fold <code class="inline">cv_pr_auc</code> cleanly without ever touching the 39-NOC locked holdout split.</li>
+            <li><strong class="navy">Calibration &amp; Diagnostic Plots:</strong> Fold mean&plusmn;SD metrics, reliability curves, confusion matrices, TreeSHAP &amp; permutation importance tables.</li>
+            <li><strong class="navy">Fail-Safe Inference Logger (<code class="inline">wandb_logger.py</code>):</strong> Captures feature inputs, probability, interval, latency, and falls back gracefully to local JSONL when offline.</li>
+          </ul>
+        </div>
+
+        <div class="card accent-navy">
+          <div class="card-title">Software Engineering &amp; Automated QA <span class="pill success">38 / 38 Passed</span></div>
+          <ul class="clean" style="margin-bottom: 16px;">
+            <li><strong class="navy">GitHub Actions CI (<code class="inline">.github/workflows/ci.yml</code>):</strong> Runs <code class="inline">compileall</code> syntax checks, offline leakage/conformal guards (<code class="inline">test_ci_offline_guards_and_conformal_math</code>), and full Kaggle-backed <code class="inline">pytest -v</code>.</li>
+            <li><strong class="navy">Three Test Suites (38 Tests):</strong> <code class="inline">test_smoke.py</code> (loaders, filters, flags/icons), <code class="inline">test_milestone2.py</code> (maps, <code class="inline">results/</code>, Sports DNA), <code class="inline">test_ml_pipeline.py</code> (split isolation, conformal math, inference schema).</li>
+            <li><strong class="navy">Governance Docs:</strong> Dedicated <code class="inline">MODEL_CARD.md</code>, <code class="inline">ASSET_ATTRIBUTION.md</code>, and verified <code class="inline">decisions.md</code>.</li>
+          </ul>
+
+          <div style="background: #0B1B36; color: #E2E8F0; border-radius: 10px; padding: 14px 18px; font-family: var(--font-mono); font-size: 13px; line-height: 1.55; margin-top: auto;">
+            <div style="color:#6CE5D8;">$ python -m compileall -q app.py src tests scripts</div>
+            <div style="color:#6CE5D8;">$ pytest -v</div>
+            <div style="color:#86EFAC; font-weight:700; margin-top:4px;">================= 38 passed in 138.02s (0 failures) =================</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>MLOps Tracking, Testing &amp; Continuous Integration</span>
+        <span>10 / 11</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 11: CONCLUSION & REPOSITORY -->
+    <section class="slide dark" data-note="Speaker 2 (~0:30): To conclude: our project bridges careful Olympic data engineering with honest, uncertainty-aware machine learning inside a real interactive product — backed by 38 tests and transparent limitations. Thank you for watching, and feel free to explore the full code on GitHub!">
+      <div class="hero-glow"></div>
+      <div class="slide-top">
+        <span class="kicker"><span class="kicker-dot"></span> 10 · Key Takeaways, Limitations &amp; Open Repository</span>
+        <span class="slide-badge">Thank You · Q&amp;A</span>
+      </div>
+
+      <h2 style="font-size: 46px; margin-bottom: 12px;">Engineering Rigor Meets Interactive Olympic Storytelling</h2>
+      <p class="lead">
+        Verified end-to-end across data audit, leak-free grouped validation, uncertainty intervals, W&amp;B MLOps, and live user exploration.
+      </p>
+
+      <div class="grid-2" style="margin-bottom: 24px;">
+        <div class="card" style="background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.16); color: #FFFFFF;">
+          <div class="card-title" style="color: #6CE5D8;">What Sets This Work Apart <span class="pill teal">Delivered</span></div>
+          <ul class="clean" style="--text:#E2E8F0;">
+            <li style="color:#E2E8F0;"><strong>Audit-First Integrity:</strong> Preserved raw CSVs, exposed MNAR zero sentinels &amp; the <code class="inline" style="background:rgba(255,255,255,0.12); color:#FFF; border-color:rgba(255,255,255,0.2);">INA</code> tally nuance, and quarantined <code class="inline" style="background:rgba(255,255,255,0.12); color:#FFF; border-color:rgba(255,255,255,0.2);">results/*.csv</code> to Tab 4.</li>
+            <li style="color:#E2E8F0;"><strong>Honest Uncertainty &amp; Discovery:</strong> 80% Mondrian conformal intervals (<code class="inline" style="background:rgba(255,255,255,0.12); color:#FFF; border-color:rgba(255,255,255,0.2);">81.64%</code> holdout coverage) + 206-NOC Sports DNA Surprise comparator.</li>
+            <li style="color:#E2E8F0;"><strong>Production Polish:</strong> Live 5-tab Gradio app, 202 SVG flags, W&amp;B registry + sweeps, CI workflow &amp; <strong style="color:#86EFAC;">38 / 38 passing pytest</strong> checks.</li>
+          </ul>
+        </div>
+
+        <div class="card" style="background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.16); color: #FFFFFF;">
+          <div class="card-title" style="color: #FCD34D;">Transparent Limitations <span class="pill gold">MODEL_CARD.md</span></div>
+          <ul class="clean">
+            <li style="color:#E2E8F0;"><strong>Single Olympic Edition:</strong> Cross-sectional Paris 2024 scope — cannot measure multi-year drift or predict Los Angeles 2028.</li>
+            <li style="color:#E2E8F0;"><strong>No External Macro/Skill Priors:</strong> No world rankings, qualification marks, or national Olympic funding figures exist in the raw Kaggle schema.</li>
+            <li style="color:#E2E8F0;"><strong>Small-Pool Variance:</strong> 1&ndash;2 event bracket tournaments (<code class="inline" style="background:rgba(255,255,255,0.12); color:#FFF; border-color:rgba(255,255,255,0.2);">PR-AUC 0.4163</code>) depend heavily on draw luck beyond roster size.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div style="background: rgba(0, 106, 99, 0.25); border: 1px solid rgba(108, 229, 216, 0.4); border-radius: 12px; padding: 18px 26px; display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <div style="font-family:var(--font-mono); font-size:12px; color:#6CE5D8; text-transform:uppercase; letter-spacing:0.08em;">Public Repository · Source, Notebooks, Tests &amp; Model Card</div>
+          <div style="font-family:var(--font-mono); font-size:20px; font-weight:700; color:#FFFFFF; margin-top:4px;">https://github.com/Bouchraamd/paris2024-olympics-analytics-ml</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:15px; font-weight:700; color:#FFFFFF;">Bouchraamd &amp; Sarah Cheikh</div>
+          <div style="font-size:13px; color:#CBD5E1;">SEDS 2026 · ESI Sidi Bel Abbès</div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>Beyond the Podium · Paris 2024 Olympics Analytics &amp; ML</span>
+        <span>11 / 11</span>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<!-- Presenter Notes Drawer -->
+<div class="notes-drawer" id="notesDrawer">
+  <div class="notes-tag">Presenter Cue / Speaker Notes (Press N to Hide)</div>
+  <div id="notesText"></div>
+</div>
+
+<!-- Minimal Hover HUD -->
+<div class="hud-controls">
+  <button class="hud-btn" onclick="prevSlide()" title="Previous (Left Arrow)">&larr;</button>
+  <span id="hudCounter">01 / 11</span>
+  <button class="hud-btn" onclick="nextSlide()" title="Next (Right Arrow)">&rarr;</button>
+  <button class="hud-btn" onclick="toggleNotes()" title="Toggle Speaker Notes (N)">Notes (N)</button>
+  <button class="hud-btn" onclick="toggleFullscreen()" title="Fullscreen (F)">Fullscreen (F)</button>
+</div>
+
+<div class="progress-track">
+  <div class="progress-fill" id="progressFill"></div>
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const deck = document.getElementById('deck');
+  const hudCounter = document.getElementById('hudCounter');
+  const progressFill = document.getElementById('progressFill');
+  const notesText = document.getElementById('notesText');
+  let current = 0;
+
+  function fitDeck() {
+    const scaleX = window.innerWidth / 1600;
+    const scaleY = window.innerHeight / 900;
+    const scale = Math.min(scaleX, scaleY);
+    document.documentElement.style.setProperty('--scale', scale.toFixed(4));
+  }
+
+  function renderSlide(idx) {
+    current = Math.max(0, Math.min(slides.length - 1, idx));
+    slides.forEach((s, i) => s.classList.toggle('active', i === current));
+    const num = String(current + 1).padStart(2, '0');
+    const tot = String(slides.length).padStart(2, '0');
+    hudCounter.textContent = `${num} / ${tot}`;
+    progressFill.style.width = `${((current + 1) / slides.length) * 100}%`;
+    notesText.textContent = slides[current].dataset.note || '';
+    history.replaceState(null, '', `#slide-${current + 1}`);
+  }
+
+  function nextSlide() { renderSlide(current + 1); }
+  function prevSlide() { renderSlide(current - 1); }
+  function toggleNotes() { document.body.classList.toggle('show-notes'); }
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.();
+    } else {
+      document.exitFullscreen?.();
+    }
+  }
+
+  window.addEventListener('resize', fitDeck);
+  window.addEventListener('keydown', (e) => {
+    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); nextSlide(); }
+    else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); prevSlide(); }
+    else if (e.key === 'Home') { e.preventDefault(); renderSlide(0); }
+    else if (e.key === 'End') { e.preventDefault(); renderSlide(slides.length - 1); }
+    else if (e.key.toLowerCase() === 'n') { toggleNotes(); }
+    else if (e.key.toLowerCase() === 'f') { toggleFullscreen(); }
+  });
+
+  // Initialize from hash if present
+  fitDeck();
+  const hashMatch = window.location.hash.match(/^#slide-(\d+)$/);
+  renderSlide(hashMatch ? parseInt(hashMatch[1], 10) - 1 : 0);
+</script>
+</body>
+</html>
