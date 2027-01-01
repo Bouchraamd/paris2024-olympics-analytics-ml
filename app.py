@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+import os
 from typing import Any
 
 from dotenv import load_dotenv
@@ -19,6 +21,23 @@ from src.tabs.visual_assets import (
 
 
 load_dotenv()
+
+
+def _ensure_dataset_present() -> None:
+    """Download the Kaggle dataset on first boot (e.g. Hugging Face Spaces) when missing."""
+    raw_dir = Path(__file__).resolve().parent / "data" / "raw"
+    if (raw_dir / "athletes.csv").exists() and (raw_dir / "nocs.csv").exists():
+        return
+    has_kaggle = bool(os.getenv("KAGGLE_API_TOKEN")) or (
+        bool(os.getenv("KAGGLE_USERNAME")) and bool(os.getenv("KAGGLE_KEY"))
+    )
+    if has_kaggle:
+        from scripts.download_data import download_dataset
+
+        download_dataset(output_dir=raw_dir)
+
+
+_ensure_dataset_present()
 
 
 STITCH_CSS = """
