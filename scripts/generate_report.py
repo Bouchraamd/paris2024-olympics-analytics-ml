@@ -94,7 +94,7 @@ def _decorate_page(
     fig.text(
         0.07,
         0.030,
-        "Bouchraamd & Sarah Cheikh · ESI Sidi Bel Abbes · github.com/Bouchraamd/paris2024-olympics-analytics-ml",
+        "Bouchra Madani & Sarah Cheikh · ESI Sidi Bel Abbes · github.com/Bouchraamd/paris2024-olympics-analytics-ml",
         fontsize=7.2,
         color=MUTED,
         family="DejaVu Sans",
@@ -220,7 +220,7 @@ def _build_page_1_cover(
     )
     fig.add_artist(meta_box)
     fig.text(0.09, 0.668, "AUTHORS", fontsize=7.2, fontweight="bold", color=TEAL)
-    fig.text(0.09, 0.642, "Bouchraamd & Sarah Cheikh", fontsize=9.0, fontweight="bold", color=NAVY)
+    fig.text(0.09, 0.642, "Bouchra Madani & Sarah Cheikh", fontsize=9.0, fontweight="bold", color=NAVY)
     fig.text(0.39, 0.668, "INSTITUTION", fontsize=7.2, fontweight="bold", color=TEAL)
     fig.text(0.39, 0.642, "ESI Sidi Bel Abbes (2CS)", fontsize=9.0, color=TEXT)
     fig.text(0.64, 0.668, "REPOSITORY", fontsize=7.2, fontweight="bold", color=TEAL)

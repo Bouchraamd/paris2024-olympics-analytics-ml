@@ -193,7 +193,7 @@ wandb agent <ENTITY>/<PROJECT>/<SWEEP_ID>
 
 Verified from repository Git history:
 
-- **Bouchraamd** (`b.madani@esi-sba.dz`)
+- **Bouchra Madani** (`b.madani@esi-sba.dz`)
 - **Sarah Cheikh** (`s.cheikh@esi-sba.dz`)
 
 ## Screenshots
