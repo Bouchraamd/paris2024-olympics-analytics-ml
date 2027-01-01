@@ -791,7 +791,7 @@
             </div>
             <div class="hero-meta-item">
               <div class="hero-meta-label">Production &amp; Validation</div>
-              <div class="hero-meta-val">Gradio 5 · Plotly · scikit-learn · W&amp;B · 38 Pytest / CI</div>
+              <div class="hero-meta-val">Gradio 5 · Plotly · scikit-learn · W&amp;B · 39 Pytest / CI</div>
             </div>
           </div>
         </div>
@@ -874,7 +874,7 @@
             <ul class="clean compact">
               <li><strong>W&amp;B:</strong> Datasets, sweeps, models &amp; inference telemetry</li>
               <li><strong>Gradio 5 UI:</strong> 202 ISO-3 SVG flags, 45 sport icons</li>
-              <li><strong>CI:</strong> <code class="inline">38</code> pytest gates + <code class="inline">MODEL_CARD.md</code></li>
+              <li><strong>CI:</strong> <code class="inline">39</code> pytest gates + <code class="inline">MODEL_CARD.md</code> + PDF report</li>
             </ul>
           </div>
           <span class="pill success" style="margin-top:12px;">HF Spaces Ready</span>
@@ -1398,28 +1398,28 @@
       </div>
     </section>
 
-    <!-- SLIDE 8: LIVE DEMO PART 1 (ANALYTICS + SPORTS DNA) -->
-    <section class="slide" data-note="LIVE DEMO PART 1 (~1:20): Pause slides and switch to http://127.0.0.1:7860/. Show Global Filters updating Overview KPIs, scroll Global Analysis (202 SVG flags + world choropleth) down to Head-to-Head NOC 'Sports DNA' comparing FRA vs KEN, then quickly inspect Athletes profile card & Competition -> Path to the Podium.">
+    <!-- SLIDE 8: LIVE DEMO PART 1 (ANALYTICS + SPORTS DNA + KMEANS) -->
+    <section class="slide" data-note="LIVE DEMO PART 1 (~1:25): Pause slides and switch to http://127.0.0.1:7860/. Show Global Filters updating Overview KPIs, scroll Global Analysis (202 SVG flags + world choropleth) down to Head-to-Head NOC 'Sports DNA' comparing FRA vs KEN AND Unsupervised KMeans + 2D PCA Strategy Clusters (91.5% variance), then inspect Athletes & Competition -> Path to the Podium.">
       <div class="slide-top">
-        <span class="kicker"><span class="kicker-dot"></span> 07 · Live Product Tour (Part 1 — Descriptive Analytics)</span>
+        <span class="kicker"><span class="kicker-dot"></span> 07 · Live Product Tour (Part 1 — Analytics, Sports DNA &amp; KMeans)</span>
         <span class="slide-badge demo">LIVE DEMO CUE &rarr; localhost:7860</span>
       </div>
-      <h2>Five Interactive Tabs, 202 Offline Flags &amp; Sports DNA Radar</h2>
+      <h2>Five Tabs, 202 Flags, Sports DNA &amp; Unsupervised KMeans PCA</h2>
       <p class="lead">
-        Custom light-editorial Gradio theme (<code class="inline">src/tabs/ui_theme.py</code>) with synchronized NOC/Sport/Medal filters and offline SVG visual assets.
+        Custom light-editorial Gradio theme (<code class="inline">src/tabs/ui_theme.py</code>) with synchronized filters, offline SVGs, and pre-Games NOC strategy clustering.
       </p>
 
       <div class="grid-2" style="gap: 20px;">
         <div class="shot-frame" style="height: 505px;">
           <div class="shot-bar">
             <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
-            <span class="shot-url">Tab 2 · Global Analysis &mdash; Head-to-Head NOC "Sports DNA" Radar</span>
+            <span class="shot-url">Tab 2 · Global Analysis &mdash; Sports DNA &amp; Unsupervised KMeans + 2D PCA</span>
           </div>
           <img src="../screenshots/sports_dna.png" class="shot-img" alt="Sports DNA Comparator" />
           <div style="padding: 10px 6px 2px 6px; display:flex; flex-wrap:wrap; gap:8px;">
-            <span class="pill teal">5-Axis Delegation Fingerprint</span>
-            <span class="pill gold">206-NOC Conformal Surprise Table</span>
-            <span class="pill navy">202 ISO-3 SVG Flags + Neutral AIN/EOR/KOS</span>
+            <span class="pill teal">5-Axis Sports DNA + Surprise Index</span>
+            <span class="pill gold">KMeans (k=4, Sil 0.394) · 91.5% PCA Var</span>
+            <span class="pill navy">202 ISO-3 SVG Flags</span>
           </div>
         </div>
 
@@ -1438,7 +1438,7 @@
       </div>
 
       <div class="callout navy" style="margin-top: 16px; display:flex; justify-content:space-between; align-items:center;">
-        <span><strong>Demo Flow (75s):</strong> Filter Gold Medals &rarr; Global Map &amp; 202 Flags &rarr; Compare <strong>FRA vs KEN</strong> in Sports DNA &rarr; Athlete Profile Card &rarr; Path to the Podium.</span>
+        <span><strong>Demo Flow (80s):</strong> Filter Gold Medals &rarr; Global Map &rarr; Compare <strong>FRA vs KEN</strong> in Sports DNA + KMeans PCA Archetypes &rarr; Athletes &rarr; Path to Podium.</span>
         <span class="pill teal">http://127.0.0.1:7860/</span>
       </div>
 
@@ -1494,12 +1494,12 @@
     </section>
 
     <!-- SLIDE 10: MLOPS, W&B & ENGINEERING PROOF -->
-    <section class="slide" data-note="Speaker 2 (~0:45 — Live Demo Part 3): Finally, reproducibility and engineering proof. Every training run, 12-trial bounded sweep, dataset snapshot, and model artifact is tracked in Weights & Biases (with automatic offline fallback). In GitHub, we maintain MODEL_CARD.md, ASSET_ATTRIBUTION.md, GitHub Actions CI, and 38 passing pytest tests.">
+    <section class="slide" data-note="Speaker 2 (~0:45 — Live Demo Part 3): Finally, reproducibility and engineering proof. Every training run, bounded sweep, dataset snapshot, and model artifact is tracked in Weights & Biases (with automatic offline fallback). In GitHub, we maintain MODEL_CARD.md, ASSET_ATTRIBUTION.md, a 7-page automated PDF Technical Report, GitHub Actions CI, and 39 passing pytest tests.">
       <div class="slide-top">
         <span class="kicker"><span class="kicker-dot"></span> 09 · MLOps, Testing &amp; Engineering Quality</span>
         <span class="slide-badge demo">LIVE DEMO CUE &rarr; W&amp;B + pytest -v</span>
       </div>
-      <h2>Reproducible W&amp;B Lineage, Formal Model Card &amp; 38 CI Tests</h2>
+      <h2>Reproducible W&amp;B Lineage, PDF Technical Report &amp; 39 CI Tests</h2>
       <p class="lead">
         Built like production ML software: versioned artifacts, bounded hyperparameter sweeps, fail-safe inference logging, and automated CI validation.
       </p>
@@ -1516,17 +1516,17 @@
         </div>
 
         <div class="card accent-navy">
-          <div class="card-title">Software Engineering &amp; Automated QA <span class="pill success">38 / 38 Passed</span></div>
+          <div class="card-title">Software Engineering &amp; Automated QA <span class="pill success">39 / 39 Passed</span></div>
           <ul class="clean" style="margin-bottom: 16px;">
             <li><strong class="navy">GitHub Actions CI (<code class="inline">.github/workflows/ci.yml</code>):</strong> Runs <code class="inline">compileall</code> syntax checks, offline leakage/conformal guards (<code class="inline">test_ci_offline_guards_and_conformal_math</code>), and full Kaggle-backed <code class="inline">pytest -v</code>.</li>
-            <li><strong class="navy">Three Test Suites (38 Tests):</strong> <code class="inline">test_smoke.py</code> (loaders, filters, flags/icons), <code class="inline">test_milestone2.py</code> (maps, <code class="inline">results/</code>, Sports DNA), <code class="inline">test_ml_pipeline.py</code> (split isolation, conformal math, inference schema).</li>
-            <li><strong class="navy">Governance Docs:</strong> Dedicated <code class="inline">MODEL_CARD.md</code>, <code class="inline">ASSET_ATTRIBUTION.md</code>, and verified <code class="inline">decisions.md</code>.</li>
+            <li><strong class="navy">Three Test Suites (39 Tests):</strong> <code class="inline">test_smoke.py</code> (loaders, flags/icons), <code class="inline">test_milestone2.py</code> (maps, <code class="inline">results/</code>, Sports DNA, KMeans PCA), <code class="inline">test_ml_pipeline.py</code> (split isolation, conformal math).</li>
+            <li><strong class="navy">Governance &amp; PDF Report:</strong> Automated 7-page <code class="inline">Paris2024_SEDS_Technical_Report.pdf</code>, <code class="inline">MODEL_CARD.md</code>, <code class="inline">ASSET_ATTRIBUTION.md</code>, and <code class="inline">decisions.md</code>.</li>
           </ul>
 
           <div style="background: #0B1B36; color: #E2E8F0; border-radius: 10px; padding: 14px 18px; font-family: var(--font-mono); font-size: 13px; line-height: 1.55; margin-top: auto;">
             <div style="color:#6CE5D8;">$ python -m compileall -q app.py src tests scripts</div>
             <div style="color:#6CE5D8;">$ pytest -v</div>
-            <div style="color:#86EFAC; font-weight:700; margin-top:4px;">================= 38 passed in 138.02s (0 failures) =================</div>
+            <div style="color:#86EFAC; font-weight:700; margin-top:4px;">================= 39 passed in ~2m (0 failures) =================</div>
           </div>
         </div>
       </div>
@@ -1538,7 +1538,7 @@
     </section>
 
     <!-- SLIDE 11: CONCLUSION & REPOSITORY -->
-    <section class="slide dark" data-note="Speaker 2 (~0:30): To conclude: our project bridges careful Olympic data engineering with honest, uncertainty-aware machine learning inside a real interactive product — backed by 38 tests and transparent limitations. Thank you for watching, and feel free to explore the full code on GitHub!">
+    <section class="slide dark" data-note="Speaker 2 (~0:30): To conclude: our project bridges careful Olympic data engineering with honest, uncertainty-aware machine learning inside a real interactive product — backed by 39 tests, an automated PDF report, and transparent limitations. Thank you for watching, and feel free to explore the full code on GitHub!">
       <div class="hero-glow"></div>
       <div class="slide-top">
         <span class="kicker"><span class="kicker-dot"></span> 10 · Key Takeaways, Limitations &amp; Open Repository</span>
@@ -1556,7 +1556,7 @@
           <ul class="clean" style="--text:#E2E8F0;">
             <li style="color:#E2E8F0;"><strong>Audit-First Integrity:</strong> Preserved raw CSVs, exposed MNAR zero sentinels &amp; the <code class="inline" style="background:rgba(255,255,255,0.12); color:#FFF; border-color:rgba(255,255,255,0.2);">INA</code> tally nuance, and quarantined <code class="inline" style="background:rgba(255,255,255,0.12); color:#FFF; border-color:rgba(255,255,255,0.2);">results/*.csv</code> to Tab 4.</li>
             <li style="color:#E2E8F0;"><strong>Honest Uncertainty &amp; Discovery:</strong> 80% Mondrian conformal intervals (<code class="inline" style="background:rgba(255,255,255,0.12); color:#FFF; border-color:rgba(255,255,255,0.2);">81.64%</code> holdout coverage) + 206-NOC Sports DNA Surprise comparator.</li>
-            <li style="color:#E2E8F0;"><strong>Production Polish:</strong> Live 5-tab Gradio app, 202 SVG flags, W&amp;B registry + sweeps, CI workflow &amp; <strong style="color:#86EFAC;">38 / 38 passing pytest</strong> checks.</li>
+            <li style="color:#E2E8F0;"><strong>Production Polish:</strong> Live 5-tab Gradio app, 202 SVG flags, KMeans PCA archetypes, W&amp;B + PDF report, CI &amp; <strong style="color:#86EFAC;">39 / 39 passing pytest</strong> checks.</li>
           </ul>
         </div>
 

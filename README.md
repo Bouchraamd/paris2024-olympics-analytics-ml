@@ -18,7 +18,7 @@ An end-to-end interactive **Gradio + Plotly** analytics dashboard, **Machine Lea
 - **Global Filtering**: Shared top-bar filters for **NOC (Country Code)**, **Sport / Discipline**, and **Medal Type** propagated across all analytic tabs.
 - **Descriptive Analytics Dashboard (Gradio + Plotly)**:
   - **Overview**: 5 KPIs (`Total Athletes`, `Countries`, `Sports`, `Events`, `Medals` with transparent `INA` note), medal-type donut chart, and Gold-first Top 10 NOCs stacked bar chart.
-  - **Global Analysis**: Interactive ISO-3 world choropleth (with metric selector & zero-medal NOCs), Continental grouped bar comparison, Top-12 country side-by-side grouped Gold/Silver/Bronze chart, `Continent → Country → Sport` treemap, Sport × Gender breakdown, explicit `AIN`/`EOR`/`KOS` unmapped handling, and the **Head-to-Head NOC "Sports DNA" & Conformal Surprise Index** (5-axis delegation radar, OOF over/under-performer & efficiency leaderboards, and 206-NOC league table).
+  - **Global Analysis**: Interactive ISO-3 world choropleth (with metric selector & zero-medal NOCs), Continental grouped bar comparison, Top-12 country side-by-side grouped Gold/Silver/Bronze chart, `Continent → Country → Sport` treemap, Sport × Gender breakdown, explicit `AIN`/`EOR`/`KOS` unmapped handling, the **Head-to-Head NOC "Sports DNA" & Conformal Surprise Index** (5-axis delegation radar, OOF over/under-performer & efficiency leaderboards, 206-NOC league table), and **Unsupervised KMeans + 2D PCA NOC Strategy Clusters** (`k = 3–5`, `91.5%` 2D PCA variance explained).
   - **Athletes**: Name/code search (keyed by unique `code`), gender & alternate-athlete filters, initials-avatar profile card (explicit missing height/weight handling, `current=False` badge, `medallists.csv` records with `is_medallist=False` labeling), age violin+box plot, and gender-by-sport distribution.
   - **Competition**: Daily sessions & medals timelines, session Gantt (`px.timeline`), date/venue/cancelled/ceremony filters, preliminary UTC schedule view, verified Paris/France/Tahiti venue map with unmapped fallback, and **Path to the Podium** tournament stage-depth analytics computed across all `45` sport-specific `data/raw/results/*.csv` files (`21,316` rows, quarantined from pre-Games ML).
 - **AI Prediction Tab**: Interactive `NOC × Sport` delegation medal probability classifier (`DummyClassifier`, regularized `LogisticRegression` selected on 5-fold country-grouped CV PR-AUC, calibrated `HistGradientBoostingClassifier`) using `10` leak-free pre-Games features (including `sport_n_events` from `events.csv`), paired with a count regressor (`DummyRegressor`, `PoissonRegressor`, `HistGradientBoostingRegressor(loss="poisson")` selected on 5-fold country-grouped CV Poisson deviance, two-stage `HurdlePoissonRegressor`) estimating expected medal count (`n_medals`). Outputs include **cross-fold epistemic probability ranges**, **80% Mondrian split-conformal prediction intervals**, **delegation-size (`n_athletes`) sensitivity curves**, local log-odds / TreeSHAP factor charts, **OOF subgroup slice audits** (continent & sport medal pool), and **OOF overperformer/underperformer residual tables**. See [docs/MODEL_CARD.md](docs/MODEL_CARD.md).
@@ -39,13 +39,14 @@ paris2024-olympics-analytics-ml/
 │   ├── processed/              # Processed snapshots & fallback logs
 │   └── reference/              # Static verified NOC->ISO3/continent & venue coordinate CSVs
 ├── scripts/
-│   └── download_data.py        # Kaggle dataset downloader
+│   ├── download_data.py        # Kaggle dataset downloader
+│   └── generate_report.py      # Generates docs/Paris2024_SEDS_Technical_Report.pdf
 ├── src/
 │   ├── data_loader.py          # Cached CSV loaders & cleaning helpers
 │   ├── filters.py              # Global filter state & DataFrame filtering
 │   ├── tabs/
 │   │   ├── overview.py         # 5 KPIs, donut chart, Gold-first Top 10 bar chart
-│   │   ├── global_analysis.py  # Choropleth, continent/country bars, treemap & Sports DNA comparator
+│   │   ├── global_analysis.py  # Choropleth, continent/country bars, treemap, Sports DNA & KMeans PCA clusters
 │   │   ├── athletes.py         # Search, profile card, age violin, gender distribution
 │   │   ├── competition.py      # Timelines, Gantt, Path to Podium results, Paris/France/Tahiti map
 │   │   ├── ml_tab.py           # NOC x Sport calibrated inference, conformal intervals & metrics UI
@@ -54,6 +55,7 @@ paris2024-olympics-analytics-ml/
 │   │   └── flag_recipes.py     # Declarative geometric SVG flag recipes for 133 additional NOCs
 │   ├── ml/
 │   │   ├── config.py           # Approved NOC x Sport problem spec & leakage exclusion lists
+│   │   ├── clustering.py       # Unsupervised KMeans (k=2..6) + 2D PCA NOC strategy clustering
 │   │   ├── features.py         # Delegation validation (2,059 rows) & group-split helpers
 │   │   ├── evaluate.py         # Leakage-safe pipelines, CV, calibration, SHAP & perm importance
 │   │   ├── regression.py       # Count regression (Poisson / HGB Poisson / Hurdle) for n_medals
@@ -73,6 +75,7 @@ paris2024-olympics-analytics-ml/
 └── docs/
     ├── ASSET_ATTRIBUTION.md    # Licensing & provenance for static SVG assets and flag/icon renderers
     ├── MODEL_CARD.md           # Classification, regression, conformal coverage, subgroup & residual audit card
+    ├── Paris2024_SEDS_Technical_Report.pdf  # 7-page automated SEDS technical & ML audit PDF report
     ├── data_dictionary.md      # Inspected schemas (13 core + 45 results CSVs) & join keys
     ├── data_quality_report.md  # Full 13-table + 45-file audit & ML preprocessing report
     ├── decisions.md            # Data/KPI/ML decisions and open questions
@@ -119,7 +122,7 @@ Start the Gradio web application locally:
 python app.py
 ```
 
-Run the full test suite (`38` tests across loaders, tabs, ML pipeline, conformal checks, and SVG visual coverage):
+Run the full test suite (`39` tests across loaders, tabs, ML pipeline, KMeans clustering, conformal checks, and SVG visual coverage):
 ```powershell
 pytest -v
 ```

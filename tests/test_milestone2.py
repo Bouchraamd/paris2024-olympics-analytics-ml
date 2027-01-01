@@ -277,3 +277,33 @@ def test_noc_sports_dna_and_surprise_comparator() -> None:
     assert "France" in card_html and "Kenya" in card_html
     assert "<svg" in card_html
     assert "OOF Surprise" in card_html
+
+
+def test_unsupervised_noc_kmeans_clustering_and_pca_views() -> None:
+    from src.ml.clustering import CLUSTER_FEATURE_NAMES, fit_noc_strategy_clusters
+
+    global_analysis.build_noc_sports_dna_table.cache_clear()
+    global_analysis.get_cached_noc_clusters.cache_clear()
+
+    dna_df = global_analysis.build_noc_sports_dna_table()
+    res = fit_noc_strategy_clusters(dna_df, n_clusters=4)
+
+    assert len(res.noc_table) == 206
+    assert res.selected_k == 4
+    assert res.optimal_k in res.silhouette_by_k
+    assert sum(res.pca_variance_ratio) > 0.85
+    assert res.selected_silhouette > 0.30
+    assert set(res.silhouette_by_k.keys()) == {2, 3, 4, 5, 6}
+    assert int(res.summary_table["NOCs"].sum()) == 206
+    assert int(res.summary_table["Total Medals"].sum()) == 1044
+
+    # Leakage guard: clusters only rely on pre-Games structural inputs
+    assert "Total" not in CLUSTER_FEATURE_NAMES
+    assert "oof_surprise" not in CLUSTER_FEATURE_NAMES
+
+    banner, pca_fig, sil_fig, tbl = global_analysis._update_cluster_views("FRA", "KEN", 4)
+    assert "Silhouette Score" in banner and "France" in banner and "Kenya" in banner
+    assert len(pca_fig.data) >= 4
+    assert len(sil_fig.data) == 1
+    assert len(tbl) == 4
+

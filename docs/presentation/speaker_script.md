@@ -18,7 +18,7 @@ Use this script alongside [`docs/presentation/index.html`](index.html) opened in
 
 ### Slide 2 — Architecture (`0:25 – 1:10`)
 > "Here is how the platform is engineered. All `13` core Kaggle tables, `45` per-sport results CSVs (`21,316` rows), and two curated static reference tables pass through a single deterministic layer, `src/data_loader.py`, without ever mutating raw files.
-> From there, we separate two disciplined tracks: descriptive analytics powering Tabs 1 to 4, and a strictly pre-Games ML pipeline trained on `2,059` `NOC × Sport` delegations, tracked in W&B, guarded by `38` automated `pytest` tests and GitHub Actions CI."
+> From there, we separate two disciplined tracks: descriptive analytics powering Tabs 1 to 4, and a strictly pre-Games ML pipeline trained on `2,059` `NOC × Sport` delegations, tracked in W&B, guarded by `39` automated `pytest` tests and GitHub Actions CI."
 
 ### Slide 3 — Data Audit & Cleaning Rigor (`1:10 – 2:05`)
 > "Auditing every raw CSV caught real data traps that blind preprocessing would miss.
@@ -40,7 +40,7 @@ Use this script alongside [`docs/presentation/index.html`](index.html) opened in
 *(Switch screen to `http://127.0.0.1:7860/`)*
 > "Let's see this live in our app.
 > 1. On **Overview**, global filters update all five KPIs and Gold-first rankings instantaneously, backed by `202` offline SVG country flags across every country dropdown.
-> 2. On **Global Analysis**, we explore the ISO-3 world choropleth, continental breakdowns, and our custom **Head-to-Head NOC 'Sports DNA' Comparator**. Let's compare **France (`FRA`)** and **Kenya (`KEN`)**: the 5-axis radar shows France's broad universality profile versus Kenya's hyper-specialized podium efficiency, alongside the 206-NOC Conformal Surprise table.
+> 2. On **Global Analysis**, we explore the ISO-3 world choropleth, continental breakdowns, and our custom **Head-to-Head NOC 'Sports DNA' Comparator**. Let's compare **France (`FRA`)** and **Kenya (`KEN`)**: the 5-axis radar shows France's broad universality profile versus Kenya's hyper-specialized podium efficiency, alongside the 206-NOC Conformal Surprise table. Right below, **Unsupervised KMeans + 2D PCA** (`91.5%` variance retained) groups all `206` delegations purely from pre-Games structure into four archetypes — showing `14` Multi-Sport Powerhouses accounting for `646` of `1,044` medals.
 > 3. Quickly checking **Athletes**, searching shows clean initials avatars, explicit missing-measurement flags, and medal status. And in **Competition**, our geocoded Paris/France/Tahiti map pairs with **Path to the Podium** stage funnels built from all `45` `results/*.csv` files."
 
 ---
@@ -68,5 +68,5 @@ Use this script alongside [`docs/presentation/index.html`](index.html) opened in
 ### Slide 10 & Slide 11 — MLOps, Testing & Conclusion (`7:35 – 8:30`)
 *(Flash W&B workspace + `pytest` terminal or Slide 10–11)*
 > "In **Weights & Biases** (`paris2024-olympics-ml`), every run versions the dataset Parquet snapshot, bounded sweep trials, classifier and Poisson regressor artifacts, and fail-safe inference telemetry.
-> In GitHub, the platform is governed by `MODEL_CARD.md`, GitHub Actions CI, and **`38 / 38` passing `pytest` tests** covering data invariants, split isolation, conformal calibration, and all `202` SVG flags.
+> In GitHub, the platform is governed by `MODEL_CARD.md`, an automated 7-page `Paris2024_SEDS_Technical_Report.pdf`, GitHub Actions CI, and **`39 / 39` passing `pytest` tests** covering data invariants, split isolation, conformal calibration, KMeans clustering, and all `202` SVG flags.
 > Overall, *Beyond the Podium* pairs rigorous CRISP-DM auditing with uncertainty-aware ML inside a polished interactive app — transparently documenting its cross-sectional Paris 2024 limits. All code, notebooks, and tests are public on GitHub. Thank you!"

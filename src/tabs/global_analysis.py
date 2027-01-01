@@ -15,6 +15,11 @@ import plotly.graph_objects as go
 
 from src.data_loader import load_athletes, load_medals, load_noc_reference
 from src.filters import GlobalFilters, filter_medals, normalize_filters
+from src.ml.clustering import (
+    DEFAULT_N_CLUSTERS,
+    NocClusteringResult,
+    fit_noc_strategy_clusters,
+)
 from src.ml.config import DEFAULT_REGRESSION_REPORT_PATH
 from src.tabs.ui_theme import GENDER_COLORS, MEDAL_COLORS, PALETTE, apply_editorial_layout, empty_figure
 from src.tabs.visual_assets import render_country_with_flag_html
@@ -866,6 +871,212 @@ def _update_sports_dna_views(
     )
 
 
+@lru_cache(maxsize=6)
+def get_cached_noc_clusters(n_clusters: int = DEFAULT_N_CLUSTERS) -> NocClusteringResult:
+    """Compute and cache KMeans + 2D PCA strategy clusters across all 206 NOCs."""
+    dna_df = build_noc_sports_dna_table()
+    return fit_noc_strategy_clusters(dna_df, n_clusters=int(n_clusters))
+
+
+def render_cluster_summary_html(
+    cluster_res: NocClusteringResult,
+    noc_a: str,
+    noc_b: str,
+) -> str:
+    """Render concise HTML telemetry banner summarizing KMeans + PCA fit and A/B assignments."""
+    if cluster_res.noc_table.empty:
+        return "<p>No NOC clustering records available.</p>"
+
+    pc1, pc2 = cluster_res.pca_variance_ratio
+    total_var = (pc1 + pc2) * 100.0
+    noc_tbl = cluster_res.noc_table
+
+    badges: list[str] = []
+    for role, code, border_color in (
+        ("Delegation A", noc_a, PALETTE["teal"]),
+        ("Delegation B", noc_b, PALETTE["gold"]),
+    ):
+        row = noc_tbl[noc_tbl["noc_code"] == code]
+        if row.empty:
+            continue
+        r = row.iloc[0]
+        header = render_country_with_flag_html(str(r["country"]), str(r["noc_code"]), str(r["iso3"]))
+        arch = html.escape(str(r["cluster_label"]))
+        badges.append(
+            f'<div style="flex:1;min-width:250px;padding:10px 14px;background:#FFFFFF;'
+            f'border:1px solid #C4C6CF;border-left:4px solid {border_color};border-radius:8px;">'
+            f'<div style="font-size:11px;font-weight:700;text-transform:uppercase;color:{border_color};">{role}</div>'
+            f'<div style="font-size:14.5px;font-weight:700;color:#001432;margin:2px 0;">{header}</div>'
+            f'<div style="font-size:12.5px;color:#44474E;">Archetype: <strong style="color:#001432;">{arch}</strong> '
+            f'({int(r["n_athletes"]):,} athletes · {int(r["n_sports"])} sports · {int(r["Total"])} medals)</div>'
+            f"</div>"
+        )
+
+    return (
+        '<div style="display:flex;flex-direction:column;gap:10px;margin:4px 0 8px 0;">'
+        '<div style="padding:10px 14px;background:#F5F3F0;border:1px solid #E1E2EB;border-radius:8px;'
+        'font-size:13px;color:#1B1C1A;">'
+        f'<strong>Standardized KMeans (k={cluster_res.selected_k})</strong> across '
+        f'<strong>{len(noc_tbl)}</strong> NOCs using strictly pre-Games delegation structure '
+        f'(<code>log_n_athletes</code>, <code>n_sports</code>, <code>log_athletes_per_sport</code>, '
+        f'<code>gender_balance</code>) · Silhouette Score: <strong>{cluster_res.selected_silhouette:.4f}</strong> '
+        f'(peak at k={cluster_res.optimal_k}: {cluster_res.silhouette_by_k.get(cluster_res.optimal_k, 0.0):.4f}) · '
+        f'2D PCA Variance Retained: <strong>{total_var:.1f}%</strong> '
+        f'(PC1 {pc1 * 100.0:.1f}% + PC2 {pc2 * 100.0:.1f}%).'
+        "</div>"
+        f'<div style="display:flex;flex-wrap:wrap;gap:12px;">{"".join(badges)}</div>'
+        "</div>"
+    )
+
+
+def build_noc_cluster_pca_chart(
+    cluster_res: NocClusteringResult,
+    noc_a: str = "FRA",
+    noc_b: str = "KEN",
+) -> go.Figure:
+    """Plot 2D PCA projection of KMeans NOC strategy clusters with A/B callouts."""
+    df = cluster_res.noc_table
+    if df.empty:
+        return _empty_figure("Unsupervised NOC Strategy Clusters (2D PCA)")
+
+    pc1, pc2 = cluster_res.pca_variance_ratio
+    fig = go.Figure()
+
+    for label, color in cluster_res.cluster_colors.items():
+        sub = df[df["cluster_label"] == label]
+        if sub.empty:
+            continue
+        marker_sizes = np.clip(7.0 + 3.2 * np.log1p(sub["Total"].to_numpy(dtype=float)), 7.0, 22.0)
+        fig.add_trace(
+            go.Scatter(
+                x=sub["pca_1"],
+                y=sub["pca_2"],
+                mode="markers",
+                name=f"{label} ({len(sub)})",
+                marker={
+                    "color": color,
+                    "size": marker_sizes,
+                    "opacity": 0.84,
+                    "line": {"width": 1.0, "color": "#FFFFFF"},
+                },
+                customdata=np.column_stack(
+                    [
+                        sub["country"],
+                        sub["noc_code"],
+                        sub["continent"],
+                        sub["n_athletes"],
+                        sub["n_sports"],
+                        sub["Total"],
+                        sub["oof_surprise"],
+                    ]
+                ),
+                hovertemplate=(
+                    "<b>%{customdata[0]} (%{customdata[1]})</b> · %{customdata[2]}<br>"
+                    f"Cluster: {label}<br>"
+                    "Athletes: %{customdata[3]:,} · Sports: %{customdata[4]}<br>"
+                    "Actual Medals: %{customdata[5]} · OOF Surprise: %{customdata[6]:+.2f}<extra></extra>"
+                ),
+            )
+        )
+
+    for role, code, sym, ring_color in (
+        ("A", noc_a, "diamond", PALETTE["teal"]),
+        ("B", noc_b, "star", PALETTE["gold"]),
+    ):
+        match = df[df["noc_code"] == code]
+        if match.empty:
+            continue
+        r = match.iloc[0]
+        fig.add_trace(
+            go.Scatter(
+                x=[float(r["pca_1"])],
+                y=[float(r["pca_2"])],
+                mode="markers+text",
+                name=f"{role}: {r['noc_code']}",
+                text=[f"{r['noc_code']} ({role})"],
+                textposition="top center",
+                textfont={"size": 11, "color": PALETTE["navy"], "family": "Commissioner, sans-serif"},
+                marker={
+                    "symbol": sym,
+                    "size": 15,
+                    "color": "#FFFFFF",
+                    "line": {"width": 2.6, "color": ring_color},
+                },
+                hoverinfo="skip",
+                showlegend=False,
+            )
+        )
+
+    fig.update_layout(
+        title=(
+            f"Unsupervised KMeans (k={cluster_res.selected_k}) in 2D PCA Space "
+            f"({(pc1 + pc2) * 100.0:.1f}% Variance Explained)"
+        ),
+        xaxis_title=f"PC1 — Delegation Scale & Sport Breadth ({pc1 * 100.0:.1f}%)",
+        yaxis_title=f"PC2 — Gender Balance & Density ({pc2 * 100.0:.1f}%)",
+    )
+    return apply_editorial_layout(
+        fig,
+        height=440,
+        legend_position="top",
+        margin={"t": 96, "l": 56, "r": 24, "b": 56},
+    )
+
+
+def build_cluster_silhouette_chart(cluster_res: NocClusteringResult) -> go.Figure:
+    """Plot Silhouette Score across candidate k values highlighting selected k."""
+    if not cluster_res.silhouette_by_k:
+        return _empty_figure("Silhouette Validation Across k")
+
+    ks = sorted(cluster_res.silhouette_by_k.keys())
+    scores = [cluster_res.silhouette_by_k[k] for k in ks]
+    colors = [
+        PALETTE["teal"] if k == cluster_res.selected_k else "#94A3B8"
+        for k in ks
+    ]
+    labels = [f"{s:.3f}" for s in scores]
+
+    fig = go.Figure(
+        go.Bar(
+            x=[f"k = {k}" for k in ks],
+            y=scores,
+            marker_color=colors,
+            text=labels,
+            textposition="outside",
+            cliponaxis=False,
+            hovertemplate="<b>%{x}</b><br>Silhouette Score: %{y:.4f}<extra></extra>",
+        )
+    )
+    fig.update_layout(
+        title="Cluster Separation Quality (Silhouette Score by k)",
+        xaxis_title="Number of Clusters (k)",
+        yaxis_title="Silhouette Score",
+        yaxis_range=[0.0, max(scores) * 1.24],
+    )
+    return apply_editorial_layout(
+        fig,
+        height=440,
+        show_legend=False,
+        margin={"t": 72, "l": 56, "r": 24, "b": 56},
+    )
+
+
+def _update_cluster_views(
+    noc_a: str,
+    noc_b: str,
+    n_clusters: int | str,
+) -> tuple[str, go.Figure, go.Figure, pd.DataFrame]:
+    """Refresh KMeans cluster summary, 2D PCA plot, silhouette plot, and archetype table."""
+    k_val = int(n_clusters) if n_clusters is not None else DEFAULT_N_CLUSTERS
+    cluster_res = get_cached_noc_clusters(k_val)
+    return (
+        render_cluster_summary_html(cluster_res, noc_a=noc_a, noc_b=noc_b),
+        build_noc_cluster_pca_chart(cluster_res, noc_a=noc_a, noc_b=noc_b),
+        build_cluster_silhouette_chart(cluster_res),
+        cluster_res.summary_table,
+    )
+
+
 def _compute_views(
     filters: GlobalFilters,
     metric_label: str,
@@ -1083,6 +1294,51 @@ def build(
         dna_ctrl.change(fn=_update_sports_dna_views, inputs=dna_inputs, outputs=dna_outputs)
     if demo is not None:
         demo.load(fn=_update_sports_dna_views, inputs=dna_inputs, outputs=dna_outputs)
+
+    init_clusters = get_cached_noc_clusters(DEFAULT_N_CLUSTERS)
+    gr.Markdown(
+        "### Unsupervised NOC Delegation Strategy Clusters (KMeans + 2D PCA)\n"
+        "*Groups all 206 delegations strictly by pre-Games roster structure (`log_n_athletes`, `n_sports`, "
+        "`log_athletes_per_sport`, `gender_balance`), then profiles each tier post-hoc against medal conversion. "
+        "Your selected **Delegation A** and **Delegation B** above are highlighted directly inside the PCA map.*"
+    )
+    cluster_k_radio = gr.Radio(
+        choices=[3, 4, 5],
+        value=DEFAULT_N_CLUSTERS,
+        label="Number of Strategy Archetypes (k)",
+    )
+    cluster_summary_html = gr.HTML(
+        value=render_cluster_summary_html(init_clusters, noc_a=default_a, noc_b=default_b)
+    )
+    with gr.Row():
+        cluster_pca_plot = gr.Plot(
+            value=build_noc_cluster_pca_chart(init_clusters, noc_a=default_a, noc_b=default_b),
+            label="NOC Strategy Clusters (2D PCA)",
+            show_label=False,
+        )
+        cluster_sil_plot = gr.Plot(
+            value=build_cluster_silhouette_chart(init_clusters),
+            label="Cluster Silhouette Quality",
+            show_label=False,
+        )
+    cluster_summary_table = gr.Dataframe(
+        value=init_clusters.summary_table,
+        interactive=False,
+        wrap=True,
+        label="Strategy Archetype Profiles (Pre-Games Clusters → Post-Hoc Outcomes)",
+    )
+
+    cluster_inputs = [noc_a_dropdown, noc_b_dropdown, cluster_k_radio]
+    cluster_outputs = [
+        cluster_summary_html,
+        cluster_pca_plot,
+        cluster_sil_plot,
+        cluster_summary_table,
+    ]
+    for c_ctrl in cluster_inputs:
+        c_ctrl.change(fn=_update_cluster_views, inputs=cluster_inputs, outputs=cluster_outputs)
+    if demo is not None:
+        demo.load(fn=_update_cluster_views, inputs=cluster_inputs, outputs=cluster_outputs)
 
     local_controls = [metric_radio, continent_dropdown]
     local_outputs = [
