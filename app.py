@@ -1074,4 +1074,8 @@ def create_app() -> gr.Blocks:
 demo = create_app()
 
 if __name__ == "__main__":
-    demo.launch()
+    port_env = os.getenv("PORT")
+    if port_env:
+        demo.launch(server_name="0.0.0.0", server_port=int(port_env))
+    else:
+        demo.launch()
