@@ -28,9 +28,10 @@ An end-to-end interactive **Gradio + Plotly** analytics dashboard, **Machine Lea
 
 ```text
 paris2024-olympics-analytics-ml/
-├── app.py                      # Gradio entry point (HF Spaces compatible)
+├── app.py                      # Gradio entry point (Render & HF Spaces compatible)
 ├── assets/                     # Editorial SVG banner, medal icons, and tab badges
 ├── requirements.txt
+├── requirements-render.txt     # Slim deployment dependencies for Render
 ├── README.md
 ├── .gitignore
 ├── .env.example
@@ -169,7 +170,11 @@ python -m src.ml.sweep --family hist_gradient_boosting
 wandb agent <ENTITY>/<PROJECT>/<SWEEP_ID>
 ```
 
-## Hugging Face Spaces Deployment
+## Live Deployment (Render) & Hugging Face Spaces
+
+- **Live Render App:** [https://paris2024-olympics-analytics-ml.onrender.com/](https://paris2024-olympics-analytics-ml.onrender.com/) (deployed from `main` using `requirements-render.txt` and `python app.py`)
+
+### Hugging Face Spaces Deployment
 
 1. Create a new **Gradio** Space on Hugging Face (`sdk: gradio`).
 2. Add your secrets in **Space Settings → Variables and secrets** (e.g., `WANDB_API_KEY`, `WANDB_ENTITY`, `WANDB_PROJECT`, and `KAGGLE_API_TOKEN` if fetching data at startup; never commit `.env`).
